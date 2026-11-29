@@ -13,7 +13,7 @@
 ## Consequences
 
 - The Problem Details object contains `type`, `title`, `status`, `code` and `requestId`. Optional members are `detail` (safe text only), `errors` (field-level validation entries) and `retryable`.
-- Stable error codes are registered in `contracts/errors/error-codes.yaml`. Codes are added there before use.
+- Stable error codes are registered in `backend/contracts/errors/error-codes.yaml`. Codes are added there before use.
 
 ## Still open
 

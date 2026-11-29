@@ -5,27 +5,11 @@ on:
     branches:
       - main
     paths:
-      - 'apps/**'
-      - 'packages/**'
-      - '**/pubspec.yaml'
-      - '**/pubspec.lock'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - 'melos.yaml'
-      - 'analysis_options.yaml'
-      - 'tool/**'
+      - 'mobile/**'
       - '.github/workflows/ci.yaml'
   pull_request:
     paths:
-      - 'apps/**'
-      - 'packages/**'
-      - '**/pubspec.yaml'
-      - '**/pubspec.lock'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - 'melos.yaml'
-      - 'analysis_options.yaml'
-      - 'tool/**'
+      - 'mobile/**'
       - '.github/workflows/ci.yaml'
   workflow_dispatch:
 
@@ -36,6 +20,10 @@ jobs:
   analyze-and-test:
     name: Analyze & Test
     runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: mobile
 
     steps:
       - name: Checkout repository
@@ -53,8 +41,11 @@ jobs:
       - name: Bootstrap workspace
         run: dart run melos bootstrap
 
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed apps packages tools
+
       - name: Check UI text (l10n completeness, no emoji)
-        run: dart run tool/check_ui_text.dart
+        run: dart run tools/check_ui_text.dart
 
       - name: Analyze pure Dart packages
         run: dart run melos run analyze_dart

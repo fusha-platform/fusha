@@ -1,0 +1,6 @@
+node_modules
+dist
+coverage
+packages/shared/src/generated
+legacy
+package-lock.json

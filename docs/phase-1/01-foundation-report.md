@@ -1,5 +1,7 @@
 ﻿# Phase 1 — Foundation Report
 
+> **Path note (2026-11-29):** this report uses the repository layout as it was when written. The layout was later reorganized into `backend/` and `mobile/` projects (ADR-0006). See the path mapping in the root `README.md`.
+
 **Date:** 2026-11-29
 **Authority:** owner authorization of 2026-11-29 (Phase 1 scope A–F)
 **Branch:** `feature/backend-foundation`. Nothing committed or pushed, no branch merged or deleted.

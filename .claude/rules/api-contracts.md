@@ -1,13 +1,14 @@
 ---
 paths:
-  - "contracts/**"
-  - "backend/api/src/**"
+  - "backend/contracts/**"
+  - "backend/apps/**"
+  - "backend/packages/**"
 ---
 
 # API contract rules
 
 ## Contract workflow
-- `contracts/openapi/v1/openapi.yaml` is the source of truth. Change the contract first; the backend and clients follow.
+- `backend/contracts/openapi/v1/openapi.yaml` is the source of truth. Change the contract first; the backend and clients follow.
 - Each operation documents:
   - owning module and auth requirement;
   - authorization and resource scope;
@@ -18,7 +19,7 @@ paths:
   - at least one success example and one error example.
 
 ## Approved (ADR-0005)
-- Errors are RFC 9457 Problem Details (`application/problem+json`) with a stable `code` from `contracts/errors/error-codes.yaml`. Add a code to the registry before using it.
+- Errors are RFC 9457 Problem Details (`application/problem+json`) with a stable `code` from `backend/contracts/errors/error-codes.yaml`. Add a code to the registry before using it.
 - There is no generic success envelope. Return the resource or result directly.
 
 ## Conventions (recommendations, applied consistently)

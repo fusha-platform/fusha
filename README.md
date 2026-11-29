@@ -1,0 +1,55 @@
+# Fusha
+
+Fusha (فُسحة) is an experiences, activities, discovery and booking marketplace with community features. Project instructions: `CLAUDE.md`. Decisions: `docs/adr/`.
+
+## Repository layout
+
+The repository holds two self-contained projects. Each can later move to its own repository without structural changes (ADR-0006).
+
+```text
+fusha/
+├── .claude/              Claude Code rules (repository-wide)
+├── .github/workflows/    CI: backend-api-ci.yaml, backend-ci.yaml (legacy functions), ci.yaml (Flutter)
+├── backend/              NestJS modular monolith (one npm project)
+│   ├── apps/customer_api/       Customer API entry point
+│   ├── apps/management_api/     Management API entry point
+│   ├── packages/shared/         shared platform, config, http, auth, persistence, health
+│   ├── packages/modules/        business modules (shared by both apps)
+│   ├── prisma/  tests/  contracts/  docker/  constraints/
+│   └── legacy/functions/        legacy Firebase-first scaffold (do not extend)
+├── mobile/               Flutter pub workspace (Melos config in pubspec.yaml)
+│   ├── apps/customer_mobile/  apps/management_dashboard/
+│   ├── packages/app_core/ design_system/ shared_models/ shared_services/ shared_widgets/ firebase_backend/
+│   ├── tools/check_ui_text.dart
+│   └── DESIGN.md
+└── docs/                 product, backend domain rules, ADRs, phase reports
+```
+
+- Backend: see `backend/README.md`. Run commands from `backend/`.
+- Flutter: see `mobile/README.md`. Run commands from `mobile/`.
+
+## Path mapping (before → after the 2026-11-29 restructure)
+
+Phase 0 and Phase 1 reports keep the paths they were written with. Read them with this mapping:
+
+| Before | After |
+|---|---|
+| `backend/api/src/main.ts` | `backend/apps/customer_api/src/main.ts` (plus `backend/apps/management_api/src/main.ts`) |
+| `backend/api/src/app.module.ts` (`AppModule`) | `backend/packages/shared/src/platform/platform.module.ts` (`PlatformModule`) |
+| `backend/api/src/app.setup.ts` | `backend/packages/shared/src/platform/app.setup.ts` |
+| `backend/api/src/{config,health}` | `backend/packages/shared/src/{config,health}` |
+| `backend/api/src/shared/{auth,http,kernel,persistence}` | `backend/packages/shared/src/{auth,http,kernel,persistence}` |
+| `backend/api/src/modules/` | `backend/packages/modules/` |
+| `backend/api/src/generated/prisma` | `backend/packages/shared/src/generated/prisma` |
+| `backend/api/test/` | `backend/tests/` |
+| `backend/api/prisma/` | `backend/prisma/` |
+| `backend/api/TOOLCHAIN.md` | `backend/constraints/TOOLCHAIN.md` |
+| `backend/api/*` (package.json, tsconfig, jest, eslint, nest-cli, .env.example, ...) | `backend/*` |
+| `backend/functions/` | `backend/legacy/functions/` |
+| `contracts/` | `backend/contracts/` |
+| `docker/compose.yaml` | `backend/docker/compose.yaml` |
+| `apps/*` | `mobile/apps/*` |
+| `packages/*` | `mobile/packages/*` |
+| `pubspec.yaml`, `pubspec.lock` (workspace and Melos) | `mobile/pubspec.yaml`, `mobile/pubspec.lock` |
+| `tool/check_ui_text.dart` | `mobile/tools/check_ui_text.dart` |
+| `DESIGN.md` | `mobile/DESIGN.md` |

@@ -1,6 +1,6 @@
 ---
 paths:
-  - "backend/api/**"
+  - "backend/**"
 ---
 
 # Backend rules (NestJS)
@@ -8,7 +8,8 @@ paths:
 ## Structure
 - A module is laid out as `domain/`, `application/`, `infrastructure/`, `presentation/`, `<module>.module.ts`, and `index.ts` (its public API). Create a layer only when it has content.
 - Import another module only through its `index.ts`. Never import another module's Prisma models or repositories.
-- Shared technical code lives in `src/shared/`. It must not contain business rules.
+- Shared technical code lives in `backend/packages/shared/`. It must not contain business rules.
+- Business modules live in `backend/packages/modules/` and are shared by both API applications. `backend/apps/customer_api` and `backend/apps/management_api` hold only their root module, entry point and, later, their own presentation wiring. They never import each other, and packages never import an app (ESLint `no-restricted-imports`). Never duplicate domain, application or persistence code per app.
 
 ## Transactions and concurrency (when these domains are implemented)
 - Capacity changes:
@@ -35,8 +36,8 @@ paths:
 - Do not add commercial tables before their schema gate is approved.
 
 ## API surface
-- Implement only operations present in `contracts/openapi/v1`. The generated spec must match the contract.
-- Errors are RFC 9457 Problem Details with a stable `code` registered in `contracts/errors/error-codes.yaml`. There is no success envelope (ADR-0005). Never leak stack traces, secrets or whether a resource exists.
+- Implement only operations present in `backend/contracts/openapi/v1`. The generated spec must match the contract.
+- Errors are RFC 9457 Problem Details with a stable `code` registered in `backend/contracts/errors/error-codes.yaml`. There is no success envelope (ADR-0005). Never leak stack traces, secrets or whether a resource exists.
 
 ## Logging
 - Use structured logs with a correlation id.

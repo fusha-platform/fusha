@@ -13,7 +13,7 @@ The backend documents reviewed on 2026-11-26 selected a "Firebase-first Modular 
 2. Firebase is permitted **only** for Firebase Cloud Messaging (FCM). It is not used for authentication, database, file storage, backend functions or business logic.
 3. Authentication and authorization are managed by the NestJS backend (ADR-0004).
 4. Files are stored in S3-compatible object storage.
-5. The new backend workspace is `backend/api`. `backend/functions` remains in the repository unchanged until its retirement is decided (P0-OD-02). It must not be extended.
+5. The new backend workspace is `backend/api`. *(Path superseded on 2026-11-29 by [ADR-0006](0006-repository-layout-backend-mobile.md): the backend is now the `backend/` project, and the legacy scaffold is at `backend/legacy/functions`.)* `backend/functions` remains in the repository unchanged until its retirement is decided (P0-OD-02). It must not be extended.
 6. No microservices.
 
 ## Consequences
