@@ -5,13 +5,13 @@ on:
     branches:
       - main
     paths:
-      - 'backend/api/**'
-      - 'contracts/**'
+      - 'backend/**'
+      - '!backend/legacy/**'
       - '.github/workflows/backend-api-ci.yaml'
   pull_request:
     paths:
-      - 'backend/api/**'
-      - 'contracts/**'
+      - 'backend/**'
+      - '!backend/legacy/**'
       - '.github/workflows/backend-api-ci.yaml'
   workflow_dispatch:
 
@@ -20,12 +20,12 @@ permissions:
 
 jobs:
   check:
-    name: Format, Lint, Typecheck, Test, Contract & Build
+    name: Format, Lint, Typecheck, Test (customer_api + management_api), Contract & Build
     runs-on: ubuntu-latest
 
     defaults:
       run:
-        working-directory: backend/api
+        working-directory: backend
 
     services:
       postgres:
@@ -55,9 +55,9 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version-file: backend/api/.nvmrc
+          node-version-file: backend/.nvmrc
           cache: npm
-          cache-dependency-path: backend/api/package-lock.json
+          cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
         run: npm ci

@@ -1,5 +1,7 @@
 # Fusha — Phase 0 Architecture Audit & Migration Blueprint
 
+> **Path note (2026-11-29):** this report uses the repository layout as it was when written. The layout was later reorganized into `backend/` and `mobile/` projects (ADR-0006). See the path mapping in the root `README.md`.
+
 **Status:** Phase 0 complete (owner approval 2026-11-29). Decisions approved on that date are recorded in `docs/adr/` and `docs/backend/OPEN_DECISIONS.md` §16; everything else here keeps its label below.
 **Date:** 2026-11-29
 **Audited revision:** branch `feature/backend-foundation` at `b82a682` (clean working tree), plus read-only inspection of `main`, `chore/backend-foundation` and the unmerged `feature/management-dashboard-auth-session`.

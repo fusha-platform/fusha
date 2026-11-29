@@ -4,24 +4,29 @@ Fusha (فُسحة) is an **experiences, activities, discovery and booking market
 
 ## Approved stack (do not reopen)
 
-- Backend: TypeScript, NestJS modular monolith, REST under `/api/v1`, PostgreSQL, Prisma, OpenAPI, Docker, Jest + Supertest. No microservices. Workspace: `backend/api`. See `docs/adr/0001-nestjs-postgresql-platform.md`.
+- Backend: TypeScript, NestJS modular monolith, REST under `/api/v1`, PostgreSQL, Prisma, OpenAPI, Docker, Jest + Supertest. No microservices. Workspace: `backend/` (one npm project; two API entry points, `backend/apps/customer_api` and `backend/apps/management_api`, over shared code in `backend/packages`). See `docs/adr/0001-nestjs-postgresql-platform.md`.
 - Authentication and authorization are managed by the backend (`docs/adr/0004-authentication-token-storage.md`). API errors use RFC 9457 Problem Details with a stable `code`, and there is no success envelope (`docs/adr/0005-api-error-and-response-conventions.md`).
 - Firebase is used **only** for Firebase Cloud Messaging. Never use it for auth, database, storage, functions or business logic.
 - Clients are two separate applications:
-  - **Customer Mobile** (`apps/customer_mobile`).
-  - **Management Dashboard** web application (`apps/management_dashboard`). It delivers two **independent** dashboards, the **Provider Dashboard** and the **Platform Admin Dashboard**. They have separate routes, shells, permissions and responsibilities, and are never one combined dashboard (`docs/adr/0002-dashboard-application-structure.md`).
+  - **Customer Mobile** (`mobile/apps/customer_mobile`).
+  - **Management Dashboard** web application (`mobile/apps/management_dashboard`). It delivers two **independent** dashboards, the **Provider Dashboard** and the **Platform Admin Dashboard**. They have separate routes, shells, permissions and responsibilities, and are never one combined dashboard (`docs/adr/0002-dashboard-application-structure.md`).
 - Flutter conventions: Clean Architecture, feature-first, BLoC/Cubit, go_router, get_it, shared `design_system`.
 
 ## Repository map
 
+The repository holds two self-contained projects, `backend/` and `mobile/`, so each can later move to its own repository. Run backend commands from `backend/` and Flutter commands from `mobile/`.
+
 Existing:
-- `apps/customer_mobile`, `apps/management_dashboard`
-- `packages/app_core` (Result, Failure), `design_system`, `shared_services` (REST `ApiClient`, theme and locale preference cubits), `shared_models`, `shared_widgets`, `firebase_backend` (to be reduced to FCM only; do not use its Auth, Firestore or Storage APIs)
-- `docker/compose.yaml` (local PostgreSQL), `tool/check_ui_text.dart` (l10n completeness and no-emoji check)
-- `backend/api` (NestJS foundation)
-- `backend/functions` (legacy Firebase-first scaffold; do not extend)
-- `contracts/` (OpenAPI contract and error-code registry)
-- `docs/product`, `docs/backend` (authoritative product and domain rules); `docs/adr` (decisions that supersede parts of them); `docs/phase-0` (migration blueprint and decision register)
+- `backend/` (NestJS modular monolith, one npm project):
+  - `apps/customer_api`, `apps/management_api`: API entry points (root module + `main.ts`) for Customer Mobile and the Management Dashboard. They never import each other (ESLint-enforced).
+  - `packages/shared` (config, kernel, http, auth, persistence incl. the Prisma service, health, the shared HTTP platform and bootstrap); `packages/modules` (home of business modules, none yet).
+  - `prisma/` (schema), `tests/` (unit, e2e, integration), `contracts/` (OpenAPI contract and error-code registry), `docker/compose.yaml` (local PostgreSQL), `constraints/TOOLCHAIN.md` (pinned toolchain).
+  - `legacy/functions` (legacy Firebase-first scaffold; do not extend).
+- `mobile/` (Flutter pub workspace; Melos config lives in `mobile/pubspec.yaml`):
+  - `apps/customer_mobile`, `apps/management_dashboard`
+  - `packages/app_core` (Result, Failure), `design_system`, `shared_services` (REST `ApiClient`, theme and locale preference cubits), `shared_models`, `shared_widgets`, `firebase_backend` (to be reduced to FCM only; do not use its Auth, Firestore or Storage APIs)
+  - `tools/check_ui_text.dart` (l10n completeness and no-emoji check), `DESIGN.md` (design-system contract)
+- `docs/product`, `docs/backend` (authoritative product and domain rules); `docs/adr` (decisions that supersede parts of them); `docs/phase-0` (migration blueprint and decision register). Historical reports there use pre-restructure paths; see the mapping in `README.md`.
 
 Planned, not yet created: a generated Dart API client (once the first non-draft product operation exists), session/token storage, business modules. Check that a path exists before referring to it.
 
@@ -38,9 +43,9 @@ Planned, not yet created: a generated Dart API client (once the first non-draft 
    - Profile completion and onboarding are separate.
    - Nobody grants themselves authority.
 4. Do not invent rules to fill gaps. If a task needs an open decision (`docs/phase-0/16-open-decisions-register.md`), isolate it and continue with independent work. Open examples: the Organization mapping (A3), the permission catalogue (AUTH-02), customer sign-in methods (A6).
-5. Contract first: an endpoint is implemented or consumed only after its OpenAPI definition is in `contracts/openapi/v1`.
+5. Contract first: an endpoint is implemented or consumed only after its OpenAPI definition is in `backend/contracts/openapi/v1`.
 6. No hard-coded user-facing strings. Arabic and English exist today. Target locales also include Saudi Arabic and Hebrew; add a locale only with its own properly authored translations, and never derive one dialect from another. RTL for Arabic and Hebrew.
-7. Flutter UI work follows the `flutter-modern-ui` workflow, extends the existing design system, and updates `DESIGN.md`.
+7. Flutter UI work follows the `flutter-modern-ui` workflow, extends the existing design system, and updates `mobile/DESIGN.md`.
 8. **No emoji anywhere in the application UI.**
 9. No speculative abstractions, packages or infrastructure (for example, no Redis without a demonstrated requirement).
 10. Never commit secrets. Do not commit, push, merge or delete branches unless asked.

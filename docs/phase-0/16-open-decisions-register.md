@@ -20,8 +20,8 @@ Status vocabulary: **Approved** (recorded before) · **Approved, previously unre
 | CF-05 | Authorization safeguards | Approved, previously unrecorded (D-05..D-09); workflows Open (operational detail) under AUTH-02/06/07/08 | [ADR-0003](../adr/0003-identity-authorization-safeguards.md) |
 | CF-06 | Organization (independent; members, roles, branches) | Concept Approved; mapping to Business/Organizer/Membership/Branch **Deferred (A3)** — before Phase 2 | `OPEN_DECISIONS.md` §16.3 |
 | CF-07 | Provider roles Business Owner, Organizer, Staff | Approved at product level; membership enum detail Open under AUTH-03 (incl. `Manager`) | — |
-| P0-OD-01 | Backend workspace path | Approved now (A8): `backend/api` | ADR-0001 |
-| P0-OD-02 | Retire `backend/functions` | Deferred until new backend CI is green | — |
+| P0-OD-01 | Backend workspace path | Approved now (A8): `backend/api`; superseded 2026-11-29 by the `backend/` project layout | ADR-0001, ADR-0006 |
+| P0-OD-02 | Retire `backend/functions` (now `backend/legacy/functions`) | Deferred until new backend CI is green | — |
 | P0-OD-04 | Redis / broker | Deferred until an operational requirement exists. Outbox table in PostgreSQL follows from the approved atomicity rule | — |
 | P0-OD-07 | Token storage | Principles Approved now (A4); exact web cookie/CSRF/SameSite/domain **Deferred** to before auth-contract freeze | [ADR-0004](../adr/0004-authentication-token-storage.md) |
 | P0-OD-08 | API conventions | Errors and no-envelope Approved now (A5); pagination **Deferred** to first list endpoint | [ADR-0005](../adr/0005-api-error-and-response-conventions.md) |

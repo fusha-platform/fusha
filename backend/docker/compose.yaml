@@ -1,0 +1,31 @@
+# Local development services for Fusha. Development only: credentials here are not secrets
+# and must never be reused in shared environments.
+#
+#   docker compose -f docker/compose.yaml up -d postgres      (from backend/)
+#
+# The API processes run on the host (`npm run start:dev:customer` / `start:dev:management` in
+# backend/) and connect with the DATABASE_URL from backend/.env.example.
+
+name: fusha
+
+services:
+  postgres:
+    image: postgres:18.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fusha
+      POSTGRES_PASSWORD: fusha_local_only
+      POSTGRES_DB: fusha
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      # PostgreSQL 18 images keep data under /var/lib/postgresql (versioned subdirectory).
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U fusha -d fusha']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:

@@ -9,5 +9,6 @@ ADRs record decisions that change or supersede statements in the authoritative d
 | [0003](0003-identity-authorization-safeguards.md) | Identity and authorization safeguards (recording approved principles) | Accepted | 2026-11-29 |
 | [0004](0004-authentication-token-storage.md) | Backend-managed authentication and token-storage principles | Accepted | 2026-11-29 |
 | [0005](0005-api-error-and-response-conventions.md) | API error and success-response conventions | Accepted | 2026-11-29 |
+| [0006](0006-repository-layout-backend-mobile.md) | Repository layout: separate `backend/` and `mobile/` projects | Accepted | 2026-11-29 |
 
 Template: Context, Decision, Consequences, Superseded statements, Still open.

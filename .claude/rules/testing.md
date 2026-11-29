@@ -3,7 +3,7 @@
 ## Done means verified
 A change is complete only when its required checks pass. Do not claim that tests or CI passed without running them. Report failures with their output, and name anything you could not run.
 
-## Backend (`backend/api`)
+## Backend (`backend/`)
 - Write Jest unit tests for every policy, state transition and shared primitive.
 - Write integration tests against real PostgreSQL (Docker) for repositories, constraints and transactions. Do not mock the database for capacity, booking or attendance logic.
 - When those domains exist, concurrency tests are required for:
