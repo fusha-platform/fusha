@@ -39,7 +39,7 @@ Within the Management API, the Provider Dashboard and the Platform Admin Dashboa
 | Provider Dashboard | `ProviderApiModule` | `/api/v1/management/providers/...` | Provider membership role + granular permission, with the provider context resolved on the server |
 | Platform Admin Dashboard | `PlatformAdminApiModule` | `/api/v1/management/admin/...` | Platform role + granular permission, under the ADR-0003 safeguards |
 
-Routes shared by both dashboards, such as the session, sit directly under `/api/v1/management`. The `providers` and `admin` area segments follow `docs/phase-0/07-api-contract-strategy.md`. The provider-context segments below `providers/` depend on the Organization mapping (A3) and remain open.
+Routes shared by both dashboards, such as the session, sit directly under `/api/v1/management`. The `providers` and `admin` area segments are approved by the owner (2026-11-29, following `docs/phase-0/07-api-contract-strategy.md`). The provider-context path below `providers/` is not decided: it depends on the Organization mapping (A3), and nothing here assumes or fixes that mapping.
 
 Rules:
 - The route tree is declared once, in `apps/server/src/api-surfaces.ts` (`RouterModule`).
@@ -54,7 +54,7 @@ Rules:
 - The health probes are process-level. They sit outside `/api/v1` and appear in both documents.
 - The backend generates one document per surface: Swagger UI at `/api/docs/customer` and `/api/docs/management` (never in production).
 - The e2e contract test checks, per surface, that the implemented operations equal the non-draft contract operations with matching operationIds, that no draft is implemented, and that every product path uses the surface prefix. It also checks that the process serves no route outside the two surfaces and the health probes.
-- The draft authentication operations exist in both documents under each prefix. Which sign-in methods each surface keeps is decided when the authentication contract is frozen.
+- The draft authentication operations exist in both documents under each prefix. They are placeholders, not an approval of any authentication method or requirement for either surface. Per-surface sign-in methods and MFA remain deferred to A6 and AUTH-08 and are decided when the authentication contract is frozen.
 
 ### 5. Prisma and the `deepmerge-ts` security resolution
 

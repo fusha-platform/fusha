@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   check:
-    name: Format, Lint, Typecheck, Test (customer_api + management_api), Contract & Build
+    name: Format, Lint, Typecheck, Test Backend (Customer + Management API Surfaces), Contract & Build
     runs-on: ubuntu-latest
 
     defaults:
