@@ -8,14 +8,10 @@ import 'package:design_system/src/components/dialogs/app_dialog_actions.dart';
 import 'package:design_system/src/components/dialogs/app_dialog_type.dart';
 import 'package:design_system/src/theme/app_theme.dart';
 
-Widget _buildTestApp({
-  required Widget child,
-}) {
+Widget _buildTestApp({required Widget child}) {
   return MaterialApp(
     theme: AppTheme.light(locale: const Locale('en')),
-    home: Scaffold(
-      body: Center(child: child),
-    ),
+    home: Scaffold(body: Center(child: child)),
   );
 }
 
@@ -38,10 +34,7 @@ void main() {
     testWidgets('renders the close button when enabled', (tester) async {
       await tester.pumpWidget(
         _buildTestApp(
-          child: const AppDialog(
-            title: 'Dialog title',
-            showCloseButton: true,
-          ),
+          child: const AppDialog(title: 'Dialog title', showCloseButton: true),
         ),
       );
 
@@ -67,10 +60,7 @@ void main() {
       for (final type in AppDialogType.values) {
         await tester.pumpWidget(
           _buildTestApp(
-            child: AppDialog(
-              title: 'Dialog title',
-              type: type,
-            ),
+            child: AppDialog(title: 'Dialog title', type: type),
           ),
         );
 
@@ -149,9 +139,7 @@ void main() {
   });
 
   group('AppAlertDialog', () {
-    testWidgets('shows alert and returns true on confirmation', (
-        tester,
-        ) async {
+    testWidgets('shows alert and returns true on confirmation', (tester) async {
       bool? result;
 
       await tester.pumpWidget(

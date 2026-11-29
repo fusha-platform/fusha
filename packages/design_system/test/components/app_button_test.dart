@@ -1,4 +1,3 @@
-
 import 'package:design_system/src/components/buttons/app_button.dart';
 import 'package:design_system/src/components/buttons/app_button_size.dart';
 import 'package:design_system/src/components/buttons/app_button_type.dart';
@@ -11,10 +10,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: AppButton(
-              label: 'Sign in',
-              onPressed: () {},
-            ),
+            body: AppButton(label: 'Sign in', onPressed: () {}),
           ),
         ),
       );
@@ -28,10 +24,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: AppButton(
-              label: 'Continue',
-              onPressed: () => tapped = true,
-            ),
+            body: AppButton(label: 'Continue', onPressed: () => tapped = true),
           ),
         ),
       );
@@ -46,12 +39,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(
-            body: AppButton(
-              label: 'Disabled',
-              onPressed: null,
-            ),
-          ),
+          home: Scaffold(body: AppButton(label: 'Disabled', onPressed: null)),
         ),
       );
 
@@ -81,11 +69,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: AppButton(
-                label: 'Action',
-                type: type,
-                onPressed: () {},
-              ),
+              body: AppButton(label: 'Action', type: type, onPressed: () {}),
             ),
           ),
         );
@@ -99,11 +83,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: AppButton(
-                label: 'Action',
-                size: size,
-                onPressed: () {},
-              ),
+              body: AppButton(label: 'Action', size: size, onPressed: () {}),
             ),
           ),
         );

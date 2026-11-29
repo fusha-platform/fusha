@@ -1,7 +1,1 @@
-enum AppTextFieldType {
-  text,
-  email,
-  number,
-  phone,
-  multiline,
-}
+enum AppTextFieldType { text, email, number, phone, multiline }

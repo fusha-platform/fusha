@@ -1,5 +1,1 @@
-enum AppCardType {
-  filled,
-  outlined,
-  elevated,
-}
+enum AppCardType { filled, outlined, elevated }

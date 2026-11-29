@@ -1,6 +1,7 @@
 name: shared_services
 description: Shared cross-feature services for the Fusha monorepo.
 version: 0.0.1
+publish_to: none
 resolution: workspace
 
 environment:
@@ -10,6 +11,17 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+
+  # Workspace packages
+  app_core: any
+  design_system: any
+
+  # HTTP client for the Fusha REST API
+  dio: ^5.11.1
+
+  # Preference state shared by both applications
+  flutter_bloc: ^9.1.1
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:

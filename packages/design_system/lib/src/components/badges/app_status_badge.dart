@@ -2,13 +2,7 @@ import 'package:design_system/src/components/badges/app_badge.dart';
 import 'package:design_system/src/components/badges/app_badge_type.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum AppStatus {
-  active,
-  pending,
-  rejected,
-  inactive,
-  completed,
-}
+enum AppStatus { active, pending, rejected, inactive, completed }
 
 class AppStatusBadge extends StatelessWidget {
   const AppStatusBadge({
@@ -34,10 +28,6 @@ class AppStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppBadge(
-      label: label,
-      type: _badgeType,
-      icon: icon,
-    );
+    return AppBadge(label: label, type: _badgeType, icon: icon);
   }
 }

@@ -9,18 +9,12 @@ abstract final class AppMotion {
   }
 
   /// Returns zero duration when animations are disabled.
-  static Duration duration(
-      BuildContext context,
-      Duration duration,
-      ) {
+  static Duration duration(BuildContext context, Duration duration) {
     return shouldReduceMotion(context) ? Duration.zero : duration;
   }
 
   /// Returns a simple curve when animations are disabled.
-  static Curve curve(
-      BuildContext context,
-      Curve curve,
-      ) {
+  static Curve curve(BuildContext context, Curve curve) {
     return shouldReduceMotion(context) ? Curves.linear : curve;
   }
 }

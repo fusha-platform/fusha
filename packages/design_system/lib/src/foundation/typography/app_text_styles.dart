@@ -5,9 +5,7 @@ import 'app_font_weights.dart';
 abstract final class AppTextStyles {
   AppTextStyles._();
 
-  static TextTheme build({
-    required String fontFamily,
-  }) {
+  static TextTheme build({required String fontFamily}) {
     return TextTheme(
       displayLarge: TextStyle(
         fontFamily: fontFamily,

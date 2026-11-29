@@ -17,7 +17,7 @@ class AppBottomNavigationBar extends StatelessWidget {
     this.showLabels = true,
     this.elevation = 0,
   }) : assert(items.length >= 2),
-        assert(selectedIndex >= 0 && selectedIndex < items.length);
+       assert(selectedIndex >= 0 && selectedIndex < items.length);
 
   final List<AppNavigationItem> items;
   final int selectedIndex;
@@ -60,14 +60,9 @@ class AppBottomNavigationBar extends StatelessWidget {
                         context,
                         AppMotionDurations.normal,
                       ),
-                      curve: AppMotion.curve(
-                        context,
-                        Curves.easeInOut,
-                      ),
+                      curve: AppMotion.curve(context, Curves.easeInOut),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(
-                          AppRadius.md,
-                        ),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Column(

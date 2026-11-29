@@ -13,7 +13,7 @@ class AppNavigationBar extends StatelessWidget {
     this.height,
     this.elevation = 0,
   }) : assert(items.length >= 2),
-        assert(selectedIndex >= 0 && selectedIndex < items.length);
+       assert(selectedIndex >= 0 && selectedIndex < items.length);
 
   final List<AppNavigationItem> items;
   final int selectedIndex;

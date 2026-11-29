@@ -33,10 +33,7 @@ class AppDialog extends StatelessWidget {
     required WidgetBuilder builder,
     bool barrierDismissible = true,
   }) {
-    final duration = AppMotion.duration(
-      context,
-      AppMotionDurations.medium,
-    );
+    final duration = AppMotion.duration(context, AppMotionDurations.medium);
 
     return showGeneralDialog<T>(
       context: context,
@@ -45,15 +42,10 @@ class AppDialog extends StatelessWidget {
       barrierColor: Colors.black54,
       transitionDuration: duration,
       pageBuilder: (dialogContext, animation, secondaryAnimation) {
-        return SafeArea(
-          child: Builder(builder: builder),
-        );
+        return SafeArea(child: Builder(builder: builder));
       },
       transitionBuilder: (context, animation, secondaryAnimation, child) {
-        final curve = AppMotion.curve(
-          context,
-          AppMotionCurves.enter,
-        );
+        final curve = AppMotion.curve(context, AppMotionCurves.enter);
 
         final curvedAnimation = CurvedAnimation(
           parent: animation,
@@ -63,10 +55,7 @@ class AppDialog extends StatelessWidget {
         return FadeTransition(
           opacity: curvedAnimation,
           child: ScaleTransition(
-            scale: Tween<double>(
-              begin: 0.96,
-              end: 1,
-            ).animate(curvedAnimation),
+            scale: Tween<double>(begin: 0.96, end: 1).animate(curvedAnimation),
             child: child,
           ),
         );
@@ -103,10 +92,7 @@ class AppDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: colors.surface,
       surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(
-        horizontal: 24,
-        vertical: 24,
-      ),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.xxl),
       ),
@@ -129,17 +115,15 @@ class AppDialog extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     alignment: Alignment.center,
-                    child: Icon(
-                      icon ?? _typeIcon,
-                      color: typeColor,
-                      size: 24,
-                    ),
+                    child: Icon(icon ?? _typeIcon, color: typeColor, size: 24),
                   ),
                   const Spacer(),
                   if (showCloseButton)
                     IconButton(
                       onPressed: () => Navigator.of(context).maybePop(),
-                      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).closeButtonTooltip,
                       icon: const Icon(Icons.close_rounded),
                       visualDensity: VisualDensity.compact,
                     ),
@@ -163,14 +147,8 @@ class AppDialog extends StatelessWidget {
                   ),
                 ),
               ],
-              if (content != null) ...[
-                const SizedBox(height: 20),
-                content!,
-              ],
-              if (actions != null) ...[
-                const SizedBox(height: 24),
-                actions!,
-              ],
+              if (content != null) ...[const SizedBox(height: 20), content!],
+              if (actions != null) ...[const SizedBox(height: 24), actions!],
             ],
           ),
         ),

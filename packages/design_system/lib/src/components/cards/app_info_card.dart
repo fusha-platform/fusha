@@ -58,9 +58,7 @@ class AppInfoCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               subtitle!,
-              style: textTheme.bodySmall?.copyWith(
-                color: colors.secondaryText,
-              ),
+              style: textTheme.bodySmall?.copyWith(color: colors.secondaryText),
             ),
           ],
         ],

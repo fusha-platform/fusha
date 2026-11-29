@@ -4,6 +4,8 @@
 **Sources reviewed:** Uploaded `BACKEND_ARCHITECTURE.md` (2,888 source lines), `DATA_MODEL.md` (1,930 source lines), current repository `docs/product/PRD.md`, and established Fusha project decisions.  
 **Result:** Cross-reviewed documentation package prepared; implementation readiness remains conditional on the blocking decisions below.
 
+> **Historical record (2026-11-29):** This report reviewed the Firebase-first design. The platform has since been replaced by [ADR-0001](../adr/0001-nestjs-postgresql-platform.md); the domain findings remain valid. Current decision status: `docs/backend/OPEN_DECISIONS.md` §16 and `docs/phase-0/16-open-decisions-register.md`.
+
 ---
 
 ## 1. Executive Summary

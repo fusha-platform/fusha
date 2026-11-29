@@ -1,0 +1,37 @@
+---
+paths:
+  - "contracts/**"
+  - "backend/api/src/**"
+---
+
+# API contract rules
+
+## Contract workflow
+- `contracts/openapi/v1/openapi.yaml` is the source of truth. Change the contract first; the backend and clients follow.
+- Each operation documents:
+  - owning module and auth requirement;
+  - authorization and resource scope;
+  - request and response schemas;
+  - error codes;
+  - idempotency;
+  - side effects;
+  - at least one success example and one error example.
+
+## Approved (ADR-0005)
+- Errors are RFC 9457 Problem Details (`application/problem+json`) with a stable `code` from `contracts/errors/error-codes.yaml`. Add a code to the registry before using it.
+- There is no generic success envelope. Return the resource or result directly.
+
+## Conventions (recommendations, applied consistently)
+- Base path `/api/v1`. Plural nouns, kebab-case path segments, camelCase JSON fields.
+- State transitions are command sub-resources (`POST …/approve`), never a writable `status` field.
+- Internal operations have no route: capacity reservation, expiration, ticket issuance, attendance finalization, audit.
+- Headers: `Authorization`, `Accept-Language`, `X-Request-Id`, and `Idempotency-Key` where the operation requires it.
+- Money is `{ amountMinor, currency }`. Times are ISO 8601 UTC, plus an explicit time zone where schedule-local time matters.
+- 404 also covers "exists but not visible to you".
+- Additive changes only within v1. Enums are closed unless marked extensible.
+
+## Still open
+- Pagination: decide before the first list endpoint.
+- Provider-context path shape: depends on the Organization mapping (A3).
+- Web cookie details: decide before the authentication contract is frozen.
+- Operations marked `x-status: draft` are not frozen.

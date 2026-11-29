@@ -9,25 +9,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 Widget buildTestWidget(Widget child) {
   return MaterialApp(
-    theme: AppTheme.light(
-      locale: const Locale('en'),
-    ),
-    home: Scaffold(
-      body: Center(
-        child: child,
-      ),
-    ),
+    theme: AppTheme.light(locale: const Locale('en')),
+    home: Scaffold(body: Center(child: child)),
   );
 }
 
 void main() {
   group('AppChip', () {
     testWidgets('renders label', (tester) async {
-      await tester.pumpWidget(
-        buildTestWidget(
-          const AppChip(label: 'Active'),
-        ),
-      );
+      await tester.pumpWidget(buildTestWidget(const AppChip(label: 'Active')));
 
       expect(find.text('Active'), findsOneWidget);
     });
@@ -35,10 +25,7 @@ void main() {
     testWidgets('renders optional icon', (tester) async {
       await tester.pumpWidget(
         buildTestWidget(
-          const AppChip(
-            label: 'Active',
-            icon: Icons.check_circle,
-          ),
+          const AppChip(label: 'Active', icon: Icons.check_circle),
         ),
       );
 
@@ -48,12 +35,7 @@ void main() {
     testWidgets('supports all chip types', (tester) async {
       for (final type in AppChipType.values) {
         await tester.pumpWidget(
-          buildTestWidget(
-            AppChip(
-              label: 'Status',
-              type: type,
-            ),
-          ),
+          buildTestWidget(AppChip(label: 'Status', type: type)),
         );
 
         expect(find.text('Status'), findsOneWidget);
@@ -79,12 +61,7 @@ void main() {
   group('AppFilterChip', () {
     testWidgets('renders unselected chip', (tester) async {
       await tester.pumpWidget(
-        buildTestWidget(
-          const AppFilterChip(
-            label: 'Active',
-            selected: false,
-          ),
-        ),
+        buildTestWidget(const AppFilterChip(label: 'Active', selected: false)),
       );
 
       expect(find.text('Active'), findsOneWidget);
@@ -155,9 +132,7 @@ void main() {
         ),
       );
 
-      final chip = tester.widget<ChoiceChip>(
-        find.byType(ChoiceChip),
-      );
+      final chip = tester.widget<ChoiceChip>(find.byType(ChoiceChip));
 
       expect(chip.selected, isTrue);
     });
@@ -221,11 +196,7 @@ void main() {
   group('AppInputChip', () {
     testWidgets('renders label', (tester) async {
       await tester.pumpWidget(
-        buildTestWidget(
-          const AppInputChip(
-            label: 'Flutter',
-          ),
-        ),
+        buildTestWidget(const AppInputChip(label: 'Flutter')),
       );
 
       expect(find.text('Flutter'), findsOneWidget);
@@ -236,10 +207,7 @@ void main() {
 
       await tester.pumpWidget(
         buildTestWidget(
-          AppInputChip(
-            label: 'Flutter',
-            onDeleted: () => deleted = true,
-          ),
+          AppInputChip(label: 'Flutter', onDeleted: () => deleted = true),
         ),
       );
 
@@ -270,9 +238,7 @@ void main() {
         buildTestWidget(
           const AppInputChip(
             label: 'Flutter',
-            avatar: CircleAvatar(
-              child: Icon(Icons.person),
-            ),
+            avatar: CircleAvatar(child: Icon(Icons.person)),
           ),
         ),
       );

@@ -4,6 +4,8 @@
 **Review date:** 2026-11-26  
 **Purpose:** Prevent undocumented assumptions from becoming schema, authorization, API, or production behavior.
 
+> **Superseded notice (2026-11-29):** The Firebase-first platform decisions in this register (§12 "Backend direction", §12 and §15 `backend/functions` workspace, AUTH-09/AUTH-10 mechanics, Firestore mechanics in §8–§9) are superseded by [ADR-0001](../adr/0001-nestjs-postgresql-platform.md). All domain principles remain accepted. Decisions recorded on 2026-11-29 are in **§16** below. The Phase 0 register (`docs/phase-0/16-open-decisions-register.md`) re-classifies each open item for the new platform.
+
 This register contains decisions that the current `BACKEND_ARCHITECTURE.md`, `DATA_MODEL.md`, and current PRD do not fully settle. It does not replace those sources. An item is marked open when implementation would otherwise require an assumption.
 
 ## 1. How to Use This Register
@@ -408,6 +410,38 @@ The following are established in the project context and current source document
 5. **Independent CI:** Backend checks must be runnable independently of Flutter/Melos checks. Changes under `backend/functions` must not break or unnecessarily execute the existing Dart CI workflow; changes to existing Flutter workspace configuration must be avoided unless specifically required and reviewed.
 
 The `backend/functions` path decision does not close OPS-01's exact toolchain pinning until the compatible versions are committed and verified in the Foundation implementation.
+
+## 16. Decisions Recorded on 2026-11-29
+
+**Source:** owner approval, 2026-11-29 (Phase 0 decision approval). Section numbering follows the existing order of this document; §13 below remains the resolution workflow.
+
+### 16.1 Platform and structure
+
+- Backend platform: NestJS modular monolith, REST `/api/v1`, PostgreSQL, Prisma, OpenAPI; Firebase for FCM only; workspace `backend/api` — [ADR-0001](../adr/0001-nestjs-postgresql-platform.md).
+- Provider Dashboard and Platform Admin Dashboard are independent dashboards with separate navigation, shells, authorization boundaries and responsibilities, delivered for now from one Flutter Web application — [ADR-0002](../adr/0002-dashboard-application-structure.md). This refines the §12 bullet "Management Dashboard is one Flutter Web app with separate Provider and Platform Admin logical contexts".
+- Authentication and token-storage principles — [ADR-0004](../adr/0004-authentication-token-storage.md).
+- API errors use RFC 9457 Problem Details with a stable `code`; no generic success envelope — [ADR-0005](../adr/0005-api-error-and-response-conventions.md). Pagination remains open (API-08).
+
+### 16.2 Approved principles previously unrecorded (D-04 to D-09)
+
+| Ref | Approved principle | Relationship to existing items |
+|---|---|---|
+| D-04 | ProviderApplication outcomes `Rejected`, `Changes Requested`, and `Withdrawn` are distinct; review history is preserved | Confirms §3.1 item 8; `Withdrawn` added to `DATA_MODEL.md` §5.3 |
+| D-05 | Last Super Admin protection | Principle approved; bootstrap, break-glass and audit detail remain under AUTH-06 |
+| D-06 | Separation of duties for high-impact actions; independent prior approval for sensitive or high-impact permission grants and scope expansion | New principle; which actions qualify, approver eligibility and expiry remain open (AUTH-02, AUTH-06) |
+| D-07 | Delegation authority ceiling — no grantor can grant beyond their own effective authority; applies to provider memberships (§2.1 item 4) and platform-role delegation | Extends §2.1 item 4; resolves the "unresolved" Admin delegation principle in `SECURITY_RULES.md` §4.3 at principle level |
+| D-08 | A `Disabled` account returns to `Active` only through an explicit, authorized, audited reactivation | Principle approved; session/token effects remain under AUTH-07 |
+| D-09 | Profile completion and onboarding are separate concepts | New principle |
+| — | A user cannot grant themselves additional authority or bypass the applicable approval process | Consistent with §9.1 item 12 and BMS-R03 |
+
+Full text: [ADR-0003](../adr/0003-identity-authorization-safeguards.md).
+
+### 16.3 Explicitly still open (owner, 2026-11-29)
+
+- A3 — mapping between the approved independent Organization concept (members, roles, branches) and the Business, Organizer, Provider Membership and Branch entities. Whether Organizers support branches is neither approved nor rejected. Must be resolved before Identity & Providers implementation.
+- A6 — Customer Mobile authentication methods (the Management Dashboard methods in §2.1 item 8 do not establish them).
+- A7 — mapping of roadmap phases to MVP / V1 / V2 / Future stages (proposal only).
+- A9 — disposition of branch `feature/management-dashboard-auth-session` (not merged; Firebase Authentication not retained).
 
 ## 13. Resolution Workflow
 

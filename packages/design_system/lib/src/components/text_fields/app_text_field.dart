@@ -105,10 +105,9 @@ class AppTextField extends StatelessWidget {
           readOnly: readOnly,
           autofocus: autofocus,
           keyboardType: _keyboardType,
-          textInputAction: textInputAction ??
-              (isMultiline
-                  ? TextInputAction.newline
-                  : TextInputAction.next),
+          textInputAction:
+              textInputAction ??
+              (isMultiline ? TextInputAction.newline : TextInputAction.next),
           textCapitalization: textCapitalization,
           inputFormatters: inputFormatters,
           autocorrect: autocorrect,
@@ -124,50 +123,36 @@ class AppTextField extends StatelessWidget {
             hintText: hintText,
             helperText: helperText,
             errorText: errorText,
-            prefixIcon: prefixIcon == null
-                ? null
-                : Icon(prefixIcon),
+            prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
             suffixIcon: suffixIcon == null
                 ? null
                 : IconButton(
-              onPressed: onSuffixPressed,
-              icon: Icon(suffixIcon),
-            ),
+                    onPressed: onSuffixPressed,
+                    icon: Icon(suffixIcon),
+                  ),
             filled: true,
             fillColor: enabled
                 ? colors.surfaceContainerHighest.withValues(alpha: 0.35)
                 : colors.surfaceContainerHighest.withValues(alpha: 0.15),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: BorderSide(
-                color: colors.outlineVariant,
-              ),
+              borderSide: BorderSide(color: colors.outlineVariant),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: BorderSide(
-                color: colors.outlineVariant,
-              ),
+              borderSide: BorderSide(color: colors.outlineVariant),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: BorderSide(
-                color: colors.primary,
-                width: 1.5,
-              ),
+              borderSide: BorderSide(color: colors.primary, width: 1.5),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: BorderSide(
-                color: colors.error,
-              ),
+              borderSide: BorderSide(color: colors.error),
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: BorderSide(
-                color: colors.error,
-                width: 1.5,
-              ),
+              borderSide: BorderSide(color: colors.error, width: 1.5),
             ),
           ),
           obscureText: obscureText,

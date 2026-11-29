@@ -2,7 +2,7 @@ import 'package:design_system/src/components/navigation/app_navigation_item.dart
 import 'package:material_ui/material_ui.dart';
 
 class AppNavigationRail extends StatelessWidget {
-   AppNavigationRail({
+  AppNavigationRail({
     super.key,
     required this.items,
     required this.selectedIndex,
@@ -17,7 +17,7 @@ class AppNavigationRail extends StatelessWidget {
     this.minWidth = 72,
     this.minExtendedWidth = 200,
   }) : assert(items.isNotEmpty),
-        assert(selectedIndex >= 0 && selectedIndex < items.length);
+       assert(selectedIndex >= 0 && selectedIndex < items.length);
 
   final List<AppNavigationItem> items;
   final int selectedIndex;
@@ -40,9 +40,7 @@ class AppNavigationRail extends StatelessWidget {
       backgroundColor: backgroundColor,
       indicatorColor: indicatorColor,
       extended: extended,
-      labelType: extended
-          ? null
-          : labelType ?? NavigationRailLabelType.all,
+      labelType: extended ? null : labelType ?? NavigationRailLabelType.all,
       leading: leading,
       trailing: trailing,
       groupAlignment: groupAlignment,

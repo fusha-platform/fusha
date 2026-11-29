@@ -74,10 +74,7 @@ class AppSelectionBottomSheet<T> extends StatelessWidget {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                 leading: option.icon == null
                     ? null
-                    : Icon(
-                  option.icon,
-                  color: colors.secondaryText,
-                ),
+                    : Icon(option.icon, color: colors.secondaryText),
                 title: Text(
                   option.label,
                   style: theme.textTheme.bodyLarge?.copyWith(
@@ -87,16 +84,16 @@ class AppSelectionBottomSheet<T> extends StatelessWidget {
                 subtitle: option.description == null
                     ? null
                     : Text(
-                  option.description!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.secondaryText,
-                  ),
-                ),
+                        option.description!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.secondaryText,
+                        ),
+                      ),
                 trailing: _isSelected(option.value)
                     ? Icon(
-                  Icons.check_circle_rounded,
-                  color: theme.colorScheme.primary,
-                )
+                        Icons.check_circle_rounded,
+                        color: theme.colorScheme.primary,
+                      )
                     : null,
                 onTap: () => onSelected(option.value),
               ),

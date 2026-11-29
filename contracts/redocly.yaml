@@ -1,0 +1,9 @@
+extends:
+  - recommended
+rules:
+  operation-operationId: error
+  operation-4xx-response: error
+  security-defined: error
+  # Shared problem responses are defined once for upcoming slices.
+  no-unused-components: off
+  info-license-strict: off

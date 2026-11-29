@@ -7,14 +7,10 @@ import 'package:design_system/src/components/bottom_sheets/app_bottom_sheet_head
 import 'package:design_system/src/components/bottom_sheets/app_selection_bottom_sheet.dart';
 import 'package:design_system/src/theme/app_theme.dart';
 
-Widget _buildTestApp({
-  required Widget child,
-}) {
+Widget _buildTestApp({required Widget child}) {
   return MaterialApp(
     theme: AppTheme.light(locale: const Locale('en')),
-    home: Scaffold(
-      body: Center(child: child),
-    ),
+    home: Scaffold(body: Center(child: child)),
   );
 }
 
@@ -38,11 +34,7 @@ void main() {
 
     testWidgets('renders drag handle by default', (tester) async {
       await tester.pumpWidget(
-        _buildTestApp(
-          child: const AppBottomSheet(
-            child: Text('Content'),
-          ),
-        ),
+        _buildTestApp(child: const AppBottomSheet(child: Text('Content'))),
       );
 
       expect(
@@ -78,8 +70,8 @@ void main() {
 
       expect(
         find.byWidgetPredicate(
-              (widget) =>
-          widget is Container &&
+          (widget) =>
+              widget is Container &&
               widget.constraints?.maxWidth == 36 &&
               widget.constraints?.maxHeight == 4,
         ),
@@ -242,14 +234,8 @@ void main() {
           child: AppSelectionBottomSheet<String>(
             title: 'Choose city',
             options: const [
-              AppBottomSheetOption(
-                value: 'tulkarm',
-                label: 'Tulkarm',
-              ),
-              AppBottomSheetOption(
-                value: 'nablus',
-                label: 'Nablus',
-              ),
+              AppBottomSheetOption(value: 'tulkarm', label: 'Tulkarm'),
+              AppBottomSheetOption(value: 'nablus', label: 'Nablus'),
             ],
             onSelected: (_) {},
           ),
@@ -268,14 +254,8 @@ void main() {
             title: 'Choose city',
             selectedValue: 'tulkarm',
             options: const [
-              AppBottomSheetOption(
-                value: 'tulkarm',
-                label: 'Tulkarm',
-              ),
-              AppBottomSheetOption(
-                value: 'nablus',
-                label: 'Nablus',
-              ),
+              AppBottomSheetOption(value: 'tulkarm', label: 'Tulkarm'),
+              AppBottomSheetOption(value: 'nablus', label: 'Nablus'),
             ],
             onSelected: (_) {},
           ),
@@ -293,14 +273,8 @@ void main() {
           child: AppSelectionBottomSheet<String>(
             title: 'Choose city',
             options: const [
-              AppBottomSheetOption(
-                value: 'tulkarm',
-                label: 'Tulkarm',
-              ),
-              AppBottomSheetOption(
-                value: 'nablus',
-                label: 'Nablus',
-              ),
+              AppBottomSheetOption(value: 'tulkarm', label: 'Tulkarm'),
+              AppBottomSheetOption(value: 'nablus', label: 'Nablus'),
             ],
             onSelected: (value) => selectedCity = value,
           ),
@@ -326,14 +300,8 @@ void main() {
                     context: context,
                     title: 'Choose city',
                     options: const [
-                      AppBottomSheetOption(
-                        value: 'tulkarm',
-                        label: 'Tulkarm',
-                      ),
-                      AppBottomSheetOption(
-                        value: 'nablus',
-                        label: 'Nablus',
-                      ),
+                      AppBottomSheetOption(value: 'tulkarm', label: 'Tulkarm'),
+                      AppBottomSheetOption(value: 'nablus', label: 'Nablus'),
                     ],
                   );
                 },

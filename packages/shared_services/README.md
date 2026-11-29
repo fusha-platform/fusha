@@ -25,10 +25,16 @@ The following do not belong here:
 - Business logic and domain-specific rules, which belong in their respective
   domain layers.
 
+## Current services
+
+| Area | Contents |
+|---|---|
+| `src/network/` | `ApiClient` (dio) for the Fusha REST API `/api/v1`: base-URL configuration (`ApiConfig`, `--dart-define=API_BASE_URL`), `X-Request-Id`, `Accept-Language` and Bearer headers, RFC 9457 Problem Details parsing, and mapping to `app_core` failures with the stable `code`. No feature logic. |
+| `src/preferences/` | `ThemePreferenceCubit` (system/light/dark) and `LocalePreferenceCubit` (only locales the app ships), persisted through `PreferenceStore`. Non-sensitive data only; tokens never go here. |
+
 ## Dependencies
 
-No additional dependencies are introduced until an approved shared service
-requires them.
+`app_core`, `design_system` (for `AppThemeMode`), `dio`, `flutter_bloc`, `shared_preferences`.
 
 ## Structure
 

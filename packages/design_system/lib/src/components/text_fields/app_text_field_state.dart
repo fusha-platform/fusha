@@ -1,6 +1,1 @@
-enum AppTextFieldState {
-  enabled,
-  focused,
-  error,
-  disabled,
-}
+enum AppTextFieldState { enabled, focused, error, disabled }

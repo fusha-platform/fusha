@@ -31,11 +31,7 @@ class AppCardHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         if (icon != null) ...[
-          Icon(
-            icon,
-            size: iconSize,
-            color: iconColor ?? colors.primaryText,
-          ),
+          Icon(icon, size: iconSize, color: iconColor ?? colors.primaryText),
           SizedBox(width: spacing),
         ],
         Expanded(
@@ -61,10 +57,7 @@ class AppCardHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing != null) ...[
-          SizedBox(width: spacing),
-          trailing!,
-        ],
+        if (trailing != null) ...[SizedBox(width: spacing), trailing!],
       ],
     );
   }

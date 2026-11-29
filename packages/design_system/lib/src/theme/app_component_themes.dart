@@ -6,9 +6,7 @@ abstract final class AppComponentThemes {
   static const elevatedButton = ElevatedButtonThemeData(
     style: ButtonStyle(
       elevation: WidgetStatePropertyAll(0),
-      minimumSize: WidgetStatePropertyAll(
-        Size(double.infinity, 48),
-      ),
+      minimumSize: WidgetStatePropertyAll(Size(double.infinity, 48)),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -19,9 +17,7 @@ abstract final class AppComponentThemes {
 
   static const outlinedButton = OutlinedButtonThemeData(
     style: ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(
-        Size(double.infinity, 48),
-      ),
+      minimumSize: WidgetStatePropertyAll(Size(double.infinity, 48)),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -32,9 +28,7 @@ abstract final class AppComponentThemes {
 
   static const textButton = TextButtonThemeData(
     style: ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(
-        Size(0, 44),
-      ),
+      minimumSize: WidgetStatePropertyAll(Size(0, 44)),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(8)),
@@ -60,10 +54,7 @@ abstract final class AppComponentThemes {
     focusedErrorBorder: OutlineInputBorder(
       borderRadius: BorderRadius.all(Radius.circular(12)),
     ),
-    contentPadding: EdgeInsets.symmetric(
-      horizontal: 16,
-      vertical: 14,
-    ),
+    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
   );
 
   static const card = CardThemeData(

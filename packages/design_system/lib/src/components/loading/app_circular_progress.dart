@@ -1,10 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-enum AppProgressSize {
-  small,
-  medium,
-  large,
-}
+enum AppProgressSize { small, medium, large }
 
 class AppCircularProgress extends StatelessWidget {
   const AppCircularProgress({

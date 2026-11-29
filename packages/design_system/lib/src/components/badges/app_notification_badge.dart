@@ -40,14 +40,8 @@ class AppNotificationBadge extends StatelessWidget {
             right: offset.dx,
             child: IgnorePointer(
               child: Container(
-                constraints: const BoxConstraints(
-                  minWidth: 18,
-                  minHeight: 18,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 5,
-                  vertical: 2,
-                ),
+                constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(
                   color: backgroundColor ?? theme.colorScheme.error,
                   borderRadius: BorderRadius.circular(999),
