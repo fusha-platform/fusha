@@ -1,28 +1,11 @@
 {
   "$schema": "https://json.schemastore.org/nest-cli",
   "collection": "@nestjs/schematics",
-  "monorepo": true,
-  "root": "apps/customer_api",
-  "sourceRoot": "apps/customer_api/src",
+  "sourceRoot": "apps/server/src",
+  "entryFile": "apps/server/src/main",
   "compilerOptions": {
     "builder": "tsc",
     "tsConfigPath": "tsconfig.build.json",
     "deleteOutDir": true
-  },
-  "projects": {
-    "customer_api": {
-      "type": "application",
-      "root": "apps/customer_api",
-      "sourceRoot": "apps/customer_api/src",
-      "entryFile": "apps/customer_api/src/main",
-      "compilerOptions": { "tsConfigPath": "tsconfig.build.json" }
-    },
-    "management_api": {
-      "type": "application",
-      "root": "apps/management_api",
-      "sourceRoot": "apps/management_api/src",
-      "entryFile": "apps/management_api/src/main",
-      "compilerOptions": { "tsConfigPath": "tsconfig.build.json" }
-    }
   }
 }

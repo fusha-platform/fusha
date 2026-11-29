@@ -4,7 +4,7 @@ import { IsEmail, IsString, MaxLength } from 'class-validator';
 import request from 'supertest';
 import { Public } from '../../packages/shared/src/auth/public.decorator';
 import type { FakePrisma } from './test-app';
-import { API_APPLICATIONS, createTestApp } from './test-app';
+import { createTestApp } from './test-app';
 
 class EchoRequest {
   @IsEmail()
@@ -45,12 +45,12 @@ function expectProblem(response: request.Response, status: number, code: string)
   expect(response.headers['x-request-id']).toBe(response.body.requestId);
 }
 
-describe.each(API_APPLICATIONS)('HTTP foundation ($name)', ({ rootModule }) => {
+describe('HTTP foundation', () => {
   let app: INestApplication;
   let prisma: FakePrisma;
 
   beforeAll(async () => {
-    ({ app, prisma } = await createTestApp(rootModule, [FoundationTestController]));
+    ({ app, prisma } = await createTestApp([FoundationTestController]));
   });
 
   afterAll(async () => {

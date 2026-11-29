@@ -27,8 +27,8 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'error',
     },
   },
-  // Modular-monolith boundaries: the two API applications share packages but never import each
-  // other, and shared packages never depend on an application.
+  // Modular-monolith boundaries: the two API surfaces are composed only by apps/server, never
+  // import each other, and shared packages never depend on an app.
   {
     files: ['apps/customer_api/**/*.ts'],
     rules: {
@@ -38,7 +38,7 @@ export default tseslint.config(
           patterns: [
             {
               group: ['**/management_api/**'],
-              message: 'API applications must not import each other.',
+              message: 'API surfaces must not import each other.',
             },
           ],
         },
@@ -54,7 +54,41 @@ export default tseslint.config(
           patterns: [
             {
               group: ['**/customer_api/**'],
-              message: 'API applications must not import each other.',
+              message: 'API surfaces must not import each other.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // Inside the Management API, the Provider Dashboard and Platform Admin Dashboard routes are
+  // independent (ADR-0002) and never import each other.
+  {
+    files: ['apps/management_api/src/provider/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/platform_admin/**'],
+              message: 'Provider routes must not import Platform Admin routes.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['apps/management_api/src/platform_admin/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/provider/**'],
+              message: 'Platform Admin routes must not import Provider routes.',
             },
           ],
         },

@@ -1,9 +1,10 @@
-import type { INestApplication } from '@nestjs/common';
+import type { INestApplication, Type } from '@nestjs/common';
 import { RequestMethod, VersioningType } from '@nestjs/common';
 import type { OpenAPIObject } from '@nestjs/swagger';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import helmet from 'helmet';
+import { HealthModule } from '../health/health.module';
 import { ErrorCodes } from '../http/error-codes';
 import { PROBLEM_CONTENT_TYPE } from '../http/problem-details';
 import { REQUEST_ID_HEADER, resolveRequestId } from '../http/request-id.middleware';
@@ -15,7 +16,7 @@ import { createValidationPipe } from '../http/validation';
 export const API_PREFIX = 'api';
 export const DEFAULT_API_VERSION = '1';
 
-/** HTTP configuration shared by both API entry points and the e2e tests, so tests exercise the real setup. */
+/** HTTP configuration shared by the server entry point and the e2e tests, so tests exercise the real setup. */
 export function configureApplication(app: INestApplication, environment: Environment): void {
   app.use(helmet());
   app.enableCors({
@@ -56,19 +57,48 @@ export function registerFallbackNotFound(app: INestApplication): void {
   });
 }
 
-/** Builds the OpenAPI document from the running application's decorators. */
-export function buildOpenApiDocument(app: INestApplication, title = 'Fusha API'): OpenAPIObject {
-  const config = new DocumentBuilder().setTitle(title).setVersion('1').addBearerAuth().build();
+/**
+ * An API surface of the single backend process (ADR-0006): the modules whose routes make up one
+ * client-facing contract (backend/contracts/openapi/v1/<name>.yaml).
+ */
+export interface ApiSurface {
+  name: string;
+  title: string;
+  modules: Type<unknown>[];
+}
+
+/**
+ * Builds an OpenAPI document from the running application's decorators. Without a surface it
+ * covers every route of the process; with one it covers that surface's modules plus the
+ * process-level health probes, so each surface document stands on its own.
+ */
+export function buildOpenApiDocument(
+  app: INestApplication,
+  surface?: Pick<ApiSurface, 'title' | 'modules'>,
+): OpenAPIObject {
+  const config = new DocumentBuilder()
+    .setTitle(surface?.title ?? 'Fusha API')
+    .setVersion('1')
+    .addBearerAuth()
+    .build();
   return SwaggerModule.createDocument(app, config, {
     extraModels: [ProblemDetails, ProblemFieldError],
+    ...(surface ? { include: [...surface.modules, HealthModule] } : {}),
   });
 }
 
+/** Serves one Swagger UI per surface at /api/docs/<surface>, never in production (environment validation). */
 export function setupSwagger(
   app: INestApplication,
   environment: Environment,
-  title?: string,
+  surfaces: readonly ApiSurface[],
 ): void {
   if (!environment.SWAGGER_ENABLED) return;
-  SwaggerModule.setup(`${API_PREFIX}/docs`, app, buildOpenApiDocument(app, title));
+  for (const surface of surfaces) {
+    SwaggerModule.setup(
+      `${API_PREFIX}/docs/${surface.name}`,
+      app,
+      buildOpenApiDocument(app, surface),
+    );
+  }
 }

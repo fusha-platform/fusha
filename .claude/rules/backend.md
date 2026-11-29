@@ -9,7 +9,9 @@ paths:
 - A module is laid out as `domain/`, `application/`, `infrastructure/`, `presentation/`, `<module>.module.ts`, and `index.ts` (its public API). Create a layer only when it has content.
 - Import another module only through its `index.ts`. Never import another module's Prisma models or repositories.
 - Shared technical code lives in `backend/packages/shared/`. It must not contain business rules.
-- Business modules live in `backend/packages/modules/` and are shared by both API applications. `backend/apps/customer_api` and `backend/apps/management_api` hold only their root module, entry point and, later, their own presentation wiring. They never import each other, and packages never import an app (ESLint `no-restricted-imports`). Never duplicate domain, application or persistence code per app.
+- One process (ADR-0006): `backend/apps/server` (`ServerModule`, `main.ts`) is the only entry point. It mounts the shared platform once and the two API surfaces under the route tree in `apps/server/src/api-surfaces.ts`.
+- `backend/apps/customer_api` (`/api/v1/customer`) and `backend/apps/management_api` (`/api/v1/management`, with `provider/` at `/providers` and `platform_admin/` at `/admin`) hold only presentation wiring and surface-specific auth requirements. Surfaces never import each other, Provider and Platform Admin routes never import each other, and packages never import an app (ESLint `no-restricted-imports`).
+- Business modules live in `backend/packages/modules/` and are shared by both surfaces. Never duplicate domain, application or persistence code per surface. Do not add a second process or service without an owner decision.
 
 ## Transactions and concurrency (when these domains are implemented)
 - Capacity changes:
@@ -36,7 +38,7 @@ paths:
 - Do not add commercial tables before their schema gate is approved.
 
 ## API surface
-- Implement only operations present in `backend/contracts/openapi/v1`. The generated spec must match the contract.
+- Implement only operations present in `backend/contracts/openapi/v1`. Each surface's generated document must match its own contract (`customer.yaml`, `management.yaml`).
 - Errors are RFC 9457 Problem Details with a stable `code` registered in `backend/contracts/errors/error-codes.yaml`. There is no success envelope (ADR-0005). Never leak stack traces, secrets or whether a resource exists.
 
 ## Logging
