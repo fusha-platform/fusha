@@ -2,7 +2,7 @@
   "name": "@fusha/backend-api",
   "version": "0.1.0",
   "private": true,
-  "description": "Fusha backend: NestJS modular monolith with Customer and Management API entry points (REST /api/v1, PostgreSQL, Prisma, OpenAPI).",
+  "description": "Fusha backend: NestJS modular monolith, one process serving the Customer and Management APIs (REST /api/v1, PostgreSQL, Prisma, OpenAPI).",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=24.18.0 <25"
@@ -10,10 +10,8 @@
   "packageManager": "npm@11.16.0",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "start:customer": "node dist/apps/customer_api/src/main.js",
-    "start:management": "node dist/apps/management_api/src/main.js",
-    "start:dev:customer": "nest start customer_api --watch",
-    "start:dev:management": "nest start management_api --watch",
+    "start": "node dist/apps/server/src/main.js",
+    "start:dev": "nest start --watch",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint apps packages tests --max-warnings=0",
     "format": "prettier --write .",
@@ -22,7 +20,7 @@
     "prisma:validate": "prisma validate",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:integration": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.integration.config.js",
-    "contract:lint": "redocly lint contracts/openapi/v1/openapi.yaml --config contracts/redocly.yaml",
+    "contract:lint": "redocly lint contracts/openapi/v1/customer.yaml contracts/openapi/v1/management.yaml --config contracts/redocly.yaml",
     "check": "npm run format:check && npm run prisma:validate && npm run prisma:generate && npm run lint && npm run typecheck && npm test && npm run contract:lint && npm run build"
   },
   "dependencies": {
@@ -65,5 +63,10 @@
   "allowScripts": {
     "@prisma/engines": true,
     "prisma": true
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.2"
+    }
   }
 }

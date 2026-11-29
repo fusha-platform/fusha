@@ -8,7 +8,7 @@ paths:
 # API contract rules
 
 ## Contract workflow
-- `backend/contracts/openapi/v1/openapi.yaml` is the source of truth. Change the contract first; the backend and clients follow.
+- The contracts in `backend/contracts/openapi/v1` are the source of truth: `customer.yaml` (Customer API, `/api/v1/customer/...`) and `management.yaml` (Management API, `/api/v1/management/...`, with Provider routes under `providers/` and Platform Admin routes under `admin/`). Shared components and path items live once in `shared/` and are referenced with `$ref`; never copy a shared model into a surface document. Change the contract first; the backend and clients follow (ADR-0006).
 - Each operation documents:
   - owning module and auth requirement;
   - authorization and resource scope;
@@ -23,7 +23,7 @@ paths:
 - There is no generic success envelope. Return the resource or result directly.
 
 ## Conventions (recommendations, applied consistently)
-- Base path `/api/v1`. Plural nouns, kebab-case path segments, camelCase JSON fields.
+- Base path `/api/v1/customer` or `/api/v1/management` (ADR-0006). Plural nouns, kebab-case path segments, camelCase JSON fields.
 - State transitions are command sub-resources (`POST …/approve`), never a writable `status` field.
 - Internal operations have no route: capacity reservation, expiration, ticket issuance, attendance finalization, audit.
 - Headers: `Authorization`, `Accept-Language`, `X-Request-Id`, and `Idempotency-Key` where the operation requires it.

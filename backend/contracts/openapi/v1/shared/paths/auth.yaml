@@ -1,0 +1,124 @@
+# Authentication path items: DRAFT. Not implemented. Each surface mounts them under its own
+# prefix (/api/v1/customer/..., /api/v1/management/...). Which methods each surface keeps is
+# decided when the authentication contract is frozen. Open before freeze:
+# - Web refresh-token cookie, CSRF, SameSite and domain configuration (ADR-0004).
+# - Customer Mobile sign-in methods (A6). Management Dashboard methods are
+#   Email + Password and Google Sign-In (OPEN_DECISIONS.md 2.1 item 8).
+# - MFA challenge flow (AUTH-08), access-token lifetime (P0-OD-05).
+signIn:
+  post:
+    tags: [auth]
+    operationId: signInWithPassword
+    summary: Sign in with email and password (draft)
+    x-status: draft
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components.yaml#/components/schemas/PasswordSignInRequest'
+    responses:
+      '500':
+        $ref: '../components.yaml#/components/responses/InternalError'
+      '200':
+        description: Signed in.
+        content:
+          application/json:
+            schema:
+              $ref: '../components.yaml#/components/schemas/AuthSession'
+      '400':
+        $ref: '../components.yaml#/components/responses/BadRequest'
+      '401':
+        $ref: '../components.yaml#/components/responses/Unauthenticated'
+      '429':
+        $ref: '../components.yaml#/components/responses/RateLimited'
+signInWithGoogle:
+  post:
+    tags: [auth]
+    operationId: signInWithGoogle
+    summary: Sign in with a Google ID token verified by the backend (draft)
+    description: Accounts are never merged automatically by email address. Linking a Google identity to an existing account is a separate, explicit operation (not yet specified).
+    x-status: draft
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components.yaml#/components/schemas/GoogleSignInRequest'
+    responses:
+      '500':
+        $ref: '../components.yaml#/components/responses/InternalError'
+      '200':
+        description: Signed in.
+        content:
+          application/json:
+            schema:
+              $ref: '../components.yaml#/components/schemas/AuthSession'
+      '400':
+        $ref: '../components.yaml#/components/responses/BadRequest'
+      '401':
+        $ref: '../components.yaml#/components/responses/Unauthenticated'
+      '429':
+        $ref: '../components.yaml#/components/responses/RateLimited'
+refresh:
+  post:
+    tags: [auth]
+    operationId: refreshSession
+    summary: Rotate the refresh token and issue a new access token (draft)
+    description: |
+      Refresh tokens rotate on every use. Reuse of a rotated token revokes the session (ADR-0004).
+      Mobile clients send the refresh token in the body. Web clients will use an HttpOnly cookie; that transport is not yet specified.
+    x-status: draft
+    security: []
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: '../components.yaml#/components/schemas/RefreshRequest'
+    responses:
+      '500':
+        $ref: '../components.yaml#/components/responses/InternalError'
+      '200':
+        description: New session tokens.
+        content:
+          application/json:
+            schema:
+              $ref: '../components.yaml#/components/schemas/AuthSession'
+      '401':
+        $ref: '../components.yaml#/components/responses/Unauthenticated'
+signOut:
+  post:
+    tags: [auth]
+    operationId: signOut
+    summary: Revoke the current session (draft)
+    x-status: draft
+    responses:
+      '500':
+        $ref: '../components.yaml#/components/responses/InternalError'
+      '204':
+        description: Session revoked.
+      '401':
+        $ref: '../components.yaml#/components/responses/Unauthenticated'
+me:
+  get:
+    tags: [auth]
+    operationId: getCurrentUser
+    summary: The authenticated user's identity and account status (draft)
+    description: Returns identity only. Roles, memberships and permissions are not included until the AUTH decisions are resolved.
+    x-status: draft
+    responses:
+      '500':
+        $ref: '../components.yaml#/components/responses/InternalError'
+      '200':
+        description: Current user.
+        content:
+          application/json:
+            schema:
+              $ref: '../components.yaml#/components/schemas/CurrentUser'
+      '401':
+        $ref: '../components.yaml#/components/responses/Unauthenticated'
+      '403':
+        $ref: '../components.yaml#/components/responses/Forbidden'

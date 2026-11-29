@@ -1,16 +1,20 @@
 import { Module } from '@nestjs/common';
-import { PlatformModule } from '../../../packages/shared/src/platform/platform.module';
+import { PlatformAdminApiModule } from './platform_admin/platform-admin-api.module';
+import { ProviderApiModule } from './provider/provider-api.module';
 
 /**
- * Root module of the Management API: the entry point for the Management Dashboard web
- * application, which hosts the independent Provider Dashboard and Platform Admin Dashboard
- * (ADR-0002).
+ * Management API surface: the routes the Management Dashboard web application calls, under
+ * `/api/v1/management` (apps/server/src/api-surfaces.ts). Contract:
+ * backend/contracts/openapi/v1/management.yaml.
  *
- * It mounts the shared platform and, as business slices are approved, only the provider- and
- * administration-facing presentation modules. Domain, application and persistence code lives in
- * packages/modules and is shared with the Customer API; it is never duplicated here.
+ * The Provider Dashboard and the Platform Admin Dashboard are independent (ADR-0002), so their
+ * routes live in separate modules with separate authorization boundaries:
+ * - ProviderApiModule: `/api/v1/management/providers/...`
+ * - PlatformAdminApiModule: `/api/v1/management/admin/...`
+ * The two never import each other (ESLint). Routes shared by both dashboards, such as the
+ * session, belong to this module itself.
  */
 @Module({
-  imports: [PlatformModule],
+  imports: [ProviderApiModule, PlatformAdminApiModule],
 })
 export class ManagementApiModule {}

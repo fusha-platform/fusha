@@ -1,0 +1,44 @@
+# Operational probes, served once by the backend process outside /api/v1 (ADR-0006).
+# Referenced by both customer.yaml and management.yaml so each document stands on its own.
+liveness:
+  get:
+    tags: [health]
+    operationId: getLiveness
+    summary: Process liveness
+    security: []
+    responses:
+      '500':
+        $ref: '../components.yaml#/components/responses/InternalError'
+      '200':
+        description: The process is running.
+        headers:
+          X-Request-Id:
+            $ref: '../components.yaml#/components/headers/XRequestId'
+        content:
+          application/json:
+            schema:
+              $ref: '../components.yaml#/components/schemas/HealthStatus'
+            example:
+              status: ok
+readiness:
+  get:
+    tags: [health]
+    operationId: getReadiness
+    summary: Readiness, including database reachability
+    security: []
+    responses:
+      '500':
+        $ref: '../components.yaml#/components/responses/InternalError'
+      '200':
+        description: All required dependencies are reachable.
+        headers:
+          X-Request-Id:
+            $ref: '../components.yaml#/components/headers/XRequestId'
+        content:
+          application/json:
+            schema:
+              $ref: '../components.yaml#/components/schemas/HealthStatus'
+            example:
+              status: ok
+      '503':
+        $ref: '../components.yaml#/components/responses/ServiceUnavailable'

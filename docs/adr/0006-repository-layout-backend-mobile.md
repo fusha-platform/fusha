@@ -1,34 +1,99 @@
-# ADR-0006 — Repository layout: separate `backend/` and `mobile/` projects
+# ADR-0006 — Repository layout, API surfaces and backend deployment unit
 
-**Status:** Accepted (owner directive, 2026-11-29)
-**Supersedes:** ADR-0001 Decision 5 (workspace path `backend/api`) and the paths in P0-OD-01. No domain, product, security or architecture rule is changed.
+**Status:** Accepted (owner directives, 2026-11-29; amended the same day with the API-surface and deployment decisions and the `deepmerge-ts` security resolution)
+**Supersedes:** ADR-0001 Decision 5 (workspace path `backend/api`) and the paths in P0-OD-01. No domain, product or security rule is changed.
 
 ## Context
 
-After Phase 1 the repository mixed two toolchains at the root: the Flutter pub workspace (`apps/`, `packages/`, `pubspec.yaml`, `tool/`, `DESIGN.md`) and the backend (`backend/api`, `backend/functions`, `contracts/`, `docker/`). The owner directed, before Phase 2, a layout in which the backend and the Flutter clients are each a self-contained project that can later be extracted into its own repository without structural changes. The owner also directed that the backend expose explicit Customer and Management API entry points instead of a generic `api` application.
+After Phase 1 the repository mixed two toolchains at the root. The owner directed, before Phase 2, a layout in which the backend and the Flutter clients are each a self-contained project that can later be extracted into its own repository. The first version of this ADR left two questions open: how operations are split between the Customer and Management APIs, and the deployment topology. The owner then decided both, and also decided how to resolve the `deepmerge-ts` audit finding introduced by the Prisma 6 range.
 
 ## Decision
 
-1. Two projects at the root, each self-contained:
-   - `backend/`: one npm project (one `package.json` and lockfile).
-   - `mobile/`: the Flutter pub workspace. Melos configuration stays in `mobile/pubspec.yaml` (Melos 7+ reads it from there; there is no `melos.yaml`).
-   `.claude/`, `.github/`, `docs/` and the root `README.md` remain repository-wide.
-2. The backend stays **one modular monolith**. It has two HTTP entry points over the same code:
-   - `backend/apps/customer_api`: root module and `main.ts` for Customer Mobile.
-   - `backend/apps/management_api`: root module and `main.ts` for the Management Dashboard (Provider Dashboard and Platform Admin Dashboard, ADR-0002).
-   Both import the shared platform (`backend/packages/shared`). Business modules go in `backend/packages/modules`, are shared, and are never duplicated per app. The apps never import each other, and packages never import an app; ESLint enforces both. This follows the Phase 0 recommendation of one codebase with process roles selected by entry point (`docs/phase-0/04-target-backend-architecture.md`). It is not a microservice split: there is one schema, one Prisma client per process, and one database.
-3. The authentication guard, Problem Details, validation, request correlation and CORS are identical in both apps, because both use the same platform module and bootstrap. The e2e suite runs the foundation tests against each app.
-4. Backend-owned artefacts move under `backend/`: `contracts/` (OpenAPI and error registry; the backend is the contract owner and clients consume it), `docker/compose.yaml`, `prisma/`, `tests/`, and `constraints/TOOLCHAIN.md`.
-5. The legacy Firebase-first scaffold moves unchanged to `backend/legacy/functions`. ADR-0001 still applies: it must not be extended, and its retirement remains P0-OD-02.
-6. Prisma is pinned to the range `^6.4.1` for `prisma`, `@prisma/client` and `@prisma/adapter-pg` (owner directive; resolves to 6.19.x). PostgreSQL remains the only database provider. The Prisma client remains one instance per application process, owned by the Nest container (`PersistenceModule`), with no module-level or `globalThis` instance.
+### 1. Two projects
+
+- `backend/`: one npm project (one `package.json` and lockfile).
+- `mobile/`: the Flutter pub workspace. Melos configuration stays in `mobile/pubspec.yaml` (Melos 7+ reads it from there; there is no `melos.yaml`).
+- `.claude/`, `.github/`, `docs/` and the root `README.md` remain repository-wide.
+- Backend-owned artefacts live under `backend/`: `contracts/`, `docker/compose.yaml`, `prisma/`, `tests/`, `constraints/TOOLCHAIN.md`. The legacy Firebase-first scaffold is at `backend/legacy/functions`, unchanged and not extended. Its retirement remains P0-OD-02.
+
+### 2. One modular monolith, one deployment unit, one process
+
+- The backend is **one NestJS application in one process**, with entry point `backend/apps/server/src/main.ts` and root module `ServerModule`. It is the single deployment unit.
+- `ServerModule` mounts the shared platform once (`backend/packages/shared`: validated configuration, persistence, health probes, global fail-closed authentication guard, Problem Details, request correlation). It also mounts both API surfaces.
+- PostgreSQL is the shared database. There is one Prisma client per process, owned by the Nest container.
+- Separate processes or independently deployable services may be introduced later, but only when real operational or scaling requirements justify them. No microservices.
+
+### 3. Two logically separate API surfaces
+
+The surfaces are separate NestJS modules inside the server application:
+
+| Surface | Module | Route prefix | Client | Contract |
+|---|---|---|---|---|
+| Customer API | `apps/customer_api` (`CustomerApiModule`) | `/api/v1/customer/...` | Customer Mobile | `contracts/openapi/v1/customer.yaml` |
+| Management API | `apps/management_api` (`ManagementApiModule`) | `/api/v1/management/...` | Management Dashboard | `contracts/openapi/v1/management.yaml` |
+
+Within the Management API, the Provider Dashboard and the Platform Admin Dashboard (ADR-0002) have separate route modules and authorization boundaries:
+
+| Dashboard | Module | Route prefix | Authorization dimension |
+|---|---|---|---|
+| Provider Dashboard | `ProviderApiModule` | `/api/v1/management/providers/...` | Provider membership role + granular permission, with the provider context resolved on the server |
+| Platform Admin Dashboard | `PlatformAdminApiModule` | `/api/v1/management/admin/...` | Platform role + granular permission, under the ADR-0003 safeguards |
+
+Routes shared by both dashboards, such as the session, sit directly under `/api/v1/management`. The `providers` and `admin` area segments follow `docs/phase-0/07-api-contract-strategy.md`. The provider-context segments below `providers/` depend on the Organization mapping (A3) and remain open.
+
+Rules:
+- The route tree is declared once, in `apps/server/src/api-surfaces.ts` (`RouterModule`).
+- Surfaces contain only presentation wiring: controllers, DTOs, and surface-specific authentication and authorization requirements. Domain, application, infrastructure and persistence code lives in `backend/packages/modules` and is shared, never duplicated per surface.
+- The surfaces never import each other, the Provider and Platform Admin route modules never import each other, and shared packages never import an app. ESLint `no-restricted-imports` enforces all three.
+- Authentication is global and fail-closed for every surface. Surface-specific requirements, such as MFA for platform administration, attach to the surface's own modules when the identity slice is implemented. The permission catalogue (AUTH-02) and the customer sign-in methods (A6) are open.
+
+### 4. Two OpenAPI documents
+
+- `customer.yaml` and `management.yaml` are each complete and independently readable.
+- Shared components (schemas, responses, headers, security scheme) and shared path items (health probes, draft auth operations) are defined once in `contracts/openapi/v1/shared/` and referenced with `$ref`. Shared models are not duplicated.
+- The health probes are process-level. They sit outside `/api/v1` and appear in both documents.
+- The backend generates one document per surface: Swagger UI at `/api/docs/customer` and `/api/docs/management` (never in production).
+- The e2e contract test checks, per surface, that the implemented operations equal the non-draft contract operations with matching operationIds, that no draft is implemented, and that every product path uses the surface prefix. It also checks that the process serves no route outside the two surfaces and the health probes.
+- The draft authentication operations exist in both documents under each prefix. Which sign-in methods each surface keeps is decided when the authentication contract is frozen.
+
+### 5. Prisma and the `deepmerge-ts` security resolution
+
+Prisma is pinned to the range `^6.4.1` for `prisma`, `@prisma/client` and `@prisma/adapter-pg` (owner directive; resolves to 6.19.3). PostgreSQL remains the only provider.
+
+**Finding:** GHSA-ggr8-5vv4-36mx (high). `deepmerge-ts` < 8.0.0 suffers stack exhaustion when merging recursive object graphs. The first patched version is 8.0.0.
+
+**Dependency path and versions:** `@prisma/client` 6.19.3 → `prisma` 6.19.3 (optional peer, and a dev dependency) → `@prisma/config` 6.19.3, which pins `deepmerge-ts` **7.1.5** exactly.
+
+**Upstream fix:** none for Prisma 6. The last 6.x release is 6.19.3 (2026-04-01), and the fix came on 2026-08-16. Prisma 7.10.1 uses `deepmerge-ts` 8.0.2, but moving there would be a major-version change, which was ruled out.
+
+**Exposure:**
+- The only use is in the Prisma CLI config loader (`loadConfigTsOrJs`), which passes `deepmerge` to c12 as its `merger` for `prisma.config.ts`. The input is our own trusted, non-recursive configuration.
+- The running API never loads it.
+- It is installed in production trees (`npm ci --omit=dev`) because `prisma` is an optional peer of `@prisma/client`, and it would run during CLI commands such as `prisma migrate deploy`.
+
+**Resolution (owner decision A):** a scoped npm override, `"overrides": { "@prisma/config": { "deepmerge-ts": "8.0.2" } }`, pinned exactly. It is outside the version `@prisma/config` 6.19.3 declares, so it was verified before adoption:
+
+- The 8.0 breaking changes do not reach Prisma's usage:
+  - Maps are now merged deeply; the config has no Maps.
+  - Two types were renamed; Prisma uses neither.
+  - `deepmergeInto` no longer mutates its input; Prisma does not call it.
+- Prisma's own `loadConfigFromFile` returns identical results with 7.1.5 and 8.0.2: no error, the same schema path and the same migrations path.
+- With the override, these all pass: `prisma validate`, `prisma generate`, `prisma migrate status`, lint, typecheck, Jest unit and e2e, contract lint, build, and the integration tests against PostgreSQL 18.6.
+- `npm audit` no longer reports `deepmerge-ts`.
+
+**Remove the override when** Prisma is upgraded to a version whose `@prisma/config` depends on `deepmerge-ts` ≥ 8.0.0, or when the override stops resolving cleanly. Re-run the verification above on any Prisma change while it is in place. Details: `backend/constraints/TOOLCHAIN.md`.
+
+**Not addressed here (owner decision):** GHSA-7589-6fvf-x4pw (`effect` ≤ 3.22.0, ReDoS), also through `@prisma/config` and also present with Prisma 7.10.1. It stays as it is on `main`, with no override, and remains visible in `npm audit`.
 
 ## Consequences
 
 - All commands run from the project directory (`backend/` or `mobile/`). The CI workflows use these working directories and path filters.
+- Customer Mobile calls `/api/v1/customer/...` and the Management Dashboard calls `/api/v1/management/...`. Both clients' shared `ApiConfig` still targets `/api/v1`; the surface segment belongs to each client's repositories once the first operation is consumed.
 - Historical Phase 0 and Phase 1 reports keep their original paths. The root `README.md` maps old paths to new ones.
-- The Prisma 6 configuration differs from Prisma 7. The connection URL is in the schema `datasource` block, and `prisma.config.ts` sets only the schema and migrations paths. Prisma 6 also loads a native query engine at runtime.
+- The Prisma 6 configuration differs from Prisma 7: the connection URL is in the schema `datasource` block, and Prisma 6 loads a native query engine at runtime.
 
 ## Still open
 
-- **Contract audience partition.** Every non-draft operation today is shared: the health probes are served by both apps, and the draft auth operations are used by both clients. The contract test therefore checks that the union of both apps equals the non-draft contract and that neither app implements a draft. Decide how an operation is assigned to the Customer or Management API (a separate document per API, or a per-operation marker) before the first audience-specific operation is frozen.
-- Deployment topology for the two processes (ports, images). No Dockerfile exists yet. Locally, each process reads `PORT`.
+- Provider-context path shape below `/api/v1/management/providers/` (A3).
+- Per-surface authentication methods and requirements, including MFA (A6, AUTH-08), when the authentication contract is frozen.
+- Production image and runtime topology (no Dockerfile yet). Separate processes or services only when justified by real requirements.

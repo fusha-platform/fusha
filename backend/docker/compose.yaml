@@ -3,8 +3,8 @@
 #
 #   docker compose -f docker/compose.yaml up -d postgres      (from backend/)
 #
-# The API processes run on the host (`npm run start:dev:customer` / `start:dev:management` in
-# backend/) and connect with the DATABASE_URL from backend/.env.example.
+# The backend process runs on the host (`npm run start:dev` in backend/) and connects with the
+# DATABASE_URL from backend/.env.example.
 
 name: fusha
 

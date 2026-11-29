@@ -1,0 +1,52 @@
+openapi: 3.1.0
+info:
+  title: Fusha Customer API
+  version: 1.0.0-foundation
+  summary: REST contract between Customer Mobile and the Fusha backend.
+  description: |
+    Source of truth for the Fusha Customer API (ADR-0001, ADR-0006). Its product endpoints live under `/api/v1/customer`.
+    The backend is one modular-monolith process. The Customer API and the Management API are separate
+    surfaces of it, each with its own routes, contract, authentication and authorization boundaries.
+    Shared components and path items are defined once in `shared/` and referenced here.
+
+    Conventions:
+    - Errors are RFC 9457 Problem Details with a stable `code` (ADR-0005), registered in `backend/contracts/errors/error-codes.yaml`.
+    - Successful responses return the resource directly. There is no success envelope (ADR-0005).
+    - JSON field names are camelCase. Timestamps are ISO 8601 UTC.
+    - `X-Request-Id` is echoed on every response. `Accept-Language` selects localized content once localized endpoints exist.
+    - Every non-public operation requires a Bearer access token. The server is authoritative for authorization (ADR-0004).
+
+    Status markers: operations marked `x-status: draft` are proposals and must not be implemented until frozen.
+    Pagination conventions are not decided yet (API-08); no list operation exists.
+  license:
+    name: UNLICENSED
+    identifier: UNLICENSED
+servers:
+  - url: /
+    description: Same origin as the API host.
+security:
+  - bearerAuth: []
+tags:
+  - name: health
+    description: Operational probes of the backend process (not versioned).
+  - name: auth
+    description: Backend-managed authentication. DRAFT; not frozen.
+paths:
+  /health/live:
+    $ref: './shared/paths/health.yaml#/liveness'
+  /health/ready:
+    $ref: './shared/paths/health.yaml#/readiness'
+  /api/v1/customer/auth/sign-in:
+    $ref: './shared/paths/auth.yaml#/signIn'
+  /api/v1/customer/auth/google:
+    $ref: './shared/paths/auth.yaml#/signInWithGoogle'
+  /api/v1/customer/auth/refresh:
+    $ref: './shared/paths/auth.yaml#/refresh'
+  /api/v1/customer/auth/sign-out:
+    $ref: './shared/paths/auth.yaml#/signOut'
+  /api/v1/customer/me:
+    $ref: './shared/paths/auth.yaml#/me'
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: './shared/components.yaml#/components/securitySchemes/bearerAuth'

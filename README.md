@@ -11,8 +11,9 @@ fusha/
 ├── .claude/              Claude Code rules (repository-wide)
 ├── .github/workflows/    CI: backend-api-ci.yaml, backend-ci.yaml (legacy functions), ci.yaml (Flutter)
 ├── backend/              NestJS modular monolith (one npm project)
-│   ├── apps/customer_api/       Customer API entry point
-│   ├── apps/management_api/     Management API entry point
+│   ├── apps/server/             the single process (entry point, route tree)
+│   ├── apps/customer_api/       Customer API surface, /api/v1/customer
+│   ├── apps/management_api/     Management API surface, /api/v1/management (provider/, platform_admin/)
 │   ├── packages/shared/         shared platform, config, http, auth, persistence, health
 │   ├── packages/modules/        business modules (shared by both apps)
 │   ├── prisma/  tests/  contracts/  docker/  constraints/
@@ -34,7 +35,7 @@ Phase 0 and Phase 1 reports keep the paths they were written with. Read them wit
 
 | Before | After |
 |---|---|
-| `backend/api/src/main.ts` | `backend/apps/customer_api/src/main.ts` (plus `backend/apps/management_api/src/main.ts`) |
+| `backend/api/src/main.ts` | `backend/apps/server/src/main.ts` |
 | `backend/api/src/app.module.ts` (`AppModule`) | `backend/packages/shared/src/platform/platform.module.ts` (`PlatformModule`) |
 | `backend/api/src/app.setup.ts` | `backend/packages/shared/src/platform/app.setup.ts` |
 | `backend/api/src/{config,health}` | `backend/packages/shared/src/{config,health}` |
@@ -47,6 +48,7 @@ Phase 0 and Phase 1 reports keep the paths they were written with. Read them wit
 | `backend/api/*` (package.json, tsconfig, jest, eslint, nest-cli, .env.example, ...) | `backend/*` |
 | `backend/functions/` | `backend/legacy/functions/` |
 | `contracts/` | `backend/contracts/` |
+| `contracts/openapi/v1/openapi.yaml` | `backend/contracts/openapi/v1/customer.yaml` and `management.yaml`, with shared parts in `shared/` |
 | `docker/compose.yaml` | `backend/docker/compose.yaml` |
 | `apps/*` | `mobile/apps/*` |
 | `packages/*` | `mobile/packages/*` |

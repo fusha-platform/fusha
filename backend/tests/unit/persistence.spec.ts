@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { CustomerApiModule } from '../../apps/customer_api/src/customer-api.module';
+import { ServerModule } from '../../apps/server/src/server.module';
 import { HealthController } from '../../packages/shared/src/health/health.controller';
 import { PrismaService } from '../../packages/shared/src/persistence/prisma.service';
 
@@ -10,8 +10,8 @@ import { PrismaService } from '../../packages/shared/src/persistence/prisma.serv
  * database is needed here.
  */
 describe('PrismaService lifecycle', () => {
-  it('resolves one shared instance per application container', async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [CustomerApiModule] }).compile();
+  it('resolves one shared instance per application container (the whole backend process)', async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [ServerModule] }).compile();
     const fromContainer = moduleRef.get(PrismaService, { strict: false });
     const injected = (
       moduleRef.get(HealthController, { strict: false }) as unknown as {
@@ -25,8 +25,8 @@ describe('PrismaService lifecycle', () => {
   });
 
   it('gives separate containers separate instances (no process-global client)', async () => {
-    const first = await Test.createTestingModule({ imports: [CustomerApiModule] }).compile();
-    const second = await Test.createTestingModule({ imports: [CustomerApiModule] }).compile();
+    const first = await Test.createTestingModule({ imports: [ServerModule] }).compile();
+    const second = await Test.createTestingModule({ imports: [ServerModule] }).compile();
 
     expect(first.get(PrismaService, { strict: false })).not.toBe(
       second.get(PrismaService, { strict: false }),
@@ -35,7 +35,7 @@ describe('PrismaService lifecycle', () => {
   });
 
   it('disconnects when the application shuts down', async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [CustomerApiModule] }).compile();
+    const moduleRef = await Test.createTestingModule({ imports: [ServerModule] }).compile();
     const prisma = moduleRef.get(PrismaService, { strict: false });
     const disconnect = jest.spyOn(prisma, '$disconnect');
 

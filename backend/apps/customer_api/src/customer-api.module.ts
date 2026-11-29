@@ -1,14 +1,13 @@
 import { Module } from '@nestjs/common';
-import { PlatformModule } from '../../../packages/shared/src/platform/platform.module';
 
 /**
- * Root module of the Customer API: the entry point for Customer Mobile.
+ * Customer API surface: the routes Customer Mobile calls, under `/api/v1/customer`
+ * (apps/server/src/api-surfaces.ts). Contract: backend/contracts/openapi/v1/customer.yaml.
  *
- * It mounts the shared platform and, as business slices are approved, only the customer-facing
- * presentation modules. Domain, application and persistence code lives in packages/modules and
- * is shared with the Management API; it is never duplicated here.
+ * As business slices are approved, this module imports only the customer-facing presentation
+ * (controllers and DTOs). Domain, application and persistence code lives in packages/modules
+ * and is shared with the Management API; it is never duplicated here. Customer-specific
+ * authentication and authorization requirements attach here, never in the Management API.
  */
-@Module({
-  imports: [PlatformModule],
-})
+@Module({})
 export class CustomerApiModule {}

@@ -5,7 +5,7 @@ A Dart pub workspace with Melos. The workspace members and Melos scripts are def
 - Apps: `apps/customer_mobile` (Customer Mobile) and `apps/management_dashboard` (Management Dashboard web app: the independent Provider Dashboard and Platform Admin Dashboard, ADR-0002).
 - Packages: `app_core`, `design_system`, `shared_models`, `shared_services`, `shared_widgets`, `firebase_backend` (to be reduced to FCM only).
 - Design contract: `DESIGN.md`. Rules: `.claude/rules/flutter.md` at the repository root.
-- API contract: `../backend/contracts/openapi/v1/openapi.yaml`.
+- API contracts: `../backend/contracts/openapi/v1/customer.yaml` (Customer Mobile, `/api/v1/customer`) and `management.yaml` (Management Dashboard, `/api/v1/management`).
 
 ## Checks
 

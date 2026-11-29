@@ -4,7 +4,7 @@ Fusha (فُسحة) is an **experiences, activities, discovery and booking market
 
 ## Approved stack (do not reopen)
 
-- Backend: TypeScript, NestJS modular monolith, REST under `/api/v1`, PostgreSQL, Prisma, OpenAPI, Docker, Jest + Supertest. No microservices. Workspace: `backend/` (one npm project; two API entry points, `backend/apps/customer_api` and `backend/apps/management_api`, over shared code in `backend/packages`). See `docs/adr/0001-nestjs-postgresql-platform.md`.
+- Backend: TypeScript, NestJS modular monolith, REST under `/api/v1`, PostgreSQL, Prisma, OpenAPI, Docker, Jest + Supertest. No microservices. Workspace: `backend/` (one npm project, one process: `backend/apps/server` mounts the Customer API at `/api/v1/customer` and the Management API at `/api/v1/management`, over shared code in `backend/packages`; ADR-0006). See `docs/adr/0001-nestjs-postgresql-platform.md`.
 - Authentication and authorization are managed by the backend (`docs/adr/0004-authentication-token-storage.md`). API errors use RFC 9457 Problem Details with a stable `code`, and there is no success envelope (`docs/adr/0005-api-error-and-response-conventions.md`).
 - Firebase is used **only** for Firebase Cloud Messaging. Never use it for auth, database, storage, functions or business logic.
 - Clients are two separate applications:
@@ -18,9 +18,10 @@ The repository holds two self-contained projects, `backend/` and `mobile/`, so e
 
 Existing:
 - `backend/` (NestJS modular monolith, one npm project):
-  - `apps/customer_api`, `apps/management_api`: API entry points (root module + `main.ts`) for Customer Mobile and the Management Dashboard. They never import each other (ESLint-enforced).
+  - `apps/server`: the single entry point (`main.ts`, `ServerModule`, route tree in `api-surfaces.ts`).
+  - `apps/customer_api` (Customer Mobile, `/api/v1/customer`) and `apps/management_api` (Management Dashboard, `/api/v1/management`, with separate `provider` and `platform_admin` route modules): API surface modules. They never import each other (ESLint-enforced).
   - `packages/shared` (config, kernel, http, auth, persistence incl. the Prisma service, health, the shared HTTP platform and bootstrap); `packages/modules` (home of business modules, none yet).
-  - `prisma/` (schema), `tests/` (unit, e2e, integration), `contracts/` (OpenAPI contract and error-code registry), `docker/compose.yaml` (local PostgreSQL), `constraints/TOOLCHAIN.md` (pinned toolchain).
+  - `prisma/` (schema), `tests/` (unit, e2e, integration), `contracts/` (OpenAPI `customer.yaml` and `management.yaml` with shared parts in `shared/`, error-code registry), `docker/compose.yaml` (local PostgreSQL), `constraints/TOOLCHAIN.md` (pinned toolchain).
   - `legacy/functions` (legacy Firebase-first scaffold; do not extend).
 - `mobile/` (Flutter pub workspace; Melos config lives in `mobile/pubspec.yaml`):
   - `apps/customer_mobile`, `apps/management_dashboard`

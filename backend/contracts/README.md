@@ -1,12 +1,19 @@
 # Fusha API contracts
 
-`openapi/v1/openapi.yaml` is the shared contract between the NestJS backend (`backend/`, served by `apps/customer_api` and `apps/management_api`), Customer Mobile and the Management Dashboard. ADR-0001 makes it the source of truth.
+The OpenAPI contracts are the source of truth (ADR-0001, ADR-0006). The backend is one process that serves two separate API surfaces, each with its own contract:
+
+| Document                     | Surface                                                                   | Route prefix             | Client               |
+| ---------------------------- | ------------------------------------------------------------------------- | ------------------------ | -------------------- |
+| `openapi/v1/customer.yaml`   | Customer API                                                              | `/api/v1/customer/...`   | Customer Mobile      |
+| `openapi/v1/management.yaml` | Management API (Provider: `/providers/...`, Platform Admin: `/admin/...`) | `/api/v1/management/...` | Management Dashboard |
+
+`openapi/v1/shared/` holds what both documents use, defined once and referenced with `$ref`: `components.yaml` (schemas, responses, headers, security scheme) and `paths/` (health probes, draft auth operations). Never copy a shared model into a surface document. Each surface document still stands on its own.
 
 ## Workflow (contract first)
 
 1. Change the contract in its own pull request, together with any new error codes in `errors/error-codes.yaml`.
 2. Consumers review it.
-3. The backend implements the operation. The backend contract test (`backend/tests/e2e/contract.spec.ts`) fails when the union of the routes implemented by the two API applications differs from the non-draft contract operations, when either application implements an operation outside it or a draft, or when either lacks the health probes. Which API serves an audience-specific operation is still open (ADR-0006).
+3. The backend implements the operation in the matching surface module. The contract test (`backend/tests/e2e/contract.spec.ts`) fails, per surface, when the implemented operations differ from the non-draft operations of that surface's document, when a draft is implemented, or when a path lacks the surface prefix. It also fails when the process serves a route outside both surfaces and the health probes.
 4. Clients consume the operation.
 
 Operations marked `x-status: draft` are proposals and must not be implemented. The authentication operations are drafts until the open items listed in the file are decided.
@@ -15,7 +22,7 @@ Operations marked `x-status: draft` are proposals and must not be implemented. T
 
 From `backend/`:
 
-- `npm run contract:lint` lints the document with Redocly.
+- `npm run contract:lint` lints both documents with Redocly.
 - `npm test` includes the contract and error-registry consistency tests.
 
 ## Conventions

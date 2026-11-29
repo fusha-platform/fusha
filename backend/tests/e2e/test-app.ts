@@ -1,7 +1,6 @@
 import type { INestApplication, Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { CustomerApiModule } from '../../apps/customer_api/src/customer-api.module';
-import { ManagementApiModule } from '../../apps/management_api/src/management-api.module';
+import { ServerModule } from '../../apps/server/src/server.module';
 import {
   configureApplication,
   registerFallbackNotFound,
@@ -14,15 +13,11 @@ export type FakePrisma = {
   onModuleDestroy: jest.Mock;
 };
 
-/** The API applications of the modular monolith. Shared foundation tests run against each one. */
-export const API_APPLICATIONS: ReadonlyArray<{ name: string; rootModule: Type<unknown> }> = [
-  { name: 'customer_api', rootModule: CustomerApiModule },
-  { name: 'management_api', rootModule: ManagementApiModule },
-];
-
-/** Builds a real API application (same HTTP setup as its main.ts) with the database replaced by a fake. */
+/**
+ * Builds the real backend process (ServerModule, same HTTP setup as apps/server/src/main.ts)
+ * with the database replaced by a fake.
+ */
 export async function createTestApp(
-  rootModule: Type<unknown>,
   extraControllers: Type<unknown>[] = [],
 ): Promise<{ app: INestApplication; prisma: FakePrisma }> {
   const prisma: FakePrisma = {
@@ -30,7 +25,7 @@ export async function createTestApp(
     onModuleDestroy: jest.fn(),
   };
   const moduleRef = await Test.createTestingModule({
-    imports: [rootModule],
+    imports: [ServerModule],
     controllers: extraControllers,
   })
     .overrideProvider(PrismaService)
