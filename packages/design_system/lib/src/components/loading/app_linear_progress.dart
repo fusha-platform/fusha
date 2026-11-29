@@ -28,7 +28,7 @@ class AppLinearProgress extends StatelessWidget {
         value: value,
         color: color ?? theme.colorScheme.primary,
         backgroundColor:
-        backgroundColor ?? theme.colorScheme.surfaceContainerHighest,
+            backgroundColor ?? theme.colorScheme.surfaceContainerHighest,
         minHeight: minHeight,
         semanticsLabel: semanticsLabel,
       ),

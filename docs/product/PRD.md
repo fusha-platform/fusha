@@ -497,6 +497,8 @@ All sensitive approval and publishing transitions must be enforced server-side t
 
 Firestore Security Rules must prevent unauthorized direct status changes and protect provider, activity, and booking data.
 
+> **Superseded notice (2026-11-29):** Under [ADR-0001](../adr/0001-nestjs-postgresql-platform.md) clients have no direct database access; the NestJS backend API must prevent unauthorized status changes and protect provider, activity, and booking data. The requirement itself is unchanged.
+
 ### 10.7 Additional Customer Features
 
 The product scope includes:

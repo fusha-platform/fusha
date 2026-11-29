@@ -34,10 +34,7 @@ class AppBottomSheet extends StatelessWidget {
     bool enableDrag = true,
     Color? barrierColor,
   }) {
-    final duration = AppMotion.duration(
-      context,
-      AppMotionDurations.medium,
-    );
+    final duration = AppMotion.duration(context, AppMotionDurations.medium);
 
     return showModalBottomSheet<T>(
       context: context,
@@ -85,9 +82,7 @@ class AppBottomSheet extends StatelessWidget {
                       height: 4,
                       decoration: BoxDecoration(
                         color: colors.disabled,
-                        borderRadius: BorderRadius.circular(
-                          AppRadius.full,
-                        ),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
                     ),
                   ),
@@ -101,8 +96,7 @@ class AppBottomSheet extends StatelessWidget {
                     description: description,
                     showCloseButton: showCloseButton,
                   ),
-                if (header != null || title != null)
-                  const SizedBox(height: 20),
+                if (header != null || title != null) const SizedBox(height: 20),
                 child,
               ],
             ),

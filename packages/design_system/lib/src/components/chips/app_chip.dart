@@ -21,10 +21,7 @@ class AppChip extends StatelessWidget {
     this.icon,
     this.backgroundColor,
     this.foregroundColor,
-    this.padding = const EdgeInsets.symmetric(
-      horizontal: 12,
-      vertical: 6,
-    ),
+    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     this.fontSize = 12,
     this.iconSize = 14,
   });
@@ -34,10 +31,12 @@ class AppChip extends StatelessWidget {
 
     return backgroundColor ??
         switch (type) {
-          AppChipType.primary =>
-              Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
-          AppChipType.secondary =>
-              Theme.of(context).colorScheme.secondary.withValues(alpha: 0.12),
+          AppChipType.primary => Theme.of(
+            context,
+          ).colorScheme.primary.withValues(alpha: 0.12),
+          AppChipType.secondary => Theme.of(
+            context,
+          ).colorScheme.secondary.withValues(alpha: 0.12),
           AppChipType.success => colors.success.withValues(alpha: 0.12),
           AppChipType.warning => colors.warning.withValues(alpha: 0.12),
           AppChipType.error => colors.error.withValues(alpha: 0.12),
@@ -75,11 +74,7 @@ class AppChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(
-              icon,
-              size: iconSize,
-              color: foreground,
-            ),
+            Icon(icon, size: iconSize, color: foreground),
             const SizedBox(width: 6),
           ],
           Text(

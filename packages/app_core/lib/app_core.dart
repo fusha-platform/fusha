@@ -1,6 +1,10 @@
 export 'src/errors/failure.dart';
 export 'src/errors/failures/cache_failure.dart';
+export 'src/errors/failures/conflict_failure.dart';
+export 'src/errors/failures/forbidden_failure.dart';
 export 'src/errors/failures/network_failure.dart';
+export 'src/errors/failures/not_found_failure.dart';
+export 'src/errors/failures/rate_limited_failure.dart';
 export 'src/errors/failures/server_failure.dart';
 export 'src/errors/failures/unauthorized_failure.dart';
 export 'src/errors/failures/unknown_failure.dart';

@@ -15,14 +15,8 @@ void main() {
       icon: Icons.home_outlined,
       selectedIcon: Icons.home,
     ),
-    const AppNavigationItem(
-      label: 'Search',
-      icon: Icons.search,
-    ),
-    const AppNavigationItem(
-      label: 'Profile',
-      icon: Icons.person_outline,
-    ),
+    const AppNavigationItem(label: 'Search', icon: Icons.search),
+    const AppNavigationItem(label: 'Profile', icon: Icons.person_outline),
   ];
 
   Widget buildTestWidget(Widget child) {
@@ -113,9 +107,7 @@ void main() {
       expect(find.text('Profile'), findsOneWidget);
     });
 
-    testWidgets('calls callback when destination is selected', (
-        tester,
-        ) async {
+    testWidgets('calls callback when destination is selected', (tester) async {
       int? selectedIndex;
 
       await tester.pumpWidget(
@@ -169,9 +161,7 @@ void main() {
       expect(find.text('Profile'), findsOneWidget);
     });
 
-    testWidgets('calls callback when destination is selected', (
-        tester,
-        ) async {
+    testWidgets('calls callback when destination is selected', (tester) async {
       int? selectedIndex;
 
       await tester.pumpWidget(
@@ -210,9 +200,7 @@ void main() {
         ),
       );
 
-      final rail = tester.widget<NavigationRail>(
-        find.byType(NavigationRail),
-      );
+      final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
 
       expect(rail.extended, isTrue);
     });
@@ -302,7 +290,7 @@ void main() {
     testWidgets('renders all breadcrumb labels', (tester) async {
       await tester.pumpWidget(
         buildTestWidget(
-           AppBreadcrumb(
+          AppBreadcrumb(
             items: [
               AppBreadcrumbItem(label: 'Home'),
               AppBreadcrumbItem(label: 'Users'),
@@ -324,10 +312,7 @@ void main() {
         buildTestWidget(
           AppBreadcrumb(
             items: [
-              AppBreadcrumbItem(
-                label: 'Home',
-                onTap: () => tapped = true,
-              ),
+              AppBreadcrumbItem(label: 'Home', onTap: () => tapped = true),
               const AppBreadcrumbItem(label: 'Details'),
             ],
           ),
@@ -346,10 +331,7 @@ void main() {
           AppBreadcrumb(
             items: [
               const AppBreadcrumbItem(label: 'Home'),
-              AppBreadcrumbItem(
-                label: 'Details',
-                onTap: () => tapped = true,
-              ),
+              AppBreadcrumbItem(label: 'Details', onTap: () => tapped = true),
             ],
           ),
         ),
@@ -363,7 +345,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light(locale: const Locale('ar')),
-          home:  Directionality(
+          home: Directionality(
             textDirection: TextDirection.rtl,
             child: Scaffold(
               body: AppBreadcrumb(

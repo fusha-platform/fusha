@@ -1,17 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 class AppBreadcrumbItem {
-  const AppBreadcrumbItem({
-    required this.label,
-    this.onTap,
-  });
+  const AppBreadcrumbItem({required this.label, this.onTap});
 
   final String label;
   final VoidCallback? onTap;
 }
 
 class AppBreadcrumb extends StatelessWidget {
-   AppBreadcrumb({
+  AppBreadcrumb({
     super.key,
     required this.items,
     this.separator,
@@ -30,7 +27,8 @@ class AppBreadcrumb extends StatelessWidget {
     final colors = theme.colorScheme;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
-    final effectiveSeparator = separator ??
+    final effectiveSeparator =
+        separator ??
         Icon(
           isRtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
           size: 18,

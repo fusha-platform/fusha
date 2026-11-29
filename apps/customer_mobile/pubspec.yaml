@@ -17,6 +17,7 @@ dependencies:
   # Workspace packages
   design_system: any
   app_core: any
+  shared_services: any
 
   # Flutter UI
   material_ui: ^1.11.1

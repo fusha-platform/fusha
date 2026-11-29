@@ -35,10 +35,7 @@ class AppFilterChip extends StatelessWidget {
         : colors.secondaryText;
 
     return AnimatedContainer(
-      duration: AppMotion.duration(
-        context,
-        AppMotionDurations.normal,
-      ),
+      duration: AppMotion.duration(context, AppMotionDurations.normal),
       curve: AppMotion.curve(context, Curves.easeInOut),
       child: FilterChip(
         label: Text(label),
@@ -46,19 +43,13 @@ class AppFilterChip extends StatelessWidget {
         onSelected: enabled ? onSelected : null,
         avatar: icon == null
             ? null
-            : Icon(
-          icon,
-          size: 16,
-          color: foregroundColor,
-        ),
+            : Icon(icon, size: 16, color: foregroundColor),
         showCheckmark: selected,
         backgroundColor: backgroundColor,
         selectedColor: backgroundColor,
         disabledColor: colors.disabled.withValues(alpha: 0.12),
         checkmarkColor: colorScheme.primary,
-        side: BorderSide(
-          color: selected ? colorScheme.primary : colors.border,
-        ),
+        side: BorderSide(color: selected ? colorScheme.primary : colors.border),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.full),
         ),

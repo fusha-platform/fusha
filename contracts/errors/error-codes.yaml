@@ -1,0 +1,39 @@
+# Stable API error codes (ADR-0005).
+# Add a code here before using it in the backend or a client. Never rename or reuse a code.
+# Domain codes (insufficient_capacity, reservation_expired, ...) are added with their slices;
+# candidate names are listed in docs/phase-0/07-api-contract-strategy.md section 4.2.
+
+codes:
+  validation_failed:
+    status: 400
+    description: One or more fields failed validation. Field details are in `errors`.
+  unknown_field:
+    status: 400
+    description: The request contains fields that are not part of the contract.
+  malformed_request:
+    status: 400
+    description: The request could not be parsed, for example invalid JSON.
+  unauthenticated:
+    status: 401
+    description: Credentials are missing, invalid or expired.
+  forbidden:
+    status: 403
+    description: The caller is authenticated but not permitted to perform the operation.
+  not_found:
+    status: 404
+    description: The resource does not exist or is not visible to the caller.
+  method_not_allowed:
+    status: 405
+    description: The HTTP method is not supported for this resource.
+  payload_too_large:
+    status: 413
+    description: The request body exceeds the allowed size.
+  rate_limited:
+    status: 429
+    description: Too many requests. Retry later.
+  service_unavailable:
+    status: 503
+    description: A required dependency is unavailable. Safe to retry later.
+  internal_error:
+    status: 500
+    description: Unexpected server failure.

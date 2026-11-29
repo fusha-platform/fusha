@@ -1,6 +1,1 @@
-enum AppButtonType {
-  primary,
-  secondary,
-  outlined,
-  text,
-}
+enum AppButtonType { primary, secondary, outlined, text }

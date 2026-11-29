@@ -1,6 +1,1 @@
-enum AppDialogType {
-  info,
-  success,
-  warning,
-  error,
-}
+enum AppDialogType { info, success, warning, error }

@@ -10,15 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 Widget buildTestWidget(Widget child) {
   return MaterialApp(
-    theme: AppTheme.light(
-      locale: const Locale('en'),
-    ),
+    theme: AppTheme.light(locale: const Locale('en')),
     home: Scaffold(
       body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: child,
-        ),
+        child: Padding(padding: const EdgeInsets.all(16), child: child),
       ),
     ),
   );
@@ -28,11 +23,7 @@ void main() {
   group('AppCard', () {
     testWidgets('renders child correctly', (tester) async {
       await tester.pumpWidget(
-        buildTestWidget(
-          const AppCard(
-            child: Text('Card Content'),
-          ),
-        ),
+        buildTestWidget(const AppCard(child: Text('Card Content'))),
       );
 
       expect(find.text('Card Content'), findsOneWidget);
@@ -43,10 +34,7 @@ void main() {
 
       await tester.pumpWidget(
         buildTestWidget(
-          AppCard(
-            onTap: () => tapped = true,
-            child: const Text('Tap Card'),
-          ),
+          AppCard(onTap: () => tapped = true, child: const Text('Tap Card')),
         ),
       );
 
@@ -57,11 +45,7 @@ void main() {
 
     testWidgets('does not respond when onTap is null', (tester) async {
       await tester.pumpWidget(
-        buildTestWidget(
-          const AppCard(
-            child: Text('Static Card'),
-          ),
-        ),
+        buildTestWidget(const AppCard(child: Text('Static Card'))),
       );
 
       await tester.tap(find.text('Static Card'));
@@ -102,18 +86,17 @@ void main() {
 
       await tester.pumpWidget(
         buildTestWidget(
-          const AppCard(
-            padding: padding,
-            child: Text('Custom Padding'),
-          ),
+          const AppCard(padding: padding, child: Text('Custom Padding')),
         ),
       );
 
       final paddingWidget = tester.widget<Padding>(
-        find.ancestor(
-          of: find.text('Custom Padding'),
-          matching: find.byType(Padding),
-        ).first,
+        find
+            .ancestor(
+              of: find.text('Custom Padding'),
+              matching: find.byType(Padding),
+            )
+            .first,
       );
 
       expect(paddingWidget.padding, padding);
@@ -154,11 +137,7 @@ void main() {
   group('AppCardFooter', () {
     testWidgets('renders footer content', (tester) async {
       await tester.pumpWidget(
-        buildTestWidget(
-          const AppCardFooter(
-            child: Text('View Details'),
-          ),
-        ),
+        buildTestWidget(const AppCardFooter(child: Text('View Details'))),
       );
 
       expect(find.text('View Details'), findsOneWidget);
@@ -195,9 +174,7 @@ void main() {
         ),
       );
 
-      final valueText = tester.widget<Text>(
-        find.text('1,250'),
-      );
+      final valueText = tester.widget<Text>(find.text('1,250'));
 
       expect(valueText.style?.color, Colors.green);
     });

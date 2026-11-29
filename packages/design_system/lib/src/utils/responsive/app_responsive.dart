@@ -9,12 +9,11 @@ extension AppResponsive on BuildContext {
 
   bool get isTablet =>
       screenWidth >= AppBreakpoints.mobile &&
-          screenWidth < AppBreakpoints.tablet;
+      screenWidth < AppBreakpoints.tablet;
 
   bool get isDesktop =>
       screenWidth >= AppBreakpoints.tablet &&
-          screenWidth < AppBreakpoints.wideDesktop;
+      screenWidth < AppBreakpoints.wideDesktop;
 
-  bool get isWideDesktop =>
-      screenWidth >= AppBreakpoints.wideDesktop;
+  bool get isWideDesktop => screenWidth >= AppBreakpoints.wideDesktop;
 }

@@ -10,17 +10,13 @@ void main() {
   Widget buildTestWidget(Widget child) {
     return MaterialApp(
       theme: AppTheme.light(locale: const Locale('en')),
-      home: Scaffold(
-        body: Center(child: child),
-      ),
+      home: Scaffold(body: Center(child: child)),
     );
   }
 
   group('AppBadge', () {
     testWidgets('renders label correctly', (tester) async {
-      await tester.pumpWidget(
-        buildTestWidget(const AppBadge(label: 'New')),
-      );
+      await tester.pumpWidget(buildTestWidget(const AppBadge(label: 'New')));
 
       expect(find.text('New'), findsOneWidget);
     });
@@ -28,10 +24,7 @@ void main() {
     testWidgets('renders optional icon', (tester) async {
       await tester.pumpWidget(
         buildTestWidget(
-          const AppBadge(
-            label: 'Verified',
-            icon: Icons.check_circle,
-          ),
+          const AppBadge(label: 'Verified', icon: Icons.check_circle),
         ),
       );
 
@@ -41,12 +34,7 @@ void main() {
     testWidgets('supports all badge types', (tester) async {
       for (final type in AppBadgeType.values) {
         await tester.pumpWidget(
-          buildTestWidget(
-            AppBadge(
-              label: type.name,
-              type: type,
-            ),
-          ),
+          buildTestWidget(AppBadge(label: type.name, type: type)),
         );
 
         expect(find.text(type.name), findsOneWidget);
@@ -68,10 +56,12 @@ void main() {
       );
 
       final container = tester.widget<Container>(
-        find.descendant(
-          of: find.byType(AppBadge),
-          matching: find.byType(Container),
-        ).first,
+        find
+            .descendant(
+              of: find.byType(AppBadge),
+              matching: find.byType(Container),
+            )
+            .first,
       );
 
       final decoration = container.decoration! as BoxDecoration;
@@ -95,10 +85,7 @@ void main() {
     testWidgets('renders status label', (tester) async {
       await tester.pumpWidget(
         buildTestWidget(
-          const AppStatusBadge(
-            label: 'Active',
-            status: AppStatus.active,
-          ),
+          const AppStatusBadge(label: 'Active', status: AppStatus.active),
         ),
       );
 
@@ -108,12 +95,7 @@ void main() {
     testWidgets('supports all status types', (tester) async {
       for (final status in AppStatus.values) {
         await tester.pumpWidget(
-          buildTestWidget(
-            AppStatusBadge(
-              label: status.name,
-              status: status,
-            ),
-          ),
+          buildTestWidget(AppStatusBadge(label: status.name, status: status)),
         );
 
         expect(find.text(status.name), findsOneWidget);

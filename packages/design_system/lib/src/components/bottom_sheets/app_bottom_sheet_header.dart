@@ -60,10 +60,7 @@ class AppBottomSheetHeader extends StatelessWidget {
               child: const SizedBox(
                 width: 36,
                 height: 36,
-                child: Icon(
-                  Icons.close_rounded,
-                  size: 18,
-                ),
+                child: Icon(Icons.close_rounded, size: 18),
               ),
             ),
           ),

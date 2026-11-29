@@ -13,10 +13,9 @@ on:
       - 'pubspec.lock'
       - 'melos.yaml'
       - 'analysis_options.yaml'
+      - 'tool/**'
       - '.github/workflows/ci.yaml'
   pull_request:
-    branches:
-      - main
     paths:
       - 'apps/**'
       - 'packages/**'
@@ -26,6 +25,7 @@ on:
       - 'pubspec.lock'
       - 'melos.yaml'
       - 'analysis_options.yaml'
+      - 'tool/**'
       - '.github/workflows/ci.yaml'
   workflow_dispatch:
 
@@ -52,6 +52,9 @@ jobs:
 
       - name: Bootstrap workspace
         run: dart run melos bootstrap
+
+      - name: Check UI text (l10n completeness, no emoji)
+        run: dart run tool/check_ui_text.dart
 
       - name: Analyze pure Dart packages
         run: dart run melos run analyze_dart

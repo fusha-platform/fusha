@@ -1,0 +1,69 @@
+name: Fusha Backend API CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/api/**'
+      - 'contracts/**'
+      - '.github/workflows/backend-api-ci.yaml'
+  pull_request:
+    paths:
+      - 'backend/api/**'
+      - 'contracts/**'
+      - '.github/workflows/backend-api-ci.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Format, Lint, Typecheck, Test, Contract & Build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend/api
+
+    services:
+      postgres:
+        image: postgres:18.6-alpine
+        env:
+          POSTGRES_USER: fusha
+          POSTGRES_PASSWORD: fusha_ci_only
+          POSTGRES_DB: fusha
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fusha -d fusha"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://fusha:fusha_ci_only@localhost:5432/fusha?schema=public
+      SWAGGER_ENABLED: 'false'
+      CORS_ORIGINS: http://localhost:8080
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: backend/api/.nvmrc
+          cache: npm
+          cache-dependency-path: backend/api/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run checks (format, Prisma, lint, typecheck, unit/e2e, contract lint, build)
+        run: npm run check
+
+      - name: Integration tests against PostgreSQL
+        run: npm run test:integration

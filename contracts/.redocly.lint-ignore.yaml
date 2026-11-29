@@ -1,0 +1,6 @@
+# Intentional exceptions to redocly.yaml rules.
+openapi/v1/openapi.yaml:
+  operation-4xx-response:
+    # Operational probes take no input and have no client-error outcome.
+    - '#/paths/~1health~1live/get/responses'
+    - '#/paths/~1health~1ready/get/responses'

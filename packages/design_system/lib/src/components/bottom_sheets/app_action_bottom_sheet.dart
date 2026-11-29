@@ -92,7 +92,9 @@ class _ActionTile extends StatelessWidget {
           height: 42,
           decoration: BoxDecoration(
             color:
-                (action.isDestructive ? colors.error : theme.colorScheme.primary)
+                (action.isDestructive
+                        ? colors.error
+                        : theme.colorScheme.primary)
                     .withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),

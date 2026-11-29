@@ -27,11 +27,7 @@ class AppNavigationItem {
       children: [
         Icon(iconData),
         if (badge != null)
-          PositionedDirectional(
-            top: -6,
-            end: -10,
-            child: badge!,
-          ),
+          PositionedDirectional(top: -6, end: -10, child: badge!),
       ],
     );
   }

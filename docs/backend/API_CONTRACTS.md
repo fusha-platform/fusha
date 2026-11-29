@@ -6,6 +6,8 @@
 **Additional transport:** HTTPS Functions where a conventional HTTP interface is appropriate  
 **Related sources:** `BACKEND_ARCHITECTURE.md`, `DATA_MODEL.md`, `SECURITY_RULES.md`, `OPEN_DECISIONS.md`
 
+> **Superseded notice (2026-11-29):** The transport statements (Callable Functions as default, HTTPS Functions, direct Firebase SDK access, Firestore transactions) are superseded by [ADR-0001](../adr/0001-nestjs-postgresql-platform.md): REST under `/api/v1` with OpenAPI as the shared contract (`contracts/openapi/v1`). Error responses and the success-envelope question are settled by [ADR-0005](../adr/0005-api-error-and-response-conventions.md) (RFC 9457 Problem Details with a stable `code`; no generic success envelope). The logical operation catalogue, contract requirements, idempotency rules and test requirements **remain in force**.
+
 ---
 
 ## 1. Purpose and Contract Status

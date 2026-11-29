@@ -33,7 +33,8 @@ class AppLoadingOverlay extends StatelessWidget {
               child: IgnorePointer(
                 ignoring: barrierDismissible,
                 child: ColoredBox(
-                  color: overlayColor ??
+                  color:
+                      overlayColor ??
                       theme.colorScheme.scrim.withValues(alpha: 0.32),
                   child: Center(
                     child: Container(

@@ -1,11 +1,7 @@
 import 'package:design_system/src/components/loading/app_shimmer.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum AppSkeletonShape {
-  rectangle,
-  rounded,
-  circle,
-}
+enum AppSkeletonShape { rectangle, rounded, circle }
 
 class AppSkeleton extends StatelessWidget {
   const AppSkeleton({
@@ -18,7 +14,7 @@ class AppSkeleton extends StatelessWidget {
     this.highlightColor,
     this.animate = true,
   }) : assert(width == null || width >= 0),
-        assert(height >= 0);
+       assert(height >= 0);
 
   final double? width;
   final double height;
@@ -32,8 +28,7 @@ class AppSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final baseColor =
-        color ?? theme.colorScheme.surfaceContainerHighest;
+    final baseColor = color ?? theme.colorScheme.surfaceContainerHighest;
 
     final skeleton = SizedBox(
       width: width,

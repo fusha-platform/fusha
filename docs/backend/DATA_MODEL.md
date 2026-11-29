@@ -8,6 +8,8 @@
 > **Initial market context:** Palestine (as stated in the current PRD v1; rollout sequence remains a product decision)
 > **Primary data platform:** Cloud Firestore
 > **Backend operations:** Trusted Backend / Cloud Functions
+>
+> **Superseded notice (2026-11-29):** The storage platform (Cloud Firestore, Cloud Functions, Firestore paths in §12, Firestore-specific notes in §2.2, §13–§15) is superseded by [ADR-0001](../adr/0001-nestjs-postgresql-platform.md) (PostgreSQL + Prisma). The entities, fields, statuses, relationships and integrity rules in this document **remain authoritative**. PostgreSQL mapping: `docs/phase-0/05-database-domain-mapping.md`.
 
 ---
 
@@ -355,6 +357,9 @@ Application statuses:
 - Approved
 - Rejected
 - Changes Requested
+- Withdrawn
+
+`Rejected`, `Changes Requested`, and `Withdrawn` are distinct outcomes (recorded 2026-11-29 from `OPEN_DECISIONS.md` §3.1 item 8): `Rejected` may permit a new application under policy; `Changes Requested` permits editing and resubmitting the same application; `Withdrawn` records applicant withdrawal. Review history is preserved for every outcome.
 
 Sensitive documents must use restricted storage and access policies.
 

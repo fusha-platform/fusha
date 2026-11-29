@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../foundation/motion/app_motion.dart';
@@ -77,15 +76,9 @@ class AppButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),
       ),
-      animationDuration: AppMotion.duration(
-        context,
-        AppMotionDurations.normal,
-      ),
+      animationDuration: AppMotion.duration(context, AppMotionDurations.normal),
       textStyle: WidgetStatePropertyAll(
-        TextStyle(
-          fontSize: _fontSize,
-          fontWeight: FontWeight.w600,
-        ),
+        TextStyle(fontSize: _fontSize, fontWeight: FontWeight.w600),
       ),
     );
 
@@ -140,14 +133,8 @@ class AppButton extends StatelessWidget {
     required Color foregroundColor,
   }) {
     return AnimatedSwitcher(
-      duration: AppMotion.duration(
-        context,
-        AppMotionDurations.fast,
-      ),
-      switchInCurve: AppMotion.curve(
-        context,
-        AppMotionCurves.enter,
-      ),
+      duration: AppMotion.duration(context, AppMotionDurations.fast),
+      switchInCurve: AppMotion.curve(context, AppMotionCurves.enter),
       child: Row(
         key: ValueKey(isLoading),
         mainAxisSize: MainAxisSize.min,
@@ -163,17 +150,9 @@ class AppButton extends StatelessWidget {
               ),
             )
           else if (icon != null)
-            Icon(
-              icon,
-              size: _iconSize,
-            ),
-          if (isLoading || icon != null)
-            const SizedBox(width: 8),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+            Icon(icon, size: _iconSize),
+          if (isLoading || icon != null) const SizedBox(width: 8),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         ],
       ),
     );

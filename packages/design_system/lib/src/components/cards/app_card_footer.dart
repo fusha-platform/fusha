@@ -16,10 +16,7 @@ class AppCardFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: padding,
-      child: Row(
-        mainAxisAlignment: alignment,
-        children: [child],
-      ),
+      child: Row(mainAxisAlignment: alignment, children: [child]),
     );
   }
 }

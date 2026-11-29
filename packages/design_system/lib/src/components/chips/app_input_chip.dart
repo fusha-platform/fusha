@@ -27,15 +27,10 @@ class AppInputChip extends StatelessWidget {
       label: Text(label),
       avatar: avatar,
       onDeleted: enabled ? onDeleted : null,
-      deleteIcon: const Icon(
-        Icons.close_rounded,
-        size: 16,
-      ),
+      deleteIcon: const Icon(Icons.close_rounded, size: 16),
       backgroundColor: backgroundColor ?? colors.elevatedSurface,
       disabledColor: colors.disabled.withValues(alpha: 0.12),
-      side: BorderSide(
-        color: colors.border,
-      ),
+      side: BorderSide(color: colors.border),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.full),
       ),

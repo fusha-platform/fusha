@@ -9,6 +9,8 @@
 **Status:** Proposed Architecture
 **Scope:** MVP and future evolution
 
+> **Superseded notice (2026-11-29):** The platform statements in this document (Firebase-first, Cloud Functions, Cloud Firestore, Firebase Authentication, Cloud Storage for Firebase, App Check, Security Rules, Emulator Suite, Callable/HTTPS Functions, custom claims) are superseded by [ADR-0001](../adr/0001-nestjs-postgresql-platform.md): NestJS modular monolith, REST `/api/v1`, PostgreSQL, Prisma, OpenAPI, backend-managed authentication ([ADR-0004](../adr/0004-authentication-token-storage.md)), S3-compatible storage, Firebase for FCM only, workspace `backend/api`. Module ownership, layering, and all booking, capacity, ticket, attendance, provider and authorization rules in this document **remain in force**. Read "Firestore transaction" as "database transaction" with the same guarantees. The text is kept unchanged for decision history.
+
 ---
 
 ## 1. Purpose

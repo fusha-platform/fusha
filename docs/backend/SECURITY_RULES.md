@@ -5,6 +5,8 @@
 **Applies to:** Firestore, Cloud Storage, Cloud Functions access boundaries  
 **Related sources:** `BACKEND_ARCHITECTURE.md`, `DATA_MODEL.md`, `API_CONTRACTS.md`, `OPEN_DECISIONS.md`
 
+> **Superseded notice (2026-11-29):** Firestore and Cloud Storage Security Rules, App Check and Emulator mechanics are superseded by [ADR-0001](../adr/0001-nestjs-postgresql-platform.md). Clients have no direct database or storage access, so every rule here applies to the NestJS API's authorization layer and to object-storage access policies. The security principles, protected-state list, access matrix intent and test requirements **remain in force**. Additional approved safeguards: [ADR-0003](../adr/0003-identity-authorization-safeguards.md).
+
 ---
 
 ## 1. Purpose and Status

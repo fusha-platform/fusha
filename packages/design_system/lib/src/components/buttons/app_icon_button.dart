@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../foundation/motion/app_motion.dart';
@@ -33,24 +32,16 @@ class AppIconButton extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return AnimatedContainer(
-      duration: AppMotion.duration(
-        context,
-        AppMotionDurations.normal,
-      ),
+      duration: AppMotion.duration(context, AppMotionDurations.normal),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: borderColor == null
-            ? null
-            : Border.all(color: borderColor!),
+        border: borderColor == null ? null : Border.all(color: borderColor!),
       ),
       child: IconButton(
         onPressed: onPressed,
         tooltip: tooltip,
-        constraints: BoxConstraints.tightFor(
-          width: size,
-          height: size,
-        ),
+        constraints: BoxConstraints.tightFor(width: size, height: size),
         padding: EdgeInsets.zero,
         iconSize: iconSize,
         color: foregroundColor ?? colors.onSurface,

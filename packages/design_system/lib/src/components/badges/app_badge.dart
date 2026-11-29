@@ -10,10 +10,7 @@ class AppBadge extends StatelessWidget {
     this.icon,
     this.backgroundColor,
     this.foregroundColor,
-    this.padding = const EdgeInsets.symmetric(
-      horizontal: 10,
-      vertical: 5,
-    ),
+    this.padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
     this.fontSize = 12,
     this.iconSize = 14,
   });
@@ -58,11 +55,7 @@ class AppBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(
-              icon,
-              size: iconSize,
-              color: foreground,
-            ),
+            Icon(icon, size: iconSize, color: foreground),
             const SizedBox(width: 4),
           ],
           Text(
