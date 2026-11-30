@@ -1,6 +1,6 @@
 # ADR-0006 — Repository layout, API surfaces and backend deployment unit
 
-**Status:** Accepted (owner directives, 2026-11-29; amended the same day with the API-surface and deployment decisions and the `deepmerge-ts` security resolution)
+**Status:** Accepted (owner directives, 2026-11-29; amended the same day with the API-surface and deployment decisions and the `deepmerge-ts` security resolution; amended 2026-11-30 by owner directive: the Flutter project `mobile/` is renamed `frontend/` and `apps/customer_mobile` is renamed `apps/customer_app`, keeping the Dart package name `customer_mobile`. The file name of this ADR is kept so existing links stay valid.)
 **Supersedes:** ADR-0001 Decision 5 (workspace path `backend/api`) and the paths in P0-OD-01. No domain, product or security rule is changed.
 
 ## Context
@@ -12,7 +12,7 @@ After Phase 1 the repository mixed two toolchains at the root. The owner directe
 ### 1. Two projects
 
 - `backend/`: one npm project (one `package.json` and lockfile).
-- `mobile/`: the Flutter pub workspace. Melos configuration stays in `mobile/pubspec.yaml` (Melos 7+ reads it from there; there is no `melos.yaml`).
+- `frontend/` (named `mobile/` until 2026-11-30): the Flutter pub workspace, with the apps `apps/customer_app` (Customer Mobile) and `apps/management_dashboard`. Melos configuration stays in `frontend/pubspec.yaml` (Melos 7+ reads it from there; there is no `melos.yaml`).
 - `.claude/`, `.github/`, `docs/` and the root `README.md` remain repository-wide.
 - Backend-owned artefacts live under `backend/`: `contracts/`, `docker/compose.yaml`, `prisma/`, `tests/`, `constraints/TOOLCHAIN.md`. The legacy Firebase-first scaffold is at `backend/legacy/functions`, unchanged and not extended. Its retirement remains P0-OD-02.
 
@@ -87,7 +87,7 @@ Prisma is pinned to the range `^6.4.1` for `prisma`, `@prisma/client` and `@pris
 
 ## Consequences
 
-- All commands run from the project directory (`backend/` or `mobile/`). The CI workflows use these working directories and path filters.
+- All commands run from the project directory (`backend/` or `frontend/`). The CI workflows use these working directories and path filters.
 - Customer Mobile calls `/api/v1/customer/...` and the Management Dashboard calls `/api/v1/management/...`. Both clients' shared `ApiConfig` still targets `/api/v1`; the surface segment belongs to each client's repositories once the first operation is consumed.
 - Historical Phase 0 and Phase 1 reports keep their original paths. The root `README.md` maps old paths to new ones.
 - The Prisma 6 configuration differs from Prisma 7: the connection URL is in the schema `datasource` block, and Prisma 6 loads a native query engine at runtime.

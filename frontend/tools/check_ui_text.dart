@@ -1,6 +1,6 @@
 // Checks user-facing text rules for the Flutter workspace.
 //
-//   dart run tools/check_ui_text.dart   (from the mobile/ workspace root)
+//   dart run tools/check_ui_text.dart   (from the frontend/ workspace root)
 //
 // 1. Localization completeness: every ARB file of an app defines exactly the message keys of
 //    its template (app_en.arb). A region file such as app_ar_SA.arb must define every key

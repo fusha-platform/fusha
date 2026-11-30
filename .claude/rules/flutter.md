@@ -1,6 +1,6 @@
 ---
 paths:
-  - "mobile/**"
+  - "frontend/**"
 ---
 
 # Flutter rules
@@ -25,10 +25,10 @@ paths:
 
 ## UI workflow (mandatory)
 - Use the `flutter-modern-ui` plugin: Study, Brief, Ask, Plan, Build, Verify, Record.
-- Read `mobile/DESIGN.md` and the `design_system` barrel before changing UI. Extend the existing system; do not create a competing one.
+- Read `frontend/DESIGN.md` and the `design_system` barrel before changing UI. Extend the existing system; do not create a competing one.
 - Use tokens only (`AppSpacing`, `AppRadius`, `context.appColors`, the text theme). No magic numbers or raw colors in features.
 - Data screens implement loading, empty, error and success states.
-- Verify with `flutter-ui-verify` (sizes, text scale 1.0/1.3/1.6, light/dark, LTR/RTL, every supported locale). Review screenshots with the `flutter-ui-reviewer` agent and fix findings before reporting done. Update `mobile/DESIGN.md`.
+- Verify with `flutter-ui-verify` (sizes, text scale 1.0/1.3/1.6, light/dark, LTR/RTL, every supported locale). Review screenshots with the `flutter-ui-reviewer` agent and fix findings before reporting done. Update `frontend/DESIGN.md`.
 - **No emoji anywhere in the UI**: strings, ARB files, icons, illustrations, notifications.
 
 ## Localization and RTL

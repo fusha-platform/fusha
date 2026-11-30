@@ -8,7 +8,7 @@ The Provider Dashboard and the Platform Admin Dashboard are **independent dashbo
 
 ## Decision
 
-For now, both dashboards are delivered from the single Flutter Web application `mobile/apps/management_dashboard` (path per ADR-0006). This is a **deployment decision only**. The two dashboards keep:
+For now, both dashboards are delivered from the single Flutter Web application `frontend/apps/management_dashboard` (path per ADR-0006). This is a **deployment decision only**. The two dashboards keep:
 
 - separate navigation and route structures,
 - separate application shells and user experiences,
