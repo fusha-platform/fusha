@@ -37,3 +37,25 @@ codes:
   internal_error:
     status: 500
     description: Unexpected server failure.
+  # Authentication (Phase 1, D-A1..D-A5). Registered with the Management auth contract freeze.
+  invalid_credentials:
+    status: 401
+    description: The email and password, or the external identity token, could not be verified. Never says which part failed or whether the account exists.
+  invalid_refresh_token:
+    status: 401
+    description: The refresh token is missing, expired, revoked or was already used. A reused token also revokes its session. The client must sign in again.
+  account_suspended:
+    status: 403
+    description: The credentials are valid but the account is Suspended. Returned only after the credentials verify (D-A3).
+  account_disabled:
+    status: 403
+    description: The credentials are valid but the account is Disabled. Returned only after the credentials verify (D-A3).
+  csrf_check_failed:
+    status: 403
+    description: A cookie operation of the Management API is missing the required CSRF header or comes from an origin outside the exact allowlist (D-A1).
+  account_exists_with_different_method:
+    status: 409
+    description: A Google sign-in matched the email of an existing account that is not linked to this Google identity. Accounts are never merged automatically; sign in with the existing method (D-A5).
+  invalid_email_token:
+    status: 400
+    description: The email-verification or password-reset token is unknown, expired or already used.

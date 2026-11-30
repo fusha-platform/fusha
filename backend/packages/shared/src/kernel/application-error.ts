@@ -1,10 +1,13 @@
 /**
  * Transport-independent application error.
- * `request`: the request was not acceptable (validation, authentication, authorization).
+ * `request`: the request was not acceptable (validation).
+ * `authentication`: the caller's credentials could not be verified.
+ * `authorization`: the caller is known but not allowed (for example, account state).
  * `business`: a business rule prevented the transition.
  * `operational`: infrastructure or concurrency failure; retryability is explicit.
  */
-export type ApplicationErrorCategory = 'request' | 'business' | 'operational';
+export type ApplicationErrorCategory =
+  'request' | 'authentication' | 'authorization' | 'business' | 'operational';
 
 export type ApplicationErrorOptions = Readonly<{
   code: string;

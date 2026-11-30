@@ -95,6 +95,8 @@ OrganizerMembership has a `status` field, but its exact status enumeration is no
 
 The Business model contains `ownerUserId`, while BusinessMembership also supports role `Owner`. The authoritative ownership source and synchronization invariant are unresolved. Until decided, authorization must not grant or preserve Owner-level access based on either field alone when they disagree. Treat a mismatch as a controlled authorization/data-integrity issue.
 
+> **Reconciled 2026-11-30 (R-02, `docs/phase-0/16-open-decisions-register.md` §6.2):** the `Owner` membership is authoritative (`OPEN_DECISIONS.md` §2.1 item 6). Only the retention of `ownerUserId` and the transfer mechanics remain open (AUTH-04).
+
 ### 4.3 Platform Administration
 
 - Admin and Super Admin are platform-level roles.
@@ -104,6 +106,8 @@ The Business model contains `ownerUserId`, while BusinessMembership also support
 - High-impact administrative operations must check current authoritative role and account status, not only potentially stale custom claims.
 - Role assignment must be performed only by trusted administrative backend operations.
 - The bootstrap process for the first Super Admin and the exact Admin-to-Admin role delegation policy remain unresolved.
+
+> **Reconciled 2026-11-30 (R-03, `docs/phase-0/16-open-decisions-register.md` §6.2):** delegation is resolved at principle level by D-07 (ADR-0003 item 6: delegation authority ceiling). The delegation workflow and the bootstrap remain open under AUTH-06.
 
 ## 5. Access Policy Matrix
 

@@ -2738,6 +2738,8 @@ Migration is a future option, not an MVP requirement.
 
 ## 22. Implementation Phases
 
+> **Superseded in part (R-08, `docs/phase-0/16-open-decisions-register.md` §6.2; ADR-0001):** the infrastructure bullets of this section (Functions project, Admin SDK, Emulator) are superseded by ADR-0001 and ADR-0006. Its domain bullets remain valid.
+
 The backend should be implemented incrementally.
 
 ### Phase 1 — Foundation

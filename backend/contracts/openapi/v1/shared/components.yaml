@@ -81,18 +81,84 @@ components:
       properties:
         idToken:
           type: string
+          minLength: 1
+          maxLength: 8192
           writeOnly: true
-    RefreshRequest:
+          description: Google ID token. The backend verifies its signature, issuer, audience and expiry.
+    SignUpRequest:
       type: object
       additionalProperties: false
+      required: [email, password]
       properties:
-        refreshToken:
+        email:
           type: string
+          format: email
+          maxLength: 320
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
           writeOnly: true
-          description: Mobile clients only. Web clients use the cookie transport (to be specified).
-    AuthSession:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 100
+    EmailTokenRequest:
       type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 256
+          writeOnly: true
+          description: The single-use token from the email link.
+    PasswordResetRequest:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 320
+    PasswordResetConfirmRequest:
+      type: object
+      additionalProperties: false
+      required: [token, newPassword]
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 256
+          writeOnly: true
+        newPassword:
+          type: string
+          minLength: 8
+          maxLength: 128
+          writeOnly: true
+    ManagementAuthSession:
+      type: object
+      description: |
+        Management API session tokens (R-05). The refresh token is never in the body: it is set as the
+        HttpOnly refresh cookie. Keep the access token in memory only (ADR-0004).
+      additionalProperties: false
       required: [accessToken, tokenType, expiresIn]
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          enum: [Bearer]
+        expiresIn:
+          type: integer
+          description: Access-token lifetime in seconds.
+    CustomerAuthSession:
+      type: object
+      description: Customer API session tokens (R-05). The refresh token travels in the body only; no cookie is ever set. DRAFT until A6.
+      additionalProperties: false
+      required: [accessToken, tokenType, expiresIn, refreshToken]
       properties:
         accessToken:
           type: string
@@ -104,16 +170,29 @@ components:
           description: Access-token lifetime in seconds.
         refreshToken:
           type: string
-          description: Returned to mobile clients only.
+          description: Opaque, rotating. Store in platform-secure storage (ADR-0004).
+    CustomerRefreshRequest:
+      type: object
+      additionalProperties: false
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+          writeOnly: true
     CurrentUser:
       type: object
-      required: [id, accountStatus]
+      description: Identity and account status only. Roles, memberships and permissions are not included (Phase 2).
+      additionalProperties: false
+      required: [id, email, emailVerified, accountStatus]
       properties:
         id:
           type: string
+          format: uuid
         email:
           type: string
           format: email
+        emailVerified:
+          type: boolean
         displayName:
           type: string
         accountStatus:

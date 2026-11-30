@@ -1,0 +1,341 @@
+# Management API authentication. FROZEN (Phase 1, 2026-11-30; decisions R-01, R-05, D-A1..D-A5, D-A7 in
+# docs/phase-0/16-open-decisions-register.md §6).
+#
+# Owning module: identity (backend/packages/modules/identity). Presentation: apps/management_api.
+# Transport (R-05): the access token is returned in the body and sent as `Authorization: Bearer`.
+# The refresh token is only ever the HttpOnly `fusha_mgmt_rt` cookie; it never appears in a body.
+# Access tokens carry `sub`, `sid`, `aud` (= `management`), `authz_ver`, `amr`, `auth_time` and no
+# roles or permissions (D-A4). A token issued for another surface is rejected.
+# Not in this contract: MFA (AUTH-08, Phase 2), linking a Google identity to an existing account,
+# rate limiting (API-09), roles, memberships and permissions (Phase 2).
+signUp:
+  post:
+    tags: [auth]
+    operationId: signUpWithPassword
+    summary: Create an account with email and password
+    description: |
+      Public. Always answers 202, whether or not the email is already registered, so the response never
+      reveals account existence. A new account gets only the implicit Customer role and an unverified email;
+      a verification email is queued through the outbox. If the email is already registered, the owner
+      receives a notice email instead and nothing else changes. No session is created: sign in afterwards.
+      Email verification is required before provider applications or privileged access (D-A2), not before sign-in.
+      Idempotency: repeating the request creates no second account.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/SignUpRequest'
+          example:
+            email: rania@example.com
+            password: correct horse battery staple
+            displayName: Rania
+    responses:
+      '202':
+        description: Accepted. An email is on its way to the address.
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+signIn:
+  post:
+    tags: [auth]
+    operationId: signInWithPassword
+    summary: Sign in with email and password
+    description: |
+      Public, cookie-setting: requires the CSRF header and an allowed `Origin`. Creates a Management session,
+      returns the access token and sets the refresh cookie. The password is verified before the account
+      state is checked, so `account_suspended` and `account_disabled` are returned only to callers who
+      know the password (D-A3).
+    security: []
+    parameters:
+      - $ref: '../components.yaml#/components/parameters/CsrfHeader'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/PasswordSignInRequest'
+          example:
+            email: rania@example.com
+            password: correct horse battery staple
+    responses:
+      '200':
+        description: Signed in.
+        headers:
+          Set-Cookie:
+            $ref: '../components.yaml#/components/headers/SetRefreshCookie'
+        content:
+          application/json:
+            schema:
+              $ref: '../../shared/components.yaml#/components/schemas/ManagementAuthSession'
+            example:
+              accessToken: eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...
+              tokenType: Bearer
+              expiresIn: 600
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '401':
+        $ref: '../components.yaml#/components/responses/InvalidCredentials'
+      '403':
+        $ref: '../components.yaml#/components/responses/AccountStateForbidden'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+signInWithGoogle:
+  post:
+    tags: [auth]
+    operationId: signInWithGoogle
+    summary: Sign in with a Google ID token verified by the backend
+    description: |
+      Public, cookie-setting: requires the CSRF header and an allowed `Origin`.
+      - A Google identity already linked to an account signs in to that account.
+      - A new Google identity whose email matches no account creates an account (implicit Customer role only).
+        A Google-verified email counts as verified (D-A2).
+      - A new Google identity whose email matches an existing account returns 409
+        `account_exists_with_different_method`. Accounts are never merged automatically (D-A5).
+      The account state is checked after the Google token verifies (D-A3).
+    security: []
+    parameters:
+      - $ref: '../components.yaml#/components/parameters/CsrfHeader'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/GoogleSignInRequest'
+          example:
+            idToken: eyJhbGciOiJSUzI1NiIsImtpZCI6Ij...
+    responses:
+      '200':
+        description: Signed in.
+        headers:
+          Set-Cookie:
+            $ref: '../components.yaml#/components/headers/SetRefreshCookie'
+        content:
+          application/json:
+            schema:
+              $ref: '../../shared/components.yaml#/components/schemas/ManagementAuthSession'
+            example:
+              accessToken: eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...
+              tokenType: Bearer
+              expiresIn: 600
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '401':
+        $ref: '../components.yaml#/components/responses/InvalidCredentials'
+      '403':
+        $ref: '../components.yaml#/components/responses/AccountStateForbidden'
+      '409':
+        description: The email belongs to an existing account that is not linked to this Google identity.
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../../shared/components.yaml#/components/schemas/ProblemDetails'
+            example:
+              type: about:blank
+              title: Conflict
+              status: 409
+              code: account_exists_with_different_method
+              requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+refresh:
+  post:
+    tags: [auth]
+    operationId: refreshSession
+    summary: Rotate the refresh cookie and issue a new access token
+    description: |
+      Cookie-authenticated: requires the refresh cookie, the CSRF header and an allowed `Origin`. No body.
+      The refresh token rotates on every use. Presenting an already-used token is reuse: the whole session
+      is revoked and 401 `invalid_refresh_token` is returned. Idle and absolute lifetimes are enforced, and
+      Suspended or Disabled accounts cannot refresh (D-A3). Call this on page load to restore the session.
+    security:
+      - refreshCookie: []
+    parameters:
+      - $ref: '../components.yaml#/components/parameters/CsrfHeader'
+    responses:
+      '200':
+        description: New access token; the refresh cookie is rotated.
+        headers:
+          Set-Cookie:
+            $ref: '../components.yaml#/components/headers/SetRefreshCookie'
+        content:
+          application/json:
+            schema:
+              $ref: '../../shared/components.yaml#/components/schemas/ManagementAuthSession'
+            example:
+              accessToken: eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...
+              tokenType: Bearer
+              expiresIn: 600
+      '401':
+        $ref: '../components.yaml#/components/responses/InvalidRefreshToken'
+      '403':
+        $ref: '../components.yaml#/components/responses/AccountStateForbidden'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+signOut:
+  post:
+    tags: [auth]
+    operationId: signOut
+    summary: Revoke the session of the refresh cookie and clear it
+    description: |
+      Cookie-authenticated: requires the CSRF header and an allowed `Origin`. Revokes the session that owns
+      the refresh cookie, if any, and clears the cookie. Idempotent: always 204, even without a valid cookie.
+    security:
+      - refreshCookie: []
+    parameters:
+      - $ref: '../components.yaml#/components/parameters/CsrfHeader'
+    responses:
+      '204':
+        description: Signed out.
+        headers:
+          Set-Cookie:
+            $ref: '../components.yaml#/components/headers/ClearRefreshCookie'
+      '403':
+        $ref: '../components.yaml#/components/responses/CsrfCheckFailed'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+signOutAll:
+  post:
+    tags: [auth]
+    operationId: signOutAllSessions
+    summary: Revoke every session of the current account, on both surfaces
+    description: |
+      Bearer-authenticated. Revokes all active sessions of the caller's account (Customer and Management)
+      and clears the refresh cookie. Access tokens already issued stop working at once, because every
+      authenticated request checks that its session is still active. Idempotent.
+    responses:
+      '204':
+        description: All sessions revoked.
+        headers:
+          Set-Cookie:
+            $ref: '../components.yaml#/components/headers/ClearRefreshCookie'
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+confirmEmailVerification:
+  post:
+    tags: [auth]
+    operationId: confirmEmailVerification
+    summary: Verify the account email with the token from the verification email
+    description: |
+      Public. The token is single-use and expires. Verifying an already verified email with a valid
+      token succeeds. Side effect: the account email becomes verified.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/EmailTokenRequest'
+          example:
+            token: 4mJ0x7...
+    responses:
+      '204':
+        description: The email is verified.
+      '400':
+        $ref: '../components.yaml#/components/responses/InvalidEmailToken'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+resendEmailVerification:
+  post:
+    tags: [auth]
+    operationId: resendEmailVerification
+    summary: Send a new verification email to the current account
+    description: |
+      Bearer-authenticated. Queues a new verification email and invalidates earlier unused verification
+      tokens. Does nothing when the email is already verified. Always 202.
+    responses:
+      '202':
+        description: Accepted.
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+requestPasswordReset:
+  post:
+    tags: [auth]
+    operationId: requestPasswordReset
+    summary: Email a password-reset link
+    description: |
+      Public. Always 202 and never reveals whether the account exists (D-A2). When an account with a
+      password exists, a single-use, expiring reset token is emailed through the outbox and earlier unused
+      reset tokens are invalidated.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/PasswordResetRequest'
+          example:
+            email: rania@example.com
+    responses:
+      '202':
+        description: Accepted.
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+confirmPasswordReset:
+  post:
+    tags: [auth]
+    operationId: confirmPasswordReset
+    summary: Set a new password with the token from the reset email
+    description: |
+      Public. Consumes the single-use token, replaces the password and revokes every active session of the
+      account on both surfaces (D-A2). Does not sign in.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/PasswordResetConfirmRequest'
+          example:
+            token: 4mJ0x7...
+            newPassword: a new long passphrase
+    responses:
+      '204':
+        description: The password is changed and all sessions are revoked.
+      '400':
+        description: The token is invalid (`invalid_email_token`) or the request fails validation.
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../../shared/components.yaml#/components/schemas/ProblemDetails'
+            example:
+              type: about:blank
+              title: Bad Request
+              status: 400
+              code: invalid_email_token
+              requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+me:
+  get:
+    tags: [auth]
+    operationId: getCurrentUser
+    summary: The authenticated user's identity and account status
+    description: |
+      Bearer-authenticated. Re-read from the database on every call. Returns identity only; roles,
+      memberships and permissions are Phase 2.
+    responses:
+      '200':
+        description: Current user.
+        content:
+          application/json:
+            schema:
+              $ref: '../../shared/components.yaml#/components/schemas/CurrentUser'
+            example:
+              id: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+              email: rania@example.com
+              emailVerified: true
+              displayName: Rania
+              accountStatus: Active
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'

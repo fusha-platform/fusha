@@ -258,6 +258,8 @@ sequenceDiagram
 
 ## 9. Background jobs, outbox and workers
 
+> **Reconciled 2026-11-30 (R-06, `docs/phase-0/16-open-decisions-register.md` §6.2):** ADR-0006 approved one process. The `api` + `worker` split described in this document is superseded. The outbox dispatcher runs in-process with PostgreSQL `SKIP LOCKED` (implemented: `backend/packages/shared/src/outbox`). There is no second process and no Redis (P0-OD-04).
+
 **[APPROVED]** Durable Outbox from the beginning; workers restartable and observable; delivery failure never reverses a committed business operation; no external side effects inside transactions.
 
 **[REC]** PostgreSQL-only, no Redis/broker in the MVP.

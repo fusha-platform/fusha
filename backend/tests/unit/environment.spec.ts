@@ -49,4 +49,50 @@ describe('validateEnvironment', () => {
     expect(environment.SWAGGER_ENABLED).toBe(false);
     expect(corsOrigins(environment)).toEqual([]);
   });
+
+  it('applies the approved authentication defaults (D-A4)', () => {
+    const environment = validateEnvironment({ NODE_ENV: 'test', DATABASE_URL: valid.DATABASE_URL });
+    expect(environment.AUTH_ACCESS_TOKEN_TTL_SECONDS).toBe(600);
+    expect(environment.AUTH_CUSTOMER_REFRESH_IDLE_SECONDS).toBe(30 * 24 * 3600);
+    expect(environment.AUTH_CUSTOMER_REFRESH_ABSOLUTE_SECONDS).toBe(90 * 24 * 3600);
+    expect(environment.AUTH_MANAGEMENT_REFRESH_IDLE_SECONDS).toBe(12 * 3600);
+    expect(environment.AUTH_MANAGEMENT_REFRESH_ABSOLUTE_SECONDS).toBe(7 * 24 * 3600);
+    expect(environment.MANAGEMENT_COOKIE_SECURE).toBe(true);
+  });
+
+  describe('outside development and test', () => {
+    const deployed = {
+      ...valid,
+      NODE_ENV: 'production',
+      SWAGGER_ENABLED: 'false',
+      CORS_ORIGINS: 'https://dashboard.example',
+      AUTH_JWT_PRIVATE_KEY: 'configured',
+    };
+
+    it('accepts a complete configuration', () => {
+      expect(() => validateEnvironment(deployed)).not.toThrow();
+    });
+
+    it('requires a signing key, a Secure cookie and https origins', () => {
+      expect(() => validateEnvironment({ ...deployed, AUTH_JWT_PRIVATE_KEY: '' })).toThrow(
+        /AUTH_JWT_PRIVATE_KEY/,
+      );
+      expect(() => validateEnvironment({ ...deployed, MANAGEMENT_COOKIE_SECURE: 'false' })).toThrow(
+        /MANAGEMENT_COOKIE_SECURE/,
+      );
+      expect(() =>
+        validateEnvironment({ ...deployed, CORS_ORIGINS: 'http://dashboard.example' }),
+      ).toThrow(/CORS_ORIGINS/);
+    });
+  });
+
+  it('rejects an idle lifetime longer than the absolute lifetime', () => {
+    expect(() =>
+      validateEnvironment({
+        ...valid,
+        AUTH_MANAGEMENT_REFRESH_IDLE_SECONDS: '700000',
+        AUTH_MANAGEMENT_REFRESH_ABSOLUTE_SECONDS: '600000',
+      }),
+    ).toThrow(/idle/);
+  });
 });

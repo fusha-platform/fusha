@@ -30,22 +30,22 @@ tags:
   - name: health
     description: Operational probes of the backend process (not versioned).
   - name: auth
-    description: Backend-managed authentication. DRAFT; not frozen.
+    description: Backend-managed authentication. DRAFT until the Customer sign-in methods are decided (A6).
 paths:
   /health/live:
     $ref: './shared/paths/health.yaml#/liveness'
   /health/ready:
     $ref: './shared/paths/health.yaml#/readiness'
   /api/v1/customer/auth/sign-in:
-    $ref: './shared/paths/auth.yaml#/signIn'
+    $ref: './customer/paths/auth.yaml#/signIn'
   /api/v1/customer/auth/google:
-    $ref: './shared/paths/auth.yaml#/signInWithGoogle'
+    $ref: './customer/paths/auth.yaml#/signInWithGoogle'
   /api/v1/customer/auth/refresh:
-    $ref: './shared/paths/auth.yaml#/refresh'
+    $ref: './customer/paths/auth.yaml#/refresh'
   /api/v1/customer/auth/sign-out:
-    $ref: './shared/paths/auth.yaml#/signOut'
+    $ref: './customer/paths/auth.yaml#/signOut'
   /api/v1/customer/me:
-    $ref: './shared/paths/auth.yaml#/me'
+    $ref: './customer/paths/auth.yaml#/me'
 components:
   securitySchemes:
     bearerAuth:

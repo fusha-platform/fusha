@@ -1,0 +1,111 @@
+# Management-only components: the refresh-cookie transport and its CSRF protection (R-05, D-A1).
+# Never referenced by customer.yaml: the Customer API never sets or reads cookies.
+components:
+  securitySchemes:
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: fusha_mgmt_rt
+      description: |
+        Opaque, rotating Management refresh token. Set by the server only, as
+        `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/management/auth`, host-only (no `Domain`).
+        `Secure` is relaxed only through explicit local-development configuration.
+        The Management Dashboard and the API are always same-site; cross-site cookie authentication is prohibited (D-A1).
+  parameters:
+    CsrfHeader:
+      name: X-CSRF-Protection
+      in: header
+      required: true
+      description: |
+        Required on every Management operation that sets, reads or clears the refresh cookie. The value is fixed.
+        A custom header forces a CORS preflight. The server also requires an `Origin` header that exactly matches
+        the configured dashboard origins. A missing or wrong header or origin returns 403 `csrf_check_failed`.
+      schema:
+        type: string
+        enum: ['1']
+  headers:
+    SetRefreshCookie:
+      description: Sets (or rotates) the `fusha_mgmt_rt` refresh cookie. `Max-Age` is the remaining refresh lifetime.
+      schema:
+        type: string
+      example: fusha_mgmt_rt=Hk3...; Max-Age=43200; Path=/api/v1/management/auth; HttpOnly; Secure; SameSite=Strict
+    ClearRefreshCookie:
+      description: Clears the `fusha_mgmt_rt` refresh cookie.
+      schema:
+        type: string
+      example: fusha_mgmt_rt=; Max-Age=0; Path=/api/v1/management/auth; HttpOnly; Secure; SameSite=Strict
+  responses:
+    CsrfCheckFailed:
+      description: The CSRF header is missing or wrong, or the `Origin` is not an exact allowed origin.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Forbidden
+            status: 403
+            code: csrf_check_failed
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    AccountStateForbidden:
+      description: |
+        The credentials are valid but the account is not Active: `account_suspended` or `account_disabled`.
+        Returned only after the credentials verify (D-A3); no session is created.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../shared/components.yaml#/components/schemas/ProblemDetails'
+          examples:
+            suspended:
+              value:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                code: account_suspended
+                requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+            csrf:
+              value:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                code: csrf_check_failed
+                requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    InvalidCredentials:
+      description: The credentials could not be verified. Does not reveal whether the account exists.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Unauthorized
+            status: 401
+            code: invalid_credentials
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    InvalidRefreshToken:
+      description: The refresh cookie is missing, expired, revoked or already used (reuse revokes the session). The cookie is cleared.
+      headers:
+        Set-Cookie:
+          $ref: '#/components/headers/ClearRefreshCookie'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Unauthorized
+            status: 401
+            code: invalid_refresh_token
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    InvalidEmailToken:
+      description: The token is unknown, expired or already used.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Bad Request
+            status: 400
+            code: invalid_email_token
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
