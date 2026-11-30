@@ -1,0 +1,126 @@
+# Customer API authentication path items: DRAFT. Not implemented.
+# Blocked by A6 (Customer Mobile sign-in methods, docs/phase-0/16-open-decisions-register.md).
+# Already decided and binding when these are frozen (register §6):
+# - R-05: the refresh token travels in the request/response body only. The Customer API never sets
+#   or reads cookies.
+# - D-A3: Suspended and Disabled accounts cannot sign in or refresh.
+# - D-A4: access tokens use the `customer` audience; refresh idle 30 days, absolute 90 days.
+# - D-A5: no automatic merge of Google identities.
+# Sign-up, email verification and password reset for Customer Mobile follow A6.
+signIn:
+  post:
+    tags: [auth]
+    operationId: signInWithPassword
+    summary: Sign in with email and password (draft)
+    x-status: draft
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/PasswordSignInRequest'
+    responses:
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+      '200':
+        description: Signed in.
+        content:
+          application/json:
+            schema:
+              $ref: '../../shared/components.yaml#/components/schemas/CustomerAuthSession'
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+      '429':
+        $ref: '../../shared/components.yaml#/components/responses/RateLimited'
+signInWithGoogle:
+  post:
+    tags: [auth]
+    operationId: signInWithGoogle
+    summary: Sign in with a Google ID token verified by the backend (draft)
+    description: Accounts are never merged automatically by email address. When the email matches an existing account, 409 `account_exists_with_different_method` is returned (D-A5).
+    x-status: draft
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/GoogleSignInRequest'
+    responses:
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+      '200':
+        description: Signed in.
+        content:
+          application/json:
+            schema:
+              $ref: '../../shared/components.yaml#/components/schemas/CustomerAuthSession'
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+      '429':
+        $ref: '../../shared/components.yaml#/components/responses/RateLimited'
+refresh:
+  post:
+    tags: [auth]
+    operationId: refreshSession
+    summary: Rotate the refresh token and issue a new access token (draft)
+    description: |
+      Refresh tokens rotate on every use. Reuse of a rotated token revokes the session (ADR-0004).
+      The refresh token is sent in the body only (R-05).
+    x-status: draft
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/CustomerRefreshRequest'
+    responses:
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+      '200':
+        description: New session tokens.
+        content:
+          application/json:
+            schema:
+              $ref: '../../shared/components.yaml#/components/schemas/CustomerAuthSession'
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+signOut:
+  post:
+    tags: [auth]
+    operationId: signOut
+    summary: Revoke the current session (draft)
+    x-status: draft
+    responses:
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+      '204':
+        description: Session revoked.
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+me:
+  get:
+    tags: [auth]
+    operationId: getCurrentUser
+    summary: The authenticated user's identity and account status (draft)
+    description: Returns identity only. Roles, memberships and permissions are not included until the AUTH decisions are resolved.
+    x-status: draft
+    responses:
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+      '200':
+        description: Current user.
+        content:
+          application/json:
+            schema:
+              $ref: '../../shared/components.yaml#/components/schemas/CurrentUser'
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+      '403':
+        $ref: '../../shared/components.yaml#/components/responses/Forbidden'

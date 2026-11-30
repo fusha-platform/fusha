@@ -176,6 +176,8 @@ Proposed account statuses:
 
 Authentication credentials must be managed by the authentication provider, not stored in User documents.
 
+> **Reconciled 2026-11-30 (R-04, `docs/phase-0/16-open-decisions-register.md` §6.2):** under ADR-0001 and ADR-0004 the NestJS backend is the authentication provider. The intent is kept: credentials live in separate identity tables (`password_credentials`, `external_identities`), never on the user row.
+
 The User entity represents identity and account information. Provider profiles and provider memberships must remain separate.
 
 ### 4.2 Platform Roles
@@ -221,6 +223,8 @@ Membership statuses:
 A Business must support multiple users with different permissions.
 
 `Business.ownerUserId` and a `BusinessMembership` with role `Owner` both appear in this model. The authoritative ownership source, synchronization invariant, and behavior when an Owner membership is transferred or revoked are not yet defined. Implementations must not treat these two representations as independently authoritative.
+
+> **Reconciled 2026-11-30 (R-02, `docs/phase-0/16-open-decisions-register.md` §6.2):** the accepted principle in `OPEN_DECISIONS.md` §2.1 item 6 governs. The `Owner` membership is the authoritative ownership source, and `ownerUserId` is at most a helper. Only the retention of `ownerUserId` and the transfer mechanics remain open (AUTH-04).
 
 ### 4.4 OrganizerMembership
 

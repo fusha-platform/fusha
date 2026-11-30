@@ -41,12 +41,21 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
+      mailpit:
+        image: axllent/mailpit:v1.33.1
+        ports:
+          - 1025:1025
+          - 8025:8025
 
     env:
       NODE_ENV: test
       DATABASE_URL: postgresql://fusha:fusha_ci_only@localhost:5432/fusha?schema=public
       SWAGGER_ENABLED: 'false'
       CORS_ORIGINS: http://localhost:8080
+      MANAGEMENT_COOKIE_SECURE: 'false'
+      OUTBOX_DISPATCHER_ENABLED: 'false'
+      SMTP_URL: smtp://localhost:1025
+      MAILPIT_API_URL: http://localhost:8025
 
     steps:
       - name: Checkout repository
@@ -65,5 +74,5 @@ jobs:
       - name: Run checks (format, Prisma, lint, typecheck, unit/e2e, contract lint, build)
         run: npm run check
 
-      - name: Integration tests against PostgreSQL
+      - name: Integration tests against PostgreSQL and Mailpit (applies migrations first)
         run: npm run test:integration

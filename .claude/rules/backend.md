@@ -13,6 +13,16 @@ paths:
 - `backend/apps/customer_api` (`/api/v1/customer`) and `backend/apps/management_api` (`/api/v1/management`, with `provider/` at `/providers` and `platform_admin/` at `/admin`) hold only presentation wiring and surface-specific auth requirements. Surfaces never import each other, Provider and Platform Admin routes never import each other, and packages never import an app (ESLint `no-restricted-imports`).
 - Business modules live in `backend/packages/modules/` and are shared by both surfaces. Never duplicate domain, application or persistence code per surface. Do not add a second process or service without an owner decision.
 
+## NestJS building blocks (reference: `docs/phase-1/03-nestjs-reference-alignment.md`)
+- Controllers decide *what* to do with a request and stay thin: route decorators, `@Param`/`@Query`/`@Body`, and a call to an `@Injectable()` service injected through the constructor. Services decide *how* and hold the business logic.
+- DTOs are classes (not interfaces) so the pipes can read their metadata at runtime. One class per file in the controller's `dto/` folder, named `<name>.dto.ts`. DTO class names match the contract schema names.
+- Validation is `class-validator` decorators on the DTO, enforced by the global `ValidationPipe` (`packages/shared/src/http/validation.ts`). Do not bind `ValidationPipe` per route.
+- UUID path parameters use `ParseUUIDPipe` (`@Param('id', ParseUUIDPipe) id: UUID`), so a malformed id is rejected before the handler.
+- Non-default status codes use `@HttpCode(HttpStatus.<NAME>)`, never a bare number.
+- Services throw `ApplicationError` (transport-independent), never `HttpException`. The global `ProblemDetailsFilter` maps errors to HTTP. Controllers do not wrap calls in try/catch to translate errors; they catch only to undo transport side effects (for example, clearing a cookie) and rethrow.
+- Guards implement `CanActivate` and are bound with `@UseGuards` at the narrowest scope that fits. Authentication is the global guard.
+- The Nest CLI (`nest g module|controller|service|guard`) may scaffold files, but tests go in `tests/`, not in generated `*.spec.ts` files next to the source.
+
 ## Transactions and concurrency (when these domains are implemented)
 - Capacity changes:
   1. Lock the schedule row.

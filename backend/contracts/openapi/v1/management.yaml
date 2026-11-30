@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fusha Management API
-  version: 1.0.0-foundation
+  version: 1.1.0
   summary: REST contract between the Management Dashboard web application and the Fusha backend.
   description: |
     Source of truth for the Fusha Management API (ADR-0001, ADR-0006). Its product endpoints live under `/api/v1/management`.
@@ -19,7 +19,9 @@ info:
     - Successful responses return the resource directly. There is no success envelope (ADR-0005).
     - JSON field names are camelCase. Timestamps are ISO 8601 UTC.
     - `X-Request-Id` is echoed on every response. `Accept-Language` selects localized content once localized endpoints exist.
-    - Every non-public operation requires a Bearer access token. The server is authoritative for authorization (ADR-0004).
+    - Every non-public operation requires a Bearer access token for the `management` audience. The server is authoritative for authorization (ADR-0004).
+    - The refresh token is only ever the HttpOnly `fusha_mgmt_rt` cookie. Operations that set, read or clear it require
+      the `X-CSRF-Protection: 1` header and an exact allowed `Origin`. The dashboard and the API are always same-site (D-A1).
 
     Status markers: operations marked `x-status: draft` are proposals and must not be implemented until frozen.
     Pagination conventions are not decided yet (API-08); no list operation exists.
@@ -35,23 +37,37 @@ tags:
   - name: health
     description: Operational probes of the backend process (not versioned).
   - name: auth
-    description: Backend-managed authentication. DRAFT; not frozen.
+    description: Backend-managed authentication. FROZEN 2026-11-30 (Phase 1). Refresh uses the HttpOnly cookie only.
 paths:
   /health/live:
     $ref: './shared/paths/health.yaml#/liveness'
   /health/ready:
     $ref: './shared/paths/health.yaml#/readiness'
+  /api/v1/management/auth/sign-up:
+    $ref: './management/paths/auth.yaml#/signUp'
   /api/v1/management/auth/sign-in:
-    $ref: './shared/paths/auth.yaml#/signIn'
+    $ref: './management/paths/auth.yaml#/signIn'
   /api/v1/management/auth/google:
-    $ref: './shared/paths/auth.yaml#/signInWithGoogle'
+    $ref: './management/paths/auth.yaml#/signInWithGoogle'
   /api/v1/management/auth/refresh:
-    $ref: './shared/paths/auth.yaml#/refresh'
+    $ref: './management/paths/auth.yaml#/refresh'
   /api/v1/management/auth/sign-out:
-    $ref: './shared/paths/auth.yaml#/signOut'
+    $ref: './management/paths/auth.yaml#/signOut'
+  /api/v1/management/auth/sign-out-all:
+    $ref: './management/paths/auth.yaml#/signOutAll'
+  /api/v1/management/auth/email-verification/confirm:
+    $ref: './management/paths/auth.yaml#/confirmEmailVerification'
+  /api/v1/management/auth/email-verification/resend:
+    $ref: './management/paths/auth.yaml#/resendEmailVerification'
+  /api/v1/management/auth/password-reset/request:
+    $ref: './management/paths/auth.yaml#/requestPasswordReset'
+  /api/v1/management/auth/password-reset/confirm:
+    $ref: './management/paths/auth.yaml#/confirmPasswordReset'
   /api/v1/management/me:
-    $ref: './shared/paths/auth.yaml#/me'
+    $ref: './management/paths/auth.yaml#/me'
 components:
   securitySchemes:
     bearerAuth:
       $ref: './shared/components.yaml#/components/securitySchemes/bearerAuth'
+    refreshCookie:
+      $ref: './management/components.yaml#/components/securitySchemes/refreshCookie'

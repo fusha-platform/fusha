@@ -20,7 +20,13 @@ const CODE_BY_STATUS: Readonly<Record<number, ErrorCode>> = {
   429: ErrorCodes.rateLimited,
 };
 
-const STATUS_BY_CATEGORY = { request: 400, business: 409, operational: 503 } as const;
+const STATUS_BY_CATEGORY = {
+  request: 400,
+  authentication: 401,
+  authorization: 403,
+  business: 409,
+  operational: 503,
+} as const;
 
 export type MappedProblem = Pick<ProblemDetails, 'status' | 'code'> &
   Partial<Pick<ProblemDetails, 'detail' | 'errors' | 'retryable'>>;

@@ -30,6 +30,8 @@ flowchart LR
 
 ## 2. URL and resource conventions [REC]
 
+> **Reconciled 2026-11-30 (R-07, `docs/phase-0/16-open-decisions-register.md` §6.2):** ADR-0006 governs the route shape: `/api/v1/customer/...` and `/api/v1/management/...` (authentication at `/api/v1/management/auth/...` and `/api/v1/management/me`). The paths in the table below are historical. The provider-context path under `/api/v1/management/providers/` stays open (A3).
+
 > Error format and the no-envelope rule are approved (ADR-0005). Path conventions below remain recommendations; the provider-context path shape is provisional until the Organization mapping (A3) is decided. Pagination (§4.3) is deferred to the first list endpoint.
 
 | Area | Prefix | Auth |

@@ -79,3 +79,15 @@ P0-OD-02, 03, 05, 06, 09, 11, 12, 15–19, 22, 24, 27, 28, 40, 41 and AUTH-07/AU
 | Risk posture | Acceptable with R-01, R-03, R-07 actively managed |
 
 **Conclusion:** Gate A is satisfied; Phase 1 is authorized. Phase 2 remains blocked until A3 and the AUTH/PROV blocking items are decided.
+
+## F. Status update 2026-11-30 (authentication core)
+
+| # | Status | Evidence |
+|---|---|---|
+| Auth-contract freeze gate (exact web cookie configuration) | ☑ Decided (D-A1, R-05) | [16](16-open-decisions-register.md) §6; ADR-0004 amendment |
+| C6 (outbox subset) | ☑ `outbox_events` and the in-process dispatcher. Processed-events and idempotency tables are not needed yet (D-A7) | `backend/prisma/migrations`, `backend/packages/shared/src/outbox` |
+| C7 (auth contract) | ☑ Management frozen: sign-up, sign-in, Google, refresh, sign-out, sign-out-all, email verification, password reset, me. ☐ Customer: draft until A6 | `backend/contracts/openapi/v1/management/paths/auth.yaml` |
+| C8 (auth core) | ☑ Implemented with unit, e2e and PostgreSQL integration tests. No roles or permissions | `backend/packages/modules/identity` |
+| C10 (dashboard sign-in) | ☐ Next. The port of the old branch (A9) can start against the frozen Management contract | — |
+
+Phase 1 readiness: the Management authentication path is unblocked end to end on the backend. Remaining Phase 1 items: C9 (generated Dart client), C10, A6 for the Customer contract, and rate limiting (API-09) before public launch. Phase 2 decisions are deferred ([16](16-open-decisions-register.md) §6.3).

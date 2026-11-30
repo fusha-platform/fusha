@@ -2,7 +2,9 @@
 
 Add a module here only after its domain contract and implementation gate are approved. See `docs/backend/OPEN_DECISIONS.md` (BMS-R05..R07) and `docs/phase-0/16-open-decisions-register.md`.
 
-Planned modules: `identity`, `providers`, `catalog`, `publishing`, `scheduling`, `bookings`, `tickets`, `attendance`, `discovery`, `notifications`, `administration`, `audit`, `engagement`. `providers` depends on the open Organization mapping (A3).
+Existing: `identity` (Phase 1 scope only, R-01: users, credentials, external identities, sessions, refresh tokens, email verification, password reset, authentication; no platform roles, memberships or permissions).
+
+Planned modules: `providers`, `catalog`, `publishing`, `scheduling`, `bookings`, `tickets`, `attendance`, `discovery`, `notifications`, `administration`, `audit`, `engagement`. `providers` depends on the open Organization mapping (A3).
 
 ## Module layout
 

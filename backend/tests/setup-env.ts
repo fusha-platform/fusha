@@ -5,3 +5,6 @@ process.env.DATABASE_URL ??=
   'postgresql://fusha:fusha_local_only@localhost:5432/fusha?schema=public';
 process.env.SWAGGER_ENABLED ??= 'false';
 process.env.CORS_ORIGINS ??= 'http://localhost:8080';
+
+process.env.OUTBOX_DISPATCHER_ENABLED ??= 'false';
+process.env.MANAGEMENT_COOKIE_SECURE ??= 'false';

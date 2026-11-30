@@ -34,5 +34,5 @@ paths:
 ## Still open
 - Pagination: decide before the first list endpoint.
 - Provider-context path shape: depends on the Organization mapping (A3).
-- Web cookie details: decide before the authentication contract is frozen.
+- Web cookie details: decided 2026-11-30 (ADR-0004 amendment, D-A1). The Management refresh token is only the HttpOnly cookie with the CSRF header and exact Origin check; the Customer API never uses cookies (R-05).
 - Operations marked `x-status: draft` are not frozen.

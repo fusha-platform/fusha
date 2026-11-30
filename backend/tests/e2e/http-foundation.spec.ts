@@ -99,7 +99,7 @@ describe('HTTP foundation', () => {
       expectProblem(response, 401, 'unauthenticated');
     });
 
-    it('does not accept a bearer token while no verifier exists', async () => {
+    it('rejects a forged bearer token', async () => {
       const response = await request(app.getHttpServer())
         .get('/api/v1/foundation-test/protected')
         .set('Authorization', 'Bearer forged-token');

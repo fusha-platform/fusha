@@ -1,4 +1,4 @@
-# 16 — Open Decisions Register (Phase 0)
+# 16 — Open Decisions Register (Phase 0, updated in Phase 1)
 
 **Related:** every document in this package. Existing register: `docs/backend/OPEN_DECISIONS.md` (remains authoritative for its items).
 
@@ -23,10 +23,15 @@ Status vocabulary: **Approved** (recorded before) · **Approved, previously unre
 | P0-OD-01 | Backend workspace path | Approved now (A8): `backend/api`; superseded 2026-11-29 by the `backend/` project layout | ADR-0001, ADR-0006 |
 | P0-OD-02 | Retire `backend/functions` (now `backend/legacy/functions`) | Deferred until new backend CI is green | — |
 | P0-OD-04 | Redis / broker | Deferred until an operational requirement exists. Outbox table in PostgreSQL follows from the approved atomicity rule | — |
-| P0-OD-07 | Token storage | Principles Approved now (A4); exact web cookie/CSRF/SameSite/domain **Deferred** to before auth-contract freeze | [ADR-0004](../adr/0004-authentication-token-storage.md) |
+| P0-OD-07 | Token storage | Principles Approved (A4). Web cookie, CSRF, SameSite and domain layout **Approved 2026-11-30** (D-A1, R-05) | [ADR-0004](../adr/0004-authentication-token-storage.md), §6 |
+| P0-OD-05 | Access-token lifetime, signing, key rotation | **Approved 2026-11-30** (D-A4) | [ADR-0004](../adr/0004-authentication-token-storage.md), §6 |
+| P0-OD-16 | Transactional email provider | Local delivery **Approved 2026-11-30** (Mailpit, D-A7); production provider Deferred to hosting (P0-OD-22), configurable over SMTP | §6 |
 | P0-OD-08 | API conventions | Errors and no-envelope Approved now (A5); pagination **Deferred** to first list endpoint | [ADR-0005](../adr/0005-api-error-and-response-conventions.md) |
 | P0-OD-13 | Unmerged auth branch | Deferred (A9): do not merge; port Firebase-independent parts before the dashboard auth task; branch left unchanged | `OPEN_DECISIONS.md` §16.3 |
-| A6 | Customer Mobile sign-in methods | Deferred until the customer authentication contract | ADR-0004 "Still open" |
+| A6 | Customer Mobile sign-in methods | Deferred until the customer authentication contract. Customer auth operations stay `x-status: draft` | ADR-0004 "Still open" |
+| R-01 | `identity` module in Phase 1 | **Approved 2026-11-30**, limited scope | §6 |
+| IP-01 | Account creation, email verification, password reset | **Approved 2026-11-30** (D-A2) | §6 |
+| IP-02 | Google sign-in matching an existing email | **Approved 2026-11-30** (D-A5) | §6 |
 | A7 | Roadmap stage mapping | Recommendation (proposal) | [11](11-product-roadmap.md) §1.1 |
 | A10 | Claude Code instructions and `DESIGN.md` | Approved now; activated after corrections C-20..C-27 | `/CLAUDE.md`, `/.claude/rules/`, `/DESIGN.md` |
 
@@ -111,9 +116,9 @@ Status: **Open** (unchanged), **Transformed** (same question, new platform wordi
 | AUTH-04 Ownership transfer | Open | — |
 | AUTH-05 OrganizerBusinessLink | Open | — |
 | AUTH-06 Super Admin bootstrap, last Super Admin | Open (principle recorded via CF-05) | Bootstrap via CLI/one-time migration task, never public registration |
-| AUTH-07 Suspended/Disabled enforcement | Transformed | Session revocation + `authz_ver` |
+| AUTH-07 Suspended/Disabled enforcement | Partially resolved 2026-11-30 (D-A3) | Sign-in and refresh denied; a state change revokes sessions and bumps `authz_ver`. The audited admin operation and membership suspension remain Phase 2 (D-B13) |
 | AUTH-08 MFA policy | Open | P0-OD-06 |
-| AUTH-09 Custom claims | Transformed | JWT claims policy |
+| AUTH-09 Custom claims | Resolved 2026-11-30 (D-A4) | Claims `sub`, `sid`, `aud`, `authz_ver`, `amr`, `auth_time`; never roles or permissions |
 | AUTH-10 App Check / direct paths | Obsolete | Replaced by API-only access and API-09 abuse controls |
 | AUTH-11 Context selection | Open | Route-based context ([07](07-api-contract-strategy.md) §2) proposed |
 | PROV-01..PROV-06 | Open | Platform-neutral |
@@ -130,7 +135,7 @@ Status: **Open** (unchanged), **Transformed** (same question, new platform wordi
 | DATA-07 Firestore indexes | Transformed | PostgreSQL indexes from query catalogue |
 | DATA-08 backup/DR | Transformed | Managed PostgreSQL PITR |
 | DATA-09 residency | Open | Drives P0-OD-22 |
-| DATA-10 notification/outbox schema | Transformed | Outbox design in [04](04-target-backend-architecture.md) §9 |
+| DATA-10 notification/outbox schema | Partially resolved 2026-11-30 (D-A7) | Minimal `outbox_events` table and in-process dispatcher implemented for authentication email. The notification schema and further event types remain open |
 | API-01..API-06, API-08..API-10 | Transformed | REST transport |
 | API-07 versioning | Partially resolved by directive | `/api/v1`; deprecation window still open |
 | OPS-01 toolchain | Transformed | New stack pinning in P1 |
@@ -142,3 +147,68 @@ Status: **Open** (unchanged), **Transformed** (same question, new platform wordi
 | PRD §14 Q13 languages | Resolved by directive (CF-11) | Currencies remain BOOK-05 |
 | PRD §14 Q14 Admin/Super Admin app | Resolved (ADR-0002) | Platform Admin Dashboard independent from Provider Dashboard; one Flutter Web app for now |
 | PRD §14 others (Q3–Q12, Q15) | Open or covered by CAP/BOOK/ATT items | — |
+
+## 6. Phase 1 authentication decisions (owner approval, 2026-11-30)
+
+Source review: [`docs/phase-1/02-identity-providers-readiness-review.md`](../phase-1/02-identity-providers-readiness-review.md) (Batch 1). The owner approved the recommended Batch 1 decisions on 2026-11-30. They are **[APPROVED]**. Implementation: `backend/packages/modules/identity`, `backend/apps/management_api/src/auth`, contract `backend/contracts/openapi/v1/management/paths/auth.yaml`.
+
+| ID | Decision [APPROVED 2026-11-30] |
+|---|---|
+| **R-01** | The `identity` module is allowed in Phase 1, strictly limited to users, credentials, external identities, sessions, refresh tokens, email verification, password reset and authentication. No platform roles, provider memberships, permissions or provider management. |
+| **R-05** | Refresh transport is bound to the surface, never to client detection. Customer API: refresh token in the request and response body; never cookies. Management API: HttpOnly cookie only; the refresh token never appears in a response body. |
+| **D-A1** | The Management Dashboard and the API are always same-site (same origin, or subdomains of one registrable domain). Cross-site cookie authentication is prohibited. Cookie: `HttpOnly`, `Secure` in production, `SameSite=Strict`, host-only (no `Domain`), `Path=/api/v1/management/auth`. Exact `Origin` validation and a required custom CSRF header (`X-CSRF-Protection: 1`) on cookie-authenticated operations. Localhost development is supported through explicit configuration (`MANAGEMENT_COOKIE_SECURE=false`, rejected in staging and production) and tests. Hosting (P0-OD-22) only chooses domain names. |
+| **D-A2** (IP-01) | Email and password registration on both surfaces, creating one account. New accounts receive only the default Customer role. Email verification is required before provider applications or privileged access. A Google-verified email counts as verified. Password reset uses hashed, single-use, expiring tokens, does not reveal whether an account exists, and revokes all active sessions. |
+| **D-A3** | Suspended and Disabled accounts cannot sign in or refresh. Suspending or disabling an account revokes all its active sessions. Credentials are verified before an account-state error is returned. |
+| **D-A4** | Asymmetric JWT signing with `kid`; surface-specific audiences; claims `sub`, `sid`, `aud`, `authz_ver`, `amr`, `auth_time`; never roles or permissions. Opaque, hashed, rotating refresh tokens with reuse detection. Configurable defaults: access token 10 minutes on both surfaces; Customer refresh idle 30 days, absolute 90 days; Management refresh idle 12 hours, absolute 7 days. |
+| **D-A5** (IP-02) | Google identities are never merged automatically with existing accounts. A matching email returns a specific error (`account_exists_with_different_method`) and the user authenticates with the existing method. |
+| **D-A7** | A minimal PostgreSQL transactional outbox for authentication email. Its dispatcher runs in-process with `SKIP LOCKED`, retries, backoff, leases and idempotent processing. No separate processed-events table unless the implementation demonstrably requires it (it did not: the event id is the consumer's deduplication key). Mailpit locally; the production email provider stays configurable. |
+
+### 6.1 Implementation choices within the approved decisions
+
+These follow from the decisions above. They are recorded so they are not mistaken for new rules, and each can be revisited without reopening a decision.
+
+- **Signing algorithm:** EdDSA (Ed25519), within D-A4 "asymmetric". Only the current key verifies; previous keys by `kid` are added when key rotation is operated (OPS-05).
+- **Session check on every request:** the access-token verifier also checks that the session is active and the account is Active, so sign-out, password reset and suspension take effect at once rather than at token expiry.
+- **Sign-up does not reveal account existence:** it always answers 202 and creates no session. The owner of an existing account receives a notice email instead. This applies the D-A2 non-disclosure intent to sign-up.
+- **Google sign-in creates an account only for a Google-verified email**, so nobody can claim an address they do not control.
+- **Password reset is offered only to accounts that have a password.** It never adds a password to a Google-only account, which would amount to linking.
+- **CSRF header scope:** required on every Management operation that sets, reads or clears the refresh cookie (sign-in, Google sign-in, refresh, sign-out). This also covers login CSRF.
+- **Strict reuse detection:** two concurrent refreshes with the same token count as reuse and revoke the session. The dashboard must serialize refresh across tabs.
+- **Outbox payload secrets** (email tokens) are removed from the payload once the event is done or dead.
+- **Email language** follows `Accept-Language` (Arabic or English, the existing locales).
+- **Not implemented in Phase 1:** rate limiting and abuse controls on authentication routes (API-09). They are needed before public launch.
+
+### 6.2 Recording-only conflicts resolved (R-02 to R-08)
+
+| ID | Resolution | Where recorded |
+|---|---|---|
+| R-02 | The `Owner` membership is the authoritative ownership source (`OPEN_DECISIONS.md` §2.1 item 6). Only the retention of `ownerUserId` and the transfer mechanics stay open (AUTH-04). | Notes in `DATA_MODEL.md` §4.3 and `SECURITY_RULES.md` §4.2 |
+| R-03 | Admin delegation is resolved at principle level by D-07 (ADR-0003 item 6). Only the workflow stays open (AUTH-06). | Note in `SECURITY_RULES.md` §4.3 |
+| R-04 | Under ADR-0001 and ADR-0004 the backend is the authentication provider. Credentials are kept in separate identity tables, never on the user row. | Note in `DATA_MODEL.md` §4.1 |
+| R-05 | Approved as a decision (above). | ADR-0004; contracts |
+| R-06 | ADR-0006 wins: one process. The outbox dispatcher runs in-process; there is no worker process and no Redis. | Note in [04](04-target-backend-architecture.md); ADR-0006 |
+| R-07 | ADR-0006 wins: routes are `/api/v1/{customer,management}/...`. The provider-context path under `/management/providers/` stays open (A3). | Note in [07](07-api-contract-strategy.md) §2 |
+| R-08 | The infrastructure bullets of `BACKEND_ARCHITECTURE.md` §22 are superseded; its domain bullets stay. | ADR-0001 superseded list |
+
+R-09 (the amended Phase 2 gate list) and R-10 (process-wide CORS credentials) were not part of Batch 1. R-10 remains harmless: the Customer API never sets or reads cookies, and `CORS_ORIGINS` is an exact allowlist.
+
+### 6.3 Deferred to Phase 2 (not decided)
+
+Everything in Tier B of the readiness review stays **[OPEN]** and outside Phase 1 scope:
+- D-B1 (A3, Organization mapping);
+- D-B2 (AUTH-01, platform roles);
+- D-B3 (AUTH-06, bootstrap and independent approval);
+- D-B4 (AUTH-02, permission catalogue);
+- D-B5 (AUTH-03, memberships, including gap IP-03 on how members join);
+- D-B6 (PROV-01, application lifecycle);
+- D-B7 (AUTH-11, context);
+- D-B8 (AUTH-04, ownership);
+- D-B9 (AUTH-05, links);
+- D-B10 (PROV-05, verification documents);
+- D-B11 (AUTH-08, MFA);
+- D-B12 (ATT-07 and admin-command idempotency);
+- D-B13 (the rest of AUTH-07);
+- the amended Phase 2 gate list (R-09).
+
+A6 (Customer sign-in methods, Batch 2) is still open. It blocks only the Customer authentication contract.
+

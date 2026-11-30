@@ -8,10 +8,13 @@ import { AuthenticationGuard } from '../auth/authentication.guard';
 import { ProblemDetailsFilter } from '../http/problem-details.filter';
 import { RequestIdMiddleware } from '../http/request-id.middleware';
 import { PersistenceModule } from '../persistence/persistence.module';
+import { EmailModule } from '../email/email.module';
+import { OutboxModule } from '../outbox/outbox.module';
 
 /**
  * HTTP platform shared by both API applications of the modular monolith (customer_api and
- * management_api): validated configuration, persistence, health probes, the global fail-closed
+ * management_api): validated configuration, persistence, the transactional outbox and its
+ * in-process dispatcher, SMTP email delivery, health probes, the global fail-closed
  * authentication guard, Problem Details errors and request correlation.
  *
  * Each API application imports this module once from its own root module. Business modules
@@ -22,6 +25,8 @@ import { PersistenceModule } from '../persistence/persistence.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true, cache: true, validate: validateEnvironment }),
     PersistenceModule,
+    OutboxModule,
+    EmailModule,
     HealthModule,
   ],
   providers: [
