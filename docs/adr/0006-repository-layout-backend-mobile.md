@@ -1,6 +1,6 @@
 # ADR-0006 — Repository layout, API surfaces and backend deployment unit
 
-**Status:** Accepted (owner directives, 2026-11-29; amended the same day with the API-surface and deployment decisions and the `deepmerge-ts` security resolution)
+**Status:** Accepted (owner directives, 2026-11-29; amended the same day with the API-surface and deployment decisions and the `deepmerge-ts` security resolution; amended 2026-11-30 by owner directive: the Flutter project `mobile/` is renamed `frontend/` and `apps/customer_mobile` is renamed `apps/customer_app`, keeping the Dart package name `customer_mobile`. The file name of this ADR is kept so existing links stay valid.)
 **Supersedes:** ADR-0001 Decision 5 (workspace path `backend/api`) and the paths in P0-OD-01. No domain, product or security rule is changed.
 
 ## Context
@@ -12,7 +12,7 @@ After Phase 1 the repository mixed two toolchains at the root. The owner directe
 ### 1. Two projects
 
 - `backend/`: one npm project (one `package.json` and lockfile).
-- `mobile/`: the Flutter pub workspace. Melos configuration stays in `mobile/pubspec.yaml` (Melos 7+ reads it from there; there is no `melos.yaml`).
+- `frontend/` (named `mobile/` until 2026-11-30): the Flutter pub workspace, with the apps `apps/customer_app` (Customer Mobile) and `apps/management_dashboard`. Melos configuration stays in `frontend/pubspec.yaml` (Melos 7+ reads it from there; there is no `melos.yaml`).
 - `.claude/`, `.github/`, `docs/` and the root `README.md` remain repository-wide.
 - Backend-owned artefacts live under `backend/`: `contracts/`, `docker/compose.yaml`, `prisma/`, `tests/`, `constraints/TOOLCHAIN.md`. The legacy Firebase-first scaffold is at `backend/legacy/functions`, unchanged and not extended. Its retirement remains P0-OD-02.
 
@@ -39,7 +39,7 @@ Within the Management API, the Provider Dashboard and the Platform Admin Dashboa
 | Provider Dashboard | `ProviderApiModule` | `/api/v1/management/providers/...` | Provider membership role + granular permission, with the provider context resolved on the server |
 | Platform Admin Dashboard | `PlatformAdminApiModule` | `/api/v1/management/admin/...` | Platform role + granular permission, under the ADR-0003 safeguards |
 
-Routes shared by both dashboards, such as the session, sit directly under `/api/v1/management`. The `providers` and `admin` area segments follow `docs/phase-0/07-api-contract-strategy.md`. The provider-context segments below `providers/` depend on the Organization mapping (A3) and remain open.
+Routes shared by both dashboards, such as the session, sit directly under `/api/v1/management`. The `providers` and `admin` area segments are approved by the owner (2026-11-29, following `docs/phase-0/07-api-contract-strategy.md`). The provider-context path below `providers/` is not decided: it depends on the Organization mapping (A3), and nothing here assumes or fixes that mapping.
 
 Rules:
 - The route tree is declared once, in `apps/server/src/api-surfaces.ts` (`RouterModule`).
@@ -54,7 +54,7 @@ Rules:
 - The health probes are process-level. They sit outside `/api/v1` and appear in both documents.
 - The backend generates one document per surface: Swagger UI at `/api/docs/customer` and `/api/docs/management` (never in production).
 - The e2e contract test checks, per surface, that the implemented operations equal the non-draft contract operations with matching operationIds, that no draft is implemented, and that every product path uses the surface prefix. It also checks that the process serves no route outside the two surfaces and the health probes.
-- The draft authentication operations exist in both documents under each prefix. Which sign-in methods each surface keeps is decided when the authentication contract is frozen.
+- The draft authentication operations exist in both documents under each prefix. They are placeholders, not an approval of any authentication method or requirement for either surface. Per-surface sign-in methods and MFA remain deferred to A6 and AUTH-08 and are decided when the authentication contract is frozen.
 
 ### 5. Prisma and the `deepmerge-ts` security resolution
 
@@ -87,7 +87,7 @@ Prisma is pinned to the range `^6.4.1` for `prisma`, `@prisma/client` and `@pris
 
 ## Consequences
 
-- All commands run from the project directory (`backend/` or `mobile/`). The CI workflows use these working directories and path filters.
+- All commands run from the project directory (`backend/` or `frontend/`). The CI workflows use these working directories and path filters.
 - Customer Mobile calls `/api/v1/customer/...` and the Management Dashboard calls `/api/v1/management/...`. Both clients' shared `ApiConfig` still targets `/api/v1`; the surface segment belongs to each client's repositories once the first operation is consumed.
 - Historical Phase 0 and Phase 1 reports keep their original paths. The root `README.md` maps old paths to new ones.
 - The Prisma 6 configuration differs from Prisma 7: the connection URL is in the schema `datasource` block, and Prisma 6 loads a native query engine at runtime.

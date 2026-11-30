@@ -76,18 +76,18 @@ describe('API surfaces (one process, separate route trees)', () => {
     expect(response.status).toBe(404);
   });
 
-  it('does not serve a surface route under another surface prefix', async () => {
-    const crossings = [
-      '/api/v1/management/probe-customer/public',
-      '/api/v1/customer/probe-management/public',
-      '/api/v1/customer/probe-provider/public',
-      '/api/v1/management/admin/probe-provider/public',
-      '/api/v1/management/providers/probe-admin/public',
-    ];
-    for (const path of crossings) {
-      const response = await request(app.getHttpServer()).get(path);
-      expect(response.status).toBe(404);
-    }
+  // Every route tree against every other prefix, including a sub-area route directly under
+  // /api/v1/management and a management route under a sub-area prefix.
+  const CROSSINGS = PROBES.flatMap((owner) =>
+    PROBES.filter((other) => other.prefix !== owner.prefix).map((other) => ({
+      name: owner.name,
+      path: `${other.prefix}/probe-${owner.name}/public`,
+    })),
+  );
+
+  it.each(CROSSINGS)('does not serve $name routes at $path', async ({ path }) => {
+    const response = await request(app.getHttpServer()).get(path);
+    expect(response.status).toBe(404);
   });
 
   it('documents each surface in its own OpenAPI document only', () => {

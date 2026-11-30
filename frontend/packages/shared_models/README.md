@@ -18,7 +18,7 @@ Keep the following inside their owning feature or infrastructure packages:
 
 - Feature-specific domain entities.
 - Feature-specific data models.
-- Firebase documents and serialization models.
+- Persistence and serialization models owned by a data layer.
 - REST API request and response models.
 - UI presentation models.
 - Models shared only by coincidence or similar field names.
@@ -26,7 +26,7 @@ Keep the following inside their owning feature or infrastructure packages:
 ## Architecture Rules
 
 1. This package must remain pure Dart.
-2. Do not depend on Flutter or Firebase.
+2. Do not depend on Flutter or infrastructure SDKs.
 3. Do not depend on infrastructure or presentation packages.
 4. Do not introduce a model unless at least two packages genuinely need
    the same model contract.

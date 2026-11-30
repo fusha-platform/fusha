@@ -1,6 +1,8 @@
 # Authentication path items: DRAFT. Not implemented. Each surface mounts them under its own
 # prefix (/api/v1/customer/..., /api/v1/management/...). Which methods each surface keeps is
-# decided when the authentication contract is frozen. Open before freeze:
+# decided when the authentication contract is frozen. These drafts are not an approval of any
+# authentication method or MFA requirement for either surface (deferred to A6 and AUTH-08).
+# Open before freeze:
 # - Web refresh-token cookie, CSRF, SameSite and domain configuration (ADR-0004).
 # - Customer Mobile sign-in methods (A6). Management Dashboard methods are
 #   Email + Password and Google Sign-In (OPEN_DECISIONS.md 2.1 item 8).

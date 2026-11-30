@@ -19,7 +19,7 @@ The package must remain focused on shared service responsibilities.
 
 The following do not belong here:
 
-- Firebase-specific implementations, which belong in `firebase_backend`.
+- Firebase-specific implementations. Firebase is used only for FCM, which will get its own integration when the notifications domain is scheduled.
 - Feature-specific services, which belong inside their respective features.
 - UI components and widgets, which belong in `shared_widgets` or `design_system`.
 - Business logic and domain-specific rules, which belong in their respective
@@ -61,6 +61,6 @@ Internal implementation files must not be imported directly by other packages.
 
 - Add a service only when it has a genuine cross-feature reuse case.
 - Keep feature-specific responsibilities within their owning features.
-- Keep Firebase-specific code inside `firebase_backend`.
+- Do not add Firebase code here; Firebase Auth, Firestore and Storage are not used.
 - Expose only intentionally public APIs through the barrel file.
 - Add tests for actual service behavior when services are introduced.

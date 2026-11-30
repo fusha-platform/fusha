@@ -454,3 +454,17 @@ For each decision:
 5. Add emulator/unit/concurrency tests for the new invariant.
 6. Remove or mark the item resolved in this register.
 7. Do not deploy rules or expose endpoints while a blocking item remains unresolved.
+
+## 17. Backend and Firebase Architecture Supersession — Approved 2026-11-30
+
+**Decision:** The approved production backend architecture is the NestJS modular monolith with PostgreSQL, Prisma, REST, and OpenAPI. The official backend workspace is `backend/`.
+
+1. **Official backend:** `backend/` is the sole active backend workspace. It contains one NestJS application process, shared backend packages, Prisma schema, tests, and versioned OpenAPI contracts.
+2. **Backend technology:** TypeScript, NestJS modular monolith, PostgreSQL, Prisma, REST under `/api/v1`, and OpenAPI. No microservices are introduced.
+3. **Firebase boundary:** Firebase is permitted only for Firebase Cloud Messaging (FCM). Firebase Authentication, Firestore, Firebase Storage, and Firebase Cloud Functions are not part of the active backend architecture.
+4. **Legacy Functions:** `backend/legacy/functions/` is retained as a historical legacy scaffold only. It is not the official backend and must not be extended as the production business backend.
+5. **Flutter integration:** The obsolete `frontend/packages/firebase_backend` package has been removed. No Firebase client integration package is currently required. FCM integration will be introduced when the Notifications domain is implemented.
+6. **Superseded decisions:** This decision supersedes the Firebase Functions backend and Flutter Firebase integration architecture recorded in §12 and §15, and corrects the backend workspace path recorded in §16.1 (`backend/api`). Those sections remain unchanged as historical records.
+7. **Workspace boundaries:** Flutter applications and packages remain in `frontend/`, managed by Dart Workspace and Melos. Backend dependencies and checks remain independently managed under `backend/`.
+
+**Authority:** The current backend architecture is documented in `docs/adr/0001-nestjs-postgresql-platform.md`, `docs/adr/0006-repository-layout-backend-mobile.md`, and the active backend workspace documentation. This section records the supersession of earlier decisions; it does not rewrite historical reports.

@@ -7,14 +7,13 @@ environment:
   sdk: ^3.12.2
 
 workspace:
-  - apps/customer_mobile
+  - apps/customer_app
   - apps/management_dashboard
   - packages/design_system
   - packages/app_core
   - packages/shared_models
   - packages/shared_services
   - packages/shared_widgets
-  - packages/firebase_backend
 
 dev_dependencies:
   melos: ^8.2.2

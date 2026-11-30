@@ -18,20 +18,20 @@ fusha/
 │   ├── packages/modules/        business modules (shared by both apps)
 │   ├── prisma/  tests/  contracts/  docker/  constraints/
 │   └── legacy/functions/        legacy Firebase-first scaffold (do not extend)
-├── mobile/               Flutter pub workspace (Melos config in pubspec.yaml)
-│   ├── apps/customer_mobile/  apps/management_dashboard/
-│   ├── packages/app_core/ design_system/ shared_models/ shared_services/ shared_widgets/ firebase_backend/
+├── frontend/             Flutter pub workspace (Melos config in pubspec.yaml)
+│   ├── apps/customer_app/  apps/management_dashboard/
+│   ├── packages/app_core/ design_system/ shared_models/ shared_services/ shared_widgets/
 │   ├── tools/check_ui_text.dart
 │   └── DESIGN.md
 └── docs/                 product, backend domain rules, ADRs, phase reports
 ```
 
 - Backend: see `backend/README.md`. Run commands from `backend/`.
-- Flutter: see `mobile/README.md`. Run commands from `mobile/`.
+- Flutter: see `frontend/README.md`. Run commands from `frontend/`.
 
 ## Path mapping (before → after the 2026-11-29 restructure)
 
-Phase 0 and Phase 1 reports keep the paths they were written with. Read them with this mapping:
+Phase 0 and Phase 1 reports keep the paths they were written with. Read them with this mapping. On 2026-11-30 `mobile/` was renamed `frontend/` and `mobile/apps/customer_mobile` became `frontend/apps/customer_app` (the Dart package name is unchanged); the table shows current paths.
 
 | Before | After |
 |---|---|
@@ -50,8 +50,8 @@ Phase 0 and Phase 1 reports keep the paths they were written with. Read them wit
 | `contracts/` | `backend/contracts/` |
 | `contracts/openapi/v1/openapi.yaml` | `backend/contracts/openapi/v1/customer.yaml` and `management.yaml`, with shared parts in `shared/` |
 | `docker/compose.yaml` | `backend/docker/compose.yaml` |
-| `apps/*` | `mobile/apps/*` |
-| `packages/*` | `mobile/packages/*` |
-| `pubspec.yaml`, `pubspec.lock` (workspace and Melos) | `mobile/pubspec.yaml`, `mobile/pubspec.lock` |
-| `tool/check_ui_text.dart` | `mobile/tools/check_ui_text.dart` |
-| `DESIGN.md` | `mobile/DESIGN.md` |
+| `apps/*` | `frontend/apps/*` (`customer_mobile` is now `customer_app`) |
+| `packages/*` | `frontend/packages/*` |
+| `pubspec.yaml`, `pubspec.lock` (workspace and Melos) | `frontend/pubspec.yaml`, `frontend/pubspec.lock` |
+| `tool/check_ui_text.dart` | `frontend/tools/check_ui_text.dart` |
+| `DESIGN.md` | `frontend/DESIGN.md` |
