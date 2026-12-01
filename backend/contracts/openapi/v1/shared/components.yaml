@@ -181,9 +181,12 @@ components:
           writeOnly: true
     CurrentUser:
       type: object
-      description: Identity and account status only. Roles, memberships and permissions are not included (Phase 2).
+      description: |
+        Identity, account status and platform roles, re-read on every call. Roles are display hints
+        for the client; the server checks them again on every privileged request. Memberships are
+        listed by `listMyMemberships`.
       additionalProperties: false
-      required: [id, email, emailVerified, accountStatus]
+      required: [id, email, emailVerified, accountStatus, platformRoles]
       properties:
         id:
           type: string
@@ -198,6 +201,12 @@ components:
         accountStatus:
           type: string
           enum: [Active, Suspended, Disabled]
+        platformRoles:
+          type: array
+          description: Always contains the implicit `Customer`; `Admin` and `SuperAdmin` when assigned.
+          items:
+            type: string
+            enum: [Customer, Admin, SuperAdmin]
   responses:
     BadRequest:
       description: The request is malformed, fails validation, or contains unknown fields.

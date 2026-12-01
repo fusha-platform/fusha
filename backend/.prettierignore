@@ -4,3 +4,5 @@ coverage
 packages/shared/src/generated
 legacy
 package-lock.json
+# Generated from the OpenAPI contract (npm run postman:generate); checked by tests.
+postman/*.json

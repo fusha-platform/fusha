@@ -22,7 +22,7 @@ Capacity, booking status, holds, tickets, check-in, attendance finalization, rol
 - A selected provider context is a hint, never a grant.
 - Client-supplied IDs are untrusted. Resolve the real resource scope on the server.
 - Safeguards (`docs/adr/0003-identity-authorization-safeguards.md`): last Super Admin protection, separation of duties, delegation ceiling, independent prior approval for sensitive grants, explicit reactivation of Disabled accounts, no self-granting.
-- The Organization concept (independent; members, roles, branches) is approved. Its mapping to Business, Organizer, Membership and Branch is open (A3). Do not assume one.
+- Organizations (A3, ADR-0007): one `Organization` entity typed Business or Organizer, one membership model scoped to one organization, branches for Business organizations only. Organizer branches and Organizer-Business links (AUTH-05) stay open.
 
 ## Applications
 Customer Mobile and the Management Dashboard web application are separate. The Provider Dashboard and the Platform Admin Dashboard are independent dashboards inside the web app (ADR-0002). They have separate route trees, shells and features, and neither imports the other's feature code.

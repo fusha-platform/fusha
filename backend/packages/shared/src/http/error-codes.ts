@@ -21,6 +21,21 @@ export const ErrorCodes = {
   csrfCheckFailed: 'csrf_check_failed',
   accountExistsWithDifferentMethod: 'account_exists_with_different_method',
   invalidEmailToken: 'invalid_email_token',
+  emailNotVerified: 'email_not_verified',
+  mfaRequired: 'mfa_required',
+  separationOfDuties: 'separation_of_duties',
+  lastSuperAdmin: 'last_super_admin',
+  invalidStateTransition: 'invalid_state_transition',
+  openApplicationExists: 'open_application_exists',
+  inviteeNotFound: 'invitee_not_found',
+  membershipExists: 'membership_exists',
+  branchesNotSupported: 'branches_not_supported',
+  invalidCursor: 'invalid_cursor',
+  mfaEnrollmentRequired: 'mfa_enrollment_required',
+  invalidMfaCode: 'invalid_mfa_code',
+  invalidMfaChallenge: 'invalid_mfa_challenge',
+  mfaAlreadyEnrolled: 'mfa_already_enrolled',
+  mfaNotEnrolled: 'mfa_not_enrolled',
 } as const;
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];

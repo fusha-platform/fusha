@@ -40,7 +40,9 @@ paths:
 ## Auth and permissions
 - Non-public routes are denied by default. A route must be marked public explicitly, or declare its authorization requirement.
 - Access-token claims are hints. Re-read account status and roles for high-impact operations.
-- Do not invent permission identifiers. The catalogue (AUTH-02) is open.
+- Permission identifiers come from the recorded catalogue (ADR-0007 §7, in code `PLATFORM_PERMISSIONS` and `ROLE_PERMISSIONS`). Do not invent new ones: a new identifier is a recorded decision first.
+- Platform routes use `@RequirePlatformPermission` with `PlatformPermissionGuard`; Provider Dashboard routes use `@RequireOrganizationPermission` with `OrganizationPermissionGuard`. Both fail closed when no permission is declared.
+- Every authorization change bumps the user's `authz_ver` (`IdentityDirectory.bumpAuthorizationVersion`) inside the same transaction, and every security-sensitive change writes an audit record (`AuditService.record`) there too.
 
 ## Prisma and PostgreSQL
 - Use committed SQL migrations. Never run `db push` outside local development.

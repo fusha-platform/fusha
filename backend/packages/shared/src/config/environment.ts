@@ -5,6 +5,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Length,
   Matches,
   Max,
   Min,
@@ -119,6 +120,20 @@ export class Environment {
   @IsInt()
   @Min(100)
   OUTBOX_POLL_INTERVAL_MS!: number;
+
+  /**
+   * AES-256-GCM key for TOTP secrets at rest (ADR-0008): 32 bytes, base64. Required outside
+   * development and test. Without it, a process-local key is generated: enrolled factors then stop
+   * working when the process restarts.
+   */
+  @IsOptional()
+  @IsString()
+  MFA_ENCRYPTION_KEY?: string;
+
+  /** Issuer shown by authenticator apps. */
+  @IsString()
+  @Length(1, 64)
+  MFA_ISSUER!: string;
 }
 
 const DEFAULTS: Record<string, string> = {
@@ -141,6 +156,7 @@ const DEFAULTS: Record<string, string> = {
   EMAIL_FROM: 'Fusha <no-reply@fusha.local>',
   OUTBOX_DISPATCHER_ENABLED: 'true',
   OUTBOX_POLL_INTERVAL_MS: '2000',
+  MFA_ISSUER: 'Fusha',
 };
 
 /** Validates raw environment variables. Error messages name the variables, never their values. */
@@ -158,6 +174,13 @@ export function validateEnvironment(raw: Record<string, unknown>): Environment {
       : undefined,
     deployed && !environment.AUTH_JWT_PRIVATE_KEY
       ? 'AUTH_JWT_PRIVATE_KEY is required outside development and test'
+      : undefined,
+    deployed && !environment.MFA_ENCRYPTION_KEY
+      ? 'MFA_ENCRYPTION_KEY is required outside development and test'
+      : undefined,
+    environment.MFA_ENCRYPTION_KEY !== undefined &&
+    Buffer.from(environment.MFA_ENCRYPTION_KEY, 'base64').length !== 32
+      ? 'MFA_ENCRYPTION_KEY must be 32 bytes, base64-encoded'
       : undefined,
     deployed && !environment.MANAGEMENT_COOKIE_SECURE
       ? 'MANAGEMENT_COOKIE_SECURE must be true outside development and test'

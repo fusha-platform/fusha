@@ -24,6 +24,8 @@ const STATUS_BY_CATEGORY = {
   request: 400,
   authentication: 401,
   authorization: 403,
+  not_found: 404,
+  rate_limited: 429,
   business: 409,
   operational: 503,
 } as const;

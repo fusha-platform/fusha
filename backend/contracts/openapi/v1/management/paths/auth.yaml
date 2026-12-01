@@ -45,7 +45,8 @@ signIn:
     summary: Sign in with email and password
     description: |
       Public, cookie-setting: requires the CSRF header and an allowed `Origin`. Creates a Management session,
-      returns the access token and sets the refresh cookie. The password is verified before the account
+      returns the access token and sets the refresh cookie. Accounts with an authenticator get 202 and an
+      MFA challenge instead (ADR-0008); Admin and Super Admin need MFA for platform administration. The password is verified before the account
       state is checked, so `account_suspended` and `account_disabled` are returned only to callers who
       know the password (D-A3).
     security: []
@@ -74,6 +75,17 @@ signIn:
               accessToken: eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...
               tokenType: Bearer
               expiresIn: 600
+      '202':
+        description: |
+          The account has an authenticator: the first factor is accepted and a second factor is
+          required (ADR-0008). No session and no cookie yet. Call `verifyMfaChallenge`.
+        content:
+          application/json:
+            schema:
+              $ref: '../components.yaml#/components/schemas/MfaChallenge'
+            example:
+              challengeToken: 3q2-7wE...
+              expiresIn: 300
       '400':
         $ref: '../../shared/components.yaml#/components/responses/BadRequest'
       '401':
@@ -120,6 +132,17 @@ signInWithGoogle:
               accessToken: eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...
               tokenType: Bearer
               expiresIn: 600
+      '202':
+        description: |
+          The account has an authenticator: the first factor is accepted and a second factor is
+          required (ADR-0008). No session and no cookie yet. Call `verifyMfaChallenge`.
+        content:
+          application/json:
+            schema:
+              $ref: '../components.yaml#/components/schemas/MfaChallenge'
+            example:
+              challengeToken: 3q2-7wE...
+              expiresIn: 300
       '400':
         $ref: '../../shared/components.yaml#/components/responses/BadRequest'
       '401':
@@ -316,12 +339,12 @@ confirmPasswordReset:
         $ref: '../../shared/components.yaml#/components/responses/InternalError'
 me:
   get:
-    tags: [auth]
+    tags: [identity]
     operationId: getCurrentUser
     summary: The authenticated user's identity and account status
     description: |
-      Bearer-authenticated. Re-read from the database on every call. Returns identity only; roles,
-      memberships and permissions are Phase 2.
+      Bearer-authenticated. Re-read from the database on every call. Includes platform roles
+      (Phase 2, additive); memberships come from `listMyMemberships`.
     responses:
       '200':
         description: Current user.
@@ -335,6 +358,7 @@ me:
               emailVerified: true
               displayName: Rania
               accountStatus: Active
+              platformRoles: [Customer]
       '401':
         $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
       '500':

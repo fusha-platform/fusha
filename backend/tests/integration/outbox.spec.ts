@@ -8,6 +8,7 @@ import {
 } from '../../packages/shared/src/outbox/outbox.dispatcher';
 import { OutboxService } from '../../packages/shared/src/outbox/outbox.service';
 import { PrismaService } from '../../packages/shared/src/persistence/prisma.service';
+import { assertTestDatabase } from './test-database';
 
 /** The transactional outbox and its in-process dispatcher against PostgreSQL (D-A7). */
 describe('Outbox (integration)', () => {
@@ -29,6 +30,7 @@ describe('Outbox (integration)', () => {
     prisma.$transaction((tx) => outbox.enqueue(tx, { type: 'test.event', payload }));
 
   beforeEach(async () => {
+    await assertTestDatabase(prisma);
     await prisma.$executeRawUnsafe('TRUNCATE outbox_events');
   });
 

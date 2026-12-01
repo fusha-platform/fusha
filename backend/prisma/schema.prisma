@@ -8,6 +8,12 @@
 //   No platform roles, memberships or permissions (Phase 2).
 // - platform: the transactional outbox (DATA-10 subset), first producer: authentication email.
 // Every secret token is stored as a SHA-256 hash, never in clear.
+//
+// Phase 2 (Identity & Providers, docs/phase-0/16-open-decisions-register.md §7):
+// - identity: platform role assignments and independently approved role requests.
+// - providers: organizations (A3: one entity, type Business or Organizer), memberships,
+//   branches, provider applications and their review history.
+// - audit: append-only audit records (ATT-07: actor_type + actor_id).
 
 generator client {
   provider     = "prisma-client"
@@ -64,6 +70,12 @@ model User {
   externalIdentities ExternalIdentity[]
   sessions           Session[]
   emailTokens        EmailToken[]
+  platformRoles      PlatformRoleAssignment[] @relation("RoleHolder")
+  totpFactor         MfaTotpFactor?
+  recoveryCodes      MfaRecoveryCode[]
+  mfaChallenges      MfaChallenge[]
+  memberships        Membership[]             @relation("MemberUser")
+  applications       ProviderApplication[]
 
   @@map("users")
 }
@@ -161,4 +173,311 @@ model OutboxEvent {
 
   @@index([status, availableAt])
   @@map("outbox_events")
+}
+
+// ---------------------------------------------------------------------------------------------
+// identity: multi-factor authentication (AUTH-08, ADR-0008). TOTP secrets are encrypted at rest
+// (AES-256-GCM); recovery codes and challenge tokens are stored as SHA-256 hashes only.
+
+enum MfaFactorStatus {
+  Pending
+  Active
+}
+
+/// One TOTP authenticator per account. Pending until the user confirms a valid code.
+model MfaTotpFactor {
+  userId           String          @id @map("user_id") @db.Uuid
+  /// `v1:<iv>:<tag>:<ciphertext>` (base64url). Never selected except to verify a code.
+  secretCiphertext String          @map("secret_ciphertext")
+  status           MfaFactorStatus @default(Pending)
+  /// Highest accepted 30-second time step: a code at or below it is a replay.
+  lastUsedStep     BigInt?         @map("last_used_step")
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  confirmedAt      DateTime?       @map("confirmed_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("mfa_totp_factors")
+}
+
+/// Single-use recovery codes, shown once. Regeneration replaces the whole set.
+model MfaRecoveryCode {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  codeHash  String    @unique @map("code_hash")
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("mfa_recovery_codes")
+}
+
+/// A sign-in that passed the first factor and waits for the second. Not a session: no token is
+/// issued until it is verified. Short-lived, single-use, limited attempts.
+model MfaChallenge {
+  id         String     @id @default(uuid()) @db.Uuid
+  userId     String     @map("user_id") @db.Uuid
+  surface    ApiSurface
+  tokenHash  String     @unique @map("token_hash")
+  /// First-factor methods (`pwd` or `fed`); `otp` or `rec` and `mfa` are added on success.
+  amr        String[]
+  attempts   Int        @default(0)
+  expiresAt  DateTime   @map("expires_at") @db.Timestamptz(3)
+  consumedAt DateTime?  @map("consumed_at") @db.Timestamptz(3)
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("mfa_challenges")
+}
+
+// ---------------------------------------------------------------------------------------------
+// platform: fixed-window rate-limit counters (PostgreSQL, no Redis; P0-OD-04).
+
+model RateLimitCounter {
+  key         String
+  windowStart DateTime @map("window_start") @db.Timestamptz(3)
+  count       Int
+
+  @@id([key, windowStart])
+  @@map("rate_limit_counters")
+}
+
+// ---------------------------------------------------------------------------------------------
+// identity: platform roles (AUTH-01). Customer is implicit and has no row.
+
+enum PlatformRole {
+  Admin
+  SuperAdmin
+}
+
+enum RoleAssignmentStatus {
+  Active
+  Revoked
+}
+
+enum RoleRequestAction {
+  grant
+  revoke
+}
+
+enum RoleRequestStatus {
+  Pending
+  Approved
+  Rejected
+  Cancelled
+}
+
+/// One grant of a platform role. Revocation closes the row; a new grant is a new row (history kept).
+/// At most one Active row per user and role (partial unique index in the migration).
+model PlatformRoleAssignment {
+  id           String               @id @default(uuid()) @db.Uuid
+  userId       String               @map("user_id") @db.Uuid
+  role         PlatformRole
+  status       RoleAssignmentStatus @default(Active)
+  /// Null only for the audited bootstrap (system actor).
+  grantedById  String?              @map("granted_by_id") @db.Uuid
+  approvedById String?              @map("approved_by_id") @db.Uuid
+  grantedAt    DateTime             @default(now()) @map("granted_at") @db.Timestamptz(3)
+  revokedById  String?              @map("revoked_by_id") @db.Uuid
+  revokedAt    DateTime?            @map("revoked_at") @db.Timestamptz(3)
+
+  user User @relation("RoleHolder", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("platform_role_assignments")
+}
+
+/// A platform role grant or revocation awaiting independent approval (ADR-0003 items 5 and 7).
+model PlatformRoleRequest {
+  id            String            @id @default(uuid()) @db.Uuid
+  action        RoleRequestAction
+  role          PlatformRole
+  targetUserId  String            @map("target_user_id") @db.Uuid
+  requestedById String            @map("requested_by_id") @db.Uuid
+  status        RoleRequestStatus @default(Pending)
+  reason        String?
+  decidedById   String?           @map("decided_by_id") @db.Uuid
+  decidedAt     DateTime?         @map("decided_at") @db.Timestamptz(3)
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@map("platform_role_requests")
+}
+
+// ---------------------------------------------------------------------------------------------
+// providers (A3 resolved: one Organization entity typed Business or Organizer)
+
+enum OrganizationType {
+  Business
+  Organizer
+}
+
+/// Organizations exist only after approval (PROV-01), so pre-approval states are not stored here.
+enum OrganizationStatus {
+  Approved
+  Suspended
+}
+
+enum MembershipRole {
+  Owner
+  Staff
+}
+
+enum MembershipStatus {
+  Pending
+  Active
+  Suspended
+  Revoked
+}
+
+enum BranchStatus {
+  Active
+  Inactive
+  Suspended
+}
+
+enum ProviderApplicationStatus {
+  Draft
+  PendingReview
+  ChangesRequested
+  Approved
+  Rejected
+  Withdrawn
+}
+
+enum ReviewDecision {
+  Approved
+  Rejected
+  ChangesRequested
+}
+
+model Organization {
+  id           String             @id @default(uuid()) @db.Uuid
+  type         OrganizationType
+  name         String
+  description  String?
+  contactEmail String?            @map("contact_email")
+  contactPhone String?            @map("contact_phone")
+  status       OrganizationStatus @default(Approved)
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  memberships Membership[]
+  branches    Branch[]
+  application ProviderApplication?
+
+  @@map("organizations")
+}
+
+/// A user's membership in exactly one organization. The Owner membership is the authoritative
+/// ownership record (OPEN_DECISIONS.md §2.1 item 6). At most one non-Revoked membership per user
+/// and organization (partial unique index in the migration).
+model Membership {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  role           MembershipRole
+  status         MembershipStatus
+  invitedById    String?          @map("invited_by_id") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user         User         @relation("MemberUser", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt])
+  @@index([userId])
+  @@map("memberships")
+}
+
+/// A branch of a Business-type organization (DATA_MODEL.md §6.1).
+model Branch {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  name           String
+  phoneNumber    String?      @map("phone_number")
+  country        String
+  city           String
+  area           String?
+  addressLine    String?      @map("address_line")
+  latitude       Float?
+  longitude      Float?
+  status         BranchStatus @default(Active)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt])
+  @@map("branches")
+}
+
+/// A request to become a provider. At most one open (Draft, PendingReview, ChangesRequested)
+/// application per applicant and type (partial unique index in the migration).
+model ProviderApplication {
+  id               String                    @id @default(uuid()) @db.Uuid
+  applicantUserId  String                    @map("applicant_user_id") @db.Uuid
+  organizationType OrganizationType          @map("organization_type")
+  name             String
+  description      String?
+  contactEmail     String?                   @map("contact_email")
+  contactPhone     String?                   @map("contact_phone")
+  status           ProviderApplicationStatus @default(Draft)
+  /// Set once, when approval creates the organization.
+  organizationId   String?                   @unique @map("organization_id") @db.Uuid
+  submittedAt      DateTime?                 @map("submitted_at") @db.Timestamptz(3)
+  decidedAt        DateTime?                 @map("decided_at") @db.Timestamptz(3)
+  createdAt        DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  applicant    User                        @relation(fields: [applicantUserId], references: [id], onDelete: Restrict)
+  organization Organization?               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  reviews      ProviderApplicationReview[]
+
+  @@index([status, createdAt])
+  @@index([applicantUserId, createdAt])
+  @@map("provider_applications")
+}
+
+/// Review history: one row per decision, never overwritten (D-04).
+model ProviderApplicationReview {
+  id             String         @id @default(uuid()) @db.Uuid
+  applicationId  String         @map("application_id") @db.Uuid
+  reviewerUserId String         @map("reviewer_user_id") @db.Uuid
+  decision       ReviewDecision
+  notes          String?
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  application ProviderApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+
+  @@index([applicationId, createdAt])
+  @@map("provider_application_reviews")
+}
+
+// ---------------------------------------------------------------------------------------------
+// audit (DATA_MODEL.md §11.4; ATT-07). Append-only: the migration rejects UPDATE and DELETE.
+
+enum AuditActorType {
+  user
+  system
+}
+
+model AuditRecord {
+  id            String         @id @default(uuid()) @db.Uuid
+  actorType     AuditActorType @map("actor_type")
+  actorId       String?        @map("actor_id") @db.Uuid
+  action        String
+  targetType    String         @map("target_type")
+  targetId      String         @map("target_id") @db.Uuid
+  previousState Json?          @map("previous_state")
+  newState      Json?          @map("new_state")
+  metadata      Json?
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([targetType, targetId, createdAt])
+  @@map("audit_records")
 }

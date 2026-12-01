@@ -17,6 +17,8 @@ import {
 import { AccessTokenService } from '../infrastructure/access-token.service';
 import { PasswordHasher } from '../infrastructure/password-hasher';
 import type { EmailLocale } from './ports';
+import type { MfaChallengeIssued, SecondFactor } from './mfa.service';
+import { MfaService } from './mfa.service';
 import { GoogleIdTokenVerifier, IdentityEmailEvents } from './ports';
 
 /** Tokens of a new or refreshed session. The surface decides how the refresh token travels (R-05). */
@@ -34,6 +36,8 @@ export interface CurrentUserView {
   emailVerified: boolean;
   displayName?: string;
   accountStatus: AccountStatus;
+  /** Always includes the implicit `Customer` role (AUTH-01). */
+  platformRoles: ('Customer' | 'Admin' | 'SuperAdmin')[];
 }
 
 type SessionUser = { id: string; accountStatus: AccountStatus; authzVersion: number };
@@ -55,6 +59,7 @@ export class AuthenticationService {
     private readonly passwords: PasswordHasher,
     private readonly accessTokens: AccessTokenService,
     private readonly google: GoogleIdTokenVerifier,
+    private readonly mfa: MfaService,
   ) {}
 
   /** Never reveals whether the email is registered: the caller always gets the same answer. */
@@ -95,7 +100,7 @@ export class AuthenticationService {
   public async signInWithPassword(
     input: { email: string; password: string },
     surface: SurfaceAudience,
-  ): Promise<IssuedSession> {
+  ): Promise<IssuedSession | MfaChallengeIssued> {
     const user = await this.prisma.user.findUnique({
       where: { email: normalizeEmail(input.email) },
       select: {
@@ -113,16 +118,54 @@ export class AuthenticationService {
     if (!user || !verified) throw IdentityErrors.invalidCredentials();
     const stateError = accountStateError(user.accountStatus);
     if (stateError) throw stateError;
-    return this.startSession(user, surface, ['pwd']);
+    return this.completeFirstFactor(user, surface, ['pwd']);
   }
 
-  public async signInWithGoogle(idToken: string, surface: SurfaceAudience): Promise<IssuedSession> {
+  public async signInWithGoogle(
+    idToken: string,
+    surface: SurfaceAudience,
+  ): Promise<IssuedSession | MfaChallengeIssued> {
     const identity = await this.google.verify(idToken);
     if (!identity) throw IdentityErrors.invalidCredentials();
     const user = await this.findOrCreateGoogleUser(identity);
     const stateError = accountStateError(user.accountStatus);
     if (stateError) throw stateError;
-    return this.startSession(user, surface, ['fed']);
+    return this.completeFirstFactor(user, surface, ['fed']);
+  }
+
+  /**
+   * Second step of a sign-in for an account with an authenticator (ADR-0008). The session is
+   * created only now, with `otp` or `rec` and `mfa` in its `amr`. The account state is checked
+   * again, because it may have changed since the first factor.
+   */
+  public async completeMfaChallenge(
+    challengeToken: string,
+    surface: SurfaceAudience,
+    factor: SecondFactor,
+  ): Promise<IssuedSession> {
+    const { userId, amr } = await this.mfa.completeChallenge(challengeToken, surface, factor);
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { id: true, accountStatus: true, authzVersion: true },
+    });
+    const stateError = accountStateError(user.accountStatus);
+    if (stateError) throw stateError;
+    return this.startSession(user, surface, amr);
+  }
+
+  /**
+   * After a verified first factor: accounts with an active authenticator get an MFA challenge and
+   * no session; every other account gets its session at once (Customers are never forced into MFA).
+   */
+  private async completeFirstFactor(
+    user: SessionUser,
+    surface: SurfaceAudience,
+    amr: string[],
+  ): Promise<IssuedSession | MfaChallengeIssued> {
+    if (await this.mfa.hasActiveFactor(user.id)) {
+      return this.mfa.createChallenge(user.id, surface, amr);
+    }
+    return this.startSession(user, surface, amr);
   }
 
   /**
@@ -272,6 +315,11 @@ export class AuthenticationService {
         emailVerifiedAt: true,
         displayName: true,
         accountStatus: true,
+        platformRoles: {
+          where: { status: 'Active' },
+          select: { role: true },
+          orderBy: { role: 'asc' },
+        },
       },
     });
     return {
@@ -280,6 +328,7 @@ export class AuthenticationService {
       emailVerified: user.emailVerifiedAt !== null,
       ...(user.displayName ? { displayName: user.displayName } : {}),
       accountStatus: user.accountStatus,
+      platformRoles: ['Customer', ...user.platformRoles.map((assignment) => assignment.role)],
     };
   }
 

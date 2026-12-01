@@ -23,6 +23,77 @@ components:
       schema:
         type: string
         enum: ['1']
+  schemas:
+    MfaChallenge:
+      type: object
+      description: The first factor was accepted; a second factor is required (ADR-0008). No session or cookie yet.
+      additionalProperties: false
+      required: [challengeToken, expiresIn]
+      properties:
+        challengeToken:
+          type: string
+          description: Opaque, single-use. Send it to `verifyMfaChallenge` within `expiresIn` seconds.
+        expiresIn:
+          type: integer
+    MfaChallengeVerifyRequest:
+      type: object
+      additionalProperties: false
+      required: [challengeToken]
+      oneOf:
+        - required: [code]
+        - required: [recoveryCode]
+      properties:
+        challengeToken: { type: string, minLength: 1, maxLength: 256, writeOnly: true }
+        code: { type: string, pattern: '^\d{6}$', writeOnly: true, description: Current TOTP code. }
+        recoveryCode:
+          {
+            type: string,
+            minLength: 10,
+            maxLength: 32,
+            writeOnly: true,
+            description: One unused recovery code.,
+          }
+    TotpCodeRequest:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, pattern: '^\d{6}$', writeOnly: true }
+    SecondFactorRequest:
+      type: object
+      additionalProperties: false
+      oneOf:
+        - required: [code]
+        - required: [recoveryCode]
+      properties:
+        code: { type: string, pattern: '^\d{6}$', writeOnly: true }
+        recoveryCode: { type: string, minLength: 10, maxLength: 32, writeOnly: true }
+    MfaStatus:
+      type: object
+      required: [totpEnrolled, recoveryCodesRemaining]
+      properties:
+        totpEnrolled: { type: boolean }
+        enrolledAt: { type: string, format: date-time }
+        recoveryCodesRemaining: { type: integer, minimum: 0 }
+    TotpEnrollment:
+      type: object
+      description: Shown once at enrollment start. Never returned again.
+      required: [secret, otpauthUri, issuer, accountName]
+      properties:
+        secret: { type: string, description: Base32 TOTP secret (160 bits) for manual entry. }
+        otpauthUri: { type: string, description: Key URI for a QR code. }
+        issuer: { type: string }
+        accountName: { type: string }
+    RecoveryCodes:
+      type: object
+      description: Shown once. Each code works once; only hashes are stored.
+      required: [recoveryCodes]
+      properties:
+        recoveryCodes:
+          type: array
+          minItems: 10
+          maxItems: 10
+          items: { type: string, pattern: '^[a-z2-7]{5}-[a-z2-7]{5}$' }
   headers:
     SetRefreshCookie:
       description: Sets (or rotates) the `fusha_mgmt_rt` refresh cookie. `Max-Age` is the remaining refresh lifetime.
@@ -35,6 +106,42 @@ components:
         type: string
       example: fusha_mgmt_rt=; Max-Age=0; Path=/api/v1/management/auth; HttpOnly; Secure; SameSite=Strict
   responses:
+    InvalidMfaCode:
+      description: The code is wrong, expired, already used (replay), or a used recovery code.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Bad Request
+            status: 400
+            code: invalid_mfa_code
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    InvalidMfaChallenge:
+      description: The challenge is unknown, expired, already used or out of attempts. Sign in again.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Unauthorized
+            status: 401
+            code: invalid_mfa_challenge
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    MfaConflict:
+      description: An authenticator is already active (`mfa_already_enrolled`) or there is none (`mfa_not_enrolled`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Conflict
+            status: 409
+            code: mfa_already_enrolled
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
     CsrfCheckFailed:
       description: The CSRF header is missing or wrong, or the `Origin` is not an exact allowed origin.
       content:

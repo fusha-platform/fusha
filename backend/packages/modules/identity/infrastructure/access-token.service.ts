@@ -26,8 +26,9 @@ const seconds = (date: Date): number => Math.floor(date.getTime() / 1000);
  * Issues and verifies access tokens (D-A4): EdDSA (Ed25519) with a `kid`, audience bound to the
  * surface, claims `sub`, `sid`, `aud`, `authz_ver`, `amr`, `auth_time`. Never roles or permissions.
  *
- * Verification also re-reads the session and the account, so a revoked session or a non-Active
- * account stops working at once, not when the token expires.
+ * Verification also re-reads the session and the account, so a revoked session, a non-Active
+ * account or a changed authorization version (`authz_ver`) stops the token at once, not when it
+ * expires.
  */
 @Injectable()
 export class AccessTokenService implements AccessTokenVerifier {
@@ -105,7 +106,7 @@ export class AccessTokenService implements AccessTokenVerifier {
         surface: true,
         revokedAt: true,
         absoluteExpiresAt: true,
-        user: { select: { accountStatus: true } },
+        user: { select: { accountStatus: true, authzVersion: true } },
       },
     });
     if (
@@ -114,7 +115,9 @@ export class AccessTokenService implements AccessTokenVerifier {
       session.surface !== audience ||
       session.revokedAt !== null ||
       session.absoluteExpiresAt <= new Date() ||
-      session.user.accountStatus !== 'Active'
+      session.user.accountStatus !== 'Active' ||
+      // A token issued before an authorization change is stale; the client refreshes (AUTH-07).
+      session.user.authzVersion !== claims.authz_ver
     ) {
       return undefined;
     }

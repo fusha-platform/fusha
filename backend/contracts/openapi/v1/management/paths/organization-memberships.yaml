@@ -1,0 +1,185 @@
+# Management API, Identity & Providers (Phase 2, 2026-11-30). FROZEN. Owning modules: identity,
+# providers, audit. Decisions: docs/phase-0/16-open-decisions-register.md section 7.
+# Every operation is Bearer-authenticated for the `management` audience. Lists are cursor paginated.
+collection:
+  get:
+    tags:
+      - memberships
+    operationId: listOrganizationMemberships
+    summary: Members and pending invitations
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `memberships.read` (role defaults, register §7). Without a membership the answer is 404, so
+      other organizations stay invisible; a member without the permission gets 403.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../identity-providers.yaml#/components/parameters/Limit
+      - $ref: ../identity-providers.yaml#/components/parameters/Cursor
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/MembershipPage
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/MembershipPage
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  post:
+    tags:
+      - memberships
+    operationId: inviteMember
+    summary: Invite an existing account as Staff
+    description:
+      "Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `memberships.manage` (role defaults, register §7). Without a membership the answer is 404, so
+      other organizations stay invisible; a member without the permission gets 403. Creates a Pending Staff
+      membership and emails the invitee through the outbox. Unknown or inactive email: 404
+      `invitee_not_found`. A current membership already exists: 409 `membership_exists`. Audited."
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../identity-providers.yaml#/components/schemas/InviteMemberRequest
+          example:
+            email: sami@example.com
+    responses:
+      '201':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/Membership
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/Membership
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+suspend:
+  post:
+    tags:
+      - memberships
+    operationId: suspendMembership
+    summary: Active to Suspended
+    description:
+      "Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `memberships.manage` (role defaults, register §7). Without a membership the answer is 404, so
+      other organizations stay invisible; a member without the permission gets 403. Staff memberships only:
+      Owner memberships change only through ownership transfer (AUTH-04, not yet available), and nobody
+      changes their own membership (403 `separation_of_duties`). Bumps the member's `authz_ver`. Audited."
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../identity-providers.yaml#/components/parameters/MembershipId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/Membership
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/Membership
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+reactivate:
+  post:
+    tags:
+      - memberships
+    operationId: reactivateMembership
+    summary: Suspended to Active
+    description:
+      "Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `memberships.manage` (role defaults, register §7). Without a membership the answer is 404, so
+      other organizations stay invisible; a member without the permission gets 403. Staff memberships only:
+      Owner memberships change only through ownership transfer (AUTH-04, not yet available), and nobody
+      changes their own membership (403 `separation_of_duties`). Bumps the member's `authz_ver`. Audited."
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../identity-providers.yaml#/components/parameters/MembershipId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/Membership
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/Membership
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+revoke:
+  post:
+    tags:
+      - memberships
+    operationId: revokeMembership
+    summary: Revoke a membership (final)
+    description:
+      "Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `memberships.manage` (role defaults, register §7). Without a membership the answer is 404, so
+      other organizations stay invisible; a member without the permission gets 403. Staff memberships only:
+      Owner memberships change only through ownership transfer (AUTH-04, not yet available), and nobody
+      changes their own membership (403 `separation_of_duties`). Bumps the member's `authz_ver`. Audited."
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../identity-providers.yaml#/components/parameters/MembershipId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/Membership
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/Membership
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError

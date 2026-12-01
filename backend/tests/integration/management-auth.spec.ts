@@ -178,6 +178,7 @@ describe('Management authentication (integration)', () => {
         emailVerified: false,
         displayName: 'Rania',
         accountStatus: 'Active',
+        platformRoles: ['Customer'],
       });
     });
 
@@ -377,7 +378,7 @@ describe('Management authentication (integration)', () => {
         const user = await t.prisma.user.findUniqueOrThrow({
           where: { email: 'rania@example.com' },
         });
-        await accounts.setAccountStatus(user.id, status);
+        await accounts.setAccountStatus(user.id, status, { type: 'system' });
 
         expect(await t.prisma.session.count({ where: { revokedAt: null } })).toBe(0);
         const updated = await t.prisma.user.findUniqueOrThrow({ where: { id: user.id } });
@@ -412,8 +413,8 @@ describe('Management authentication (integration)', () => {
       await signUp('rania@example.com');
       const token = cookieOf(await signIn('rania@example.com'));
       const user = await t.prisma.user.findUniqueOrThrow({ where: { email: 'rania@example.com' } });
-      await accounts.setAccountStatus(user.id, 'Disabled');
-      await accounts.setAccountStatus(user.id, 'Active');
+      await accounts.setAccountStatus(user.id, 'Disabled', { type: 'system' });
+      await accounts.setAccountStatus(user.id, 'Active', { type: 'system' });
       expect((await post('refresh', token)).body.code).toBe('invalid_refresh_token');
       expect((await signIn('rania@example.com')).status).toBe(200);
     });

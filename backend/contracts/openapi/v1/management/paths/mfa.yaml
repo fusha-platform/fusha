@@ -1,0 +1,233 @@
+# Management API, multi-factor authentication (AUTH-08, ADR-0008). FROZEN 2026-11-30.
+# Owning module: identity. TOTP per RFC 6238 (SHA-1, 30 s, 6 digits) for any authenticator app.
+# Admin and Super Admin must enroll and sign in with MFA before platform administration;
+# Customers may enroll but are never forced to. Codes are rate limited per account, a TOTP code
+# is accepted once (no replay), recovery codes are single-use, and every change is audited.
+verify:
+  post:
+    tags: [auth]
+    operationId: verifyMfaChallenge
+    summary: Complete sign-in with a second factor
+    description: |
+      Public, cookie-setting: requires the CSRF header and an allowed `Origin`. Exchanges the
+      `challengeToken` from a 202 sign-in answer and one second factor (a TOTP `code` or one
+      `recoveryCode`, exactly one) for a Management session with `mfa` in its `amr`. Sets the refresh
+      cookie like sign-in.
+      - A wrong, expired or replayed code: 400 `invalid_mfa_code`. The attempt still counts.
+      - A challenge that is unknown, expired (5 minutes), already used or out of attempts (5): 401
+        `invalid_mfa_challenge`; sign in again.
+      - Too many attempts for the account (10 per 15 minutes): 429 `rate_limited`.
+      Using a recovery code consumes it and is audited.
+    security: []
+    parameters:
+      - $ref: '../components.yaml#/components/parameters/CsrfHeader'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components.yaml#/components/schemas/MfaChallengeVerifyRequest'
+          example:
+            challengeToken: 3q2-7wE...
+            code: '123456'
+    responses:
+      '200':
+        description: Signed in with MFA.
+        headers:
+          Set-Cookie:
+            $ref: '../components.yaml#/components/headers/SetRefreshCookie'
+        content:
+          application/json:
+            schema:
+              $ref: '../../shared/components.yaml#/components/schemas/ManagementAuthSession'
+            example:
+              accessToken: eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...
+              tokenType: Bearer
+              expiresIn: 600
+      '400':
+        $ref: '../components.yaml#/components/responses/InvalidMfaCode'
+      '401':
+        $ref: '../components.yaml#/components/responses/InvalidMfaChallenge'
+      '403':
+        $ref: '../components.yaml#/components/responses/AccountStateForbidden'
+      '429':
+        $ref: '../../shared/components.yaml#/components/responses/RateLimited'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+status:
+  get:
+    tags: [identity]
+    operationId: getMfaStatus
+    summary: The account's MFA status
+    description: Bearer-authenticated. Never includes the secret or recovery codes.
+    responses:
+      '200':
+        description: MFA status.
+        content:
+          application/json:
+            schema:
+              $ref: '../components.yaml#/components/schemas/MfaStatus'
+            example:
+              totpEnrolled: true
+              enrolledAt: '2026-11-30T12:00:00.000Z'
+              recoveryCodesRemaining: 9
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+enrollment:
+  post:
+    tags: [identity]
+    operationId: startTotpEnrollment
+    summary: Start TOTP enrollment
+    description: |
+      Bearer-authenticated. Creates a new pending authenticator secret and returns it once, as
+      base32 and as an `otpauth://` URI for a QR code (`Cache-Control: no-store`). The secret is
+      stored encrypted and is never readable again. Restarting replaces a pending secret. Limited to 5
+      starts per hour per account (429). 409 `mfa_already_enrolled` when an authenticator is active.
+    responses:
+      '201':
+        description: Pending enrollment. Add the secret to an authenticator app, then confirm.
+        content:
+          application/json:
+            schema:
+              $ref: '../components.yaml#/components/schemas/TotpEnrollment'
+            example:
+              secret: JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
+              otpauthUri: otpauth://totp/Fusha%3Arania%40example.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Fusha&algorithm=SHA1&digits=6&period=30
+              issuer: Fusha
+              accountName: rania@example.com
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+      '409':
+        $ref: '../components.yaml#/components/responses/MfaConflict'
+      '429':
+        $ref: '../../shared/components.yaml#/components/responses/RateLimited'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+enrollmentConfirm:
+  post:
+    tags: [identity]
+    operationId: confirmTotpEnrollment
+    summary: Confirm TOTP enrollment with a code
+    description: |
+      Bearer-authenticated. Activates the pending authenticator with a current code and returns 10
+      single-use recovery codes, once (`Cache-Control: no-store`; only hashes are stored). The current
+      session now counts as multi-factor; `authz_ver` is bumped, so run Refresh session to get an
+      access token that says so. Audited. Rate limited with the other code checks (429).
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components.yaml#/components/schemas/TotpCodeRequest'
+          example:
+            code: '123456'
+    responses:
+      '200':
+        description: Enrolled. Store the recovery codes now; they are not shown again.
+        content:
+          application/json:
+            schema:
+              $ref: '../components.yaml#/components/schemas/RecoveryCodes'
+            example:
+              recoveryCodes:
+                [
+                  abcde-fghij,
+                  klmno-pqrst,
+                  uvwxy-z2345,
+                  '67abc-defgh',
+                  ijklm-nopqr,
+                  stuvw-xyz23,
+                  '4567a-bcdef',
+                  ghijk-lmnop,
+                  qrstu-vwxyz,
+                  '23456-7abcd',
+                ]
+      '400':
+        $ref: '../components.yaml#/components/responses/InvalidMfaCode'
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+      '409':
+        $ref: '../components.yaml#/components/responses/MfaConflict'
+      '429':
+        $ref: '../../shared/components.yaml#/components/responses/RateLimited'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+recoveryCodes:
+  post:
+    tags: [identity]
+    operationId: regenerateRecoveryCodes
+    summary: Replace the recovery codes
+    description: |
+      Bearer-authenticated. Needs a current TOTP code. Returns 10 new recovery codes once
+      (`Cache-Control: no-store`); every earlier code stops working. Audited. Rate limited (429).
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components.yaml#/components/schemas/TotpCodeRequest'
+          example:
+            code: '123456'
+    responses:
+      '200':
+        description: New recovery codes.
+        content:
+          application/json:
+            schema:
+              $ref: '../components.yaml#/components/schemas/RecoveryCodes'
+            example:
+              recoveryCodes:
+                [
+                  abcde-fghij,
+                  klmno-pqrst,
+                  uvwxy-z2345,
+                  '67abc-defgh',
+                  ijklm-nopqr,
+                  stuvw-xyz23,
+                  '4567a-bcdef',
+                  ghijk-lmnop,
+                  qrstu-vwxyz,
+                  '23456-7abcd',
+                ]
+      '400':
+        $ref: '../components.yaml#/components/responses/InvalidMfaCode'
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+      '429':
+        $ref: '../../shared/components.yaml#/components/responses/RateLimited'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+disable:
+  post:
+    tags: [identity]
+    operationId: disableTotp
+    summary: Remove the account's authenticator
+    description: |
+      Bearer-authenticated. Needs a current TOTP `code` or one `recoveryCode` (exactly one). Removes
+      the authenticator and recovery codes, revokes every session of the account (this one included)
+      and clears the refresh cookie. Admins lose platform administration until they enroll again.
+      Audited. Rate limited (429).
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components.yaml#/components/schemas/SecondFactorRequest'
+          example:
+            code: '123456'
+    responses:
+      '204':
+        description: Disabled; signed out everywhere.
+        headers:
+          Set-Cookie:
+            $ref: '../components.yaml#/components/headers/ClearRefreshCookie'
+      '400':
+        $ref: '../components.yaml#/components/responses/InvalidMfaCode'
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+      '429':
+        $ref: '../../shared/components.yaml#/components/responses/RateLimited'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'

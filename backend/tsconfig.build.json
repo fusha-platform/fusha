@@ -5,6 +5,6 @@
     "outDir": "dist",
     "types": ["node"]
   },
-  "include": ["apps/**/*.ts", "packages/**/*.ts"],
+  "include": ["apps/**/*.ts", "packages/**/*.ts", "tools/**/*.ts"],
   "exclude": ["node_modules", "dist", "legacy", "tests", "**/*.spec.ts"]
 }

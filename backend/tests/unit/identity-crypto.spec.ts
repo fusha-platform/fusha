@@ -63,7 +63,7 @@ describe('AccessTokenService', () => {
     surface: 'management',
     revokedAt: null as Date | null,
     absoluteExpiresAt: new Date(Date.now() + 3600_000),
-    user: { accountStatus: 'Active' },
+    user: { accountStatus: 'Active', authzVersion: 3 },
   };
   const findUnique = jest.fn();
   const prisma = { session: { findUnique } } as unknown as PrismaService;
@@ -120,8 +120,9 @@ describe('AccessTokenService', () => {
   it.each([
     ['a revoked session', { revokedAt: new Date() }],
     ['a session of another surface', { surface: 'customer' }],
-    ['a suspended account', { user: { accountStatus: 'Suspended' } }],
-    ['a disabled account', { user: { accountStatus: 'Disabled' } }],
+    ['a suspended account', { user: { accountStatus: 'Suspended', authzVersion: 3 } }],
+    ['a disabled account', { user: { accountStatus: 'Disabled', authzVersion: 3 } }],
+    ['a stale authorization version', { user: { accountStatus: 'Active', authzVersion: 4 } }],
     ['an expired session', { absoluteExpiresAt: new Date(Date.now() - 1000) }],
   ])('rejects %s', async (_name, change) => {
     findUnique.mockResolvedValue({ ...session, ...change });

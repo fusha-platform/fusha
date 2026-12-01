@@ -1,0 +1,202 @@
+# Management API, Identity & Providers (Phase 2, 2026-11-30). FROZEN. Owning modules: identity,
+# providers, audit. Decisions: docs/phase-0/16-open-decisions-register.md section 7.
+# Every operation is Bearer-authenticated for the `management` audience. Lists are cursor paginated.
+collection:
+  post:
+    tags:
+      - provider-applications
+    operationId: createProviderApplication
+    summary: Start a provider application (Draft)
+    description:
+      "Bearer-authenticated; any signed-in account. Applicants see only their own applications; another
+      account's id answers 404. Creates a Draft for a Business or an independent Organizer. At most one open
+      (Draft, Pending Review, Changes Requested) application per type: otherwise 409
+      `open_application_exists`. Not idempotent; retrying after success returns 409."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../identity-providers.yaml#/components/schemas/CreateProviderApplicationRequest
+          example:
+            organizationType: Business
+            name: Jericho Adventures
+            description: Desert hikes and guided tours.
+            contactEmail: hello@jericho.example
+            contactPhone: '+970599000000'
+    responses:
+      '201':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/ProviderApplication
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/ProviderApplication
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  get:
+    tags:
+      - provider-applications
+    operationId: listMyProviderApplications
+    summary: The caller's provider applications
+    description:
+      Bearer-authenticated; any signed-in account. Applicants see only their own applications; another
+      account's id answers 404. Newest first, cursor paginated.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/Limit
+      - $ref: ../identity-providers.yaml#/components/parameters/Cursor
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/ProviderApplicationPage
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/ProviderApplicationPage
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+item:
+  get:
+    tags:
+      - provider-applications
+    operationId: getMyProviderApplication
+    summary: One of the caller's applications, with its review history
+    description:
+      Bearer-authenticated; any signed-in account. Applicants see only their own applications; another
+      account's id answers 404.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/ApplicationId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/ProviderApplication
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/ProviderApplication
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  put:
+    tags:
+      - provider-applications
+    operationId: updateProviderApplication
+    summary: Replace the editable fields
+    description:
+      Bearer-authenticated; any signed-in account. Applicants see only their own applications; another
+      account's id answers 404. Allowed in Draft and Changes Requested only (409 otherwise). Idempotent.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/ApplicationId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../identity-providers.yaml#/components/schemas/ProviderApplicationDetails
+          example:
+            name: Jericho Adventures
+            description: Desert hikes and guided tours.
+            contactEmail: hello@jericho.example
+            contactPhone: '+970599000000'
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/ProviderApplication
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/ProviderApplication
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+submit:
+  post:
+    tags:
+      - provider-applications
+    operationId: submitProviderApplication
+    summary: Submit for review
+    description:
+      Bearer-authenticated; any signed-in account. Applicants see only their own applications; another
+      account's id answers 404. Draft or Changes Requested to Pending Review. Needs a verified email (403
+      `email_not_verified`, D-A2). Audited.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/ApplicationId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/ProviderApplication
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/ProviderApplication
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/EmailNotVerified
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+withdraw:
+  post:
+    tags:
+      - provider-applications
+    operationId: withdrawProviderApplication
+    summary: Withdraw the application
+    description:
+      "Bearer-authenticated; any signed-in account. Applicants see only their own applications; another
+      account's id answers 404. Final: Withdrawn applications never reopen (D-04). Audited."
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/ApplicationId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/ProviderApplication
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/ProviderApplication
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError

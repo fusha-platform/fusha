@@ -59,3 +59,50 @@ codes:
   invalid_email_token:
     status: 400
     description: The email-verification or password-reset token is unknown, expired or already used.
+  # Identity & Providers (Phase 2). Registered with the Phase 2 Management contract.
+  email_not_verified:
+    status: 403
+    description: The operation needs a verified email address (provider applications, membership acceptance, privileged access; D-A2).
+  mfa_required:
+    status: 403
+    description: Platform administration needs a session that completed multi-factor authentication (OPEN_DECISIONS.md §2.1 item 8). Sign in again and answer the MFA challenge.
+  separation_of_duties:
+    status: 403
+    description: The actor who requested or initiated a high-impact action cannot approve or review it, and nobody acts on their own authority (ADR-0003 items 5 and 10).
+  last_super_admin:
+    status: 409
+    description: The change would leave no active Super Admin (ADR-0003 item 4).
+  invalid_state_transition:
+    status: 409
+    description: The resource's current state does not allow the requested transition.
+  open_application_exists:
+    status: 409
+    description: The applicant already has an open (Draft, Pending Review or Changes Requested) application for this organization type.
+  invitee_not_found:
+    status: 404
+    description: No account with that email can be invited. Invitations go to existing accounts only.
+  membership_exists:
+    status: 409
+    description: The user already has a pending, active or suspended membership in this organization.
+  branches_not_supported:
+    status: 409
+    description: Only Business organizations have branches.
+  invalid_cursor:
+    status: 400
+    description: The pagination cursor is malformed or was not issued by this server.
+  # Multi-factor authentication (AUTH-08, ADR-0008).
+  mfa_enrollment_required:
+    status: 403
+    description: Admin and Super Admin accounts must enroll a TOTP authenticator before any platform administration.
+  invalid_mfa_code:
+    status: 400
+    description: The TOTP or recovery code is wrong, expired or already used (replayed).
+  invalid_mfa_challenge:
+    status: 401
+    description: The MFA challenge is unknown, expired, already used or out of attempts. Sign in again.
+  mfa_already_enrolled:
+    status: 409
+    description: The account already has an active TOTP authenticator. Disable or reset it first.
+  mfa_not_enrolled:
+    status: 409
+    description: The account has no active TOTP authenticator.

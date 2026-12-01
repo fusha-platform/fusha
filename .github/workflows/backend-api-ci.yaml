@@ -33,11 +33,11 @@ jobs:
         env:
           POSTGRES_USER: fusha
           POSTGRES_PASSWORD: fusha_ci_only
-          POSTGRES_DB: fusha
+          POSTGRES_DB: fusha_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U fusha -d fusha"
+          --health-cmd "pg_isready -U fusha -d fusha_test"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -49,7 +49,11 @@ jobs:
 
     env:
       NODE_ENV: test
+      # CI has no development database: DATABASE_URL is a placeholder that nothing connects to,
+      # and must differ from TEST_DATABASE_URL (integration tests refuse it otherwise and set
+      # DATABASE_URL to the validated TEST_DATABASE_URL in each test process).
       DATABASE_URL: postgresql://fusha:fusha_ci_only@localhost:5432/fusha?schema=public
+      TEST_DATABASE_URL: postgresql://fusha:fusha_ci_only@localhost:5432/fusha_test?schema=public
       SWAGGER_ENABLED: 'false'
       CORS_ORIGINS: http://localhost:8080
       MANAGEMENT_COOKIE_SECURE: 'false'
