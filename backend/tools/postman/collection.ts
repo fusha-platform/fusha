@@ -36,6 +36,7 @@ export const FOLDERS: Record<string, string> = {
   'platform-administration': 'Platform Administration',
   organizations: 'Organizations',
   memberships: 'Memberships',
+  activities: 'Activities',
   'provider-applications': 'Provider Applications',
   health: 'Health',
 };
@@ -58,6 +59,9 @@ export const ENVIRONMENT_VARIABLES: { key: string; value: string; type: 'default
   { key: 'organizationId', value: '', type: 'default' },
   { key: 'membershipId', value: '', type: 'default' },
   { key: 'branchId', value: '', type: 'default' },
+  { key: 'activityId', value: '', type: 'default' },
+  { key: 'locale', value: 'ar-PS', type: 'default' },
+  { key: 'categoryId', value: '', type: 'default' },
   { key: 'requestId', value: '', type: 'default' },
   { key: 'challengeToken', value: '', type: 'secret' },
   { key: 'totpCode', value: '', type: 'secret' },
@@ -78,6 +82,7 @@ const BODY_VARIABLES: Record<string, Record<string, string>> = {
   confirmTotpEnrollment: { code: '{{totpCode}}' },
   regenerateRecoveryCodes: { code: '{{totpCode}}' },
   disableTotp: { code: '{{totpCode}}' },
+  setActivityPrimaryCategory: { categoryId: '{{categoryId}}' },
 };
 
 /** Query parameters sent by default (others are listed but disabled). */
@@ -107,6 +112,10 @@ const CAPTURES: Record<string, string[]> = {
   ],
   inviteMember: ["pm.environment.set('membershipId', json.id);"],
   createBranch: ["pm.environment.set('branchId', json.id);"],
+  createActivity: ["pm.environment.set('activityId', json.id);"],
+  listActivityCategories: [
+    "if (json.items.length) pm.environment.set('categoryId', json.items[0].id);",
+  ],
   findUsers: [
     "if (json.items.length) { pm.environment.set('userId', json.items[0].id); pm.environment.set('targetUserId', json.items[0].id); }",
   ],
@@ -230,6 +239,9 @@ function requestItem({ method, path, operation }: ResolvedOperation): Json {
   if (operation.requestBody) headers.push({ key: 'Content-Type', value: 'application/json' });
   if (needsCsrf(operation)) {
     headers.push({ key: 'X-CSRF-Protection', value: '1' }, { key: 'Origin', value: '{{origin}}' });
+  }
+  if ((operation.parameters ?? []).some((parameter) => parameter.name === 'Accept-Language')) {
+    headers.push({ key: 'Accept-Language', value: '{{locale}}' });
   }
   const query = (operation.parameters ?? [])
     .filter((parameter) => parameter.in === 'query')

@@ -36,6 +36,10 @@ export const ErrorCodes = {
   invalidMfaChallenge: 'invalid_mfa_challenge',
   mfaAlreadyEnrolled: 'mfa_already_enrolled',
   mfaNotEnrolled: 'mfa_not_enrolled',
+  unsupportedLocale: 'unsupported_locale',
+  duplicateCategory: 'duplicate_category',
+  unknownCategory: 'unknown_category',
+  categoryDisabled: 'category_disabled',
 } as const;
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];

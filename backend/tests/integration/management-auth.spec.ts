@@ -77,7 +77,7 @@ describe('Management authentication (integration)', () => {
       expect(user.passwordCredential?.passwordHash).toMatch(/^scrypt\$/);
       expect(t.sent).toHaveLength(0); // nothing is sent inside the request
 
-      const token = await t.deliverAndTakeToken('rania@example.com');
+      const token = await t.deliverAndTakeToken('rania@example.com', 'verify-email');
       expect(t.sent[0]?.subject).toBe('Confirm your Fusha email address');
       expect(t.sent[0]?.text).toContain('http://localhost:8080/verify-email?token=');
       const stored = await t.prisma.emailToken.findFirstOrThrow({ where: { userId: user.id } });
@@ -101,7 +101,7 @@ describe('Management authentication (integration)', () => {
 
     it('verifies the email once; the token cannot be reused', async () => {
       await signUp('rania@example.com');
-      const token = await t.deliverAndTakeToken('rania@example.com');
+      const token = await t.deliverAndTakeToken('rania@example.com', 'verify-email');
       await api()
         .post('/api/v1/management/auth/email-verification/confirm')
         .send({ token })
@@ -117,7 +117,7 @@ describe('Management authentication (integration)', () => {
 
     it('rejects expired and unknown verification tokens', async () => {
       await signUp('rania@example.com');
-      const token = await t.deliverAndTakeToken('rania@example.com');
+      const token = await t.deliverAndTakeToken('rania@example.com', 'verify-email');
       await t.prisma.emailToken.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
       for (const candidate of [token, 'not-a-real-token']) {
         const response = await api()
@@ -129,13 +129,13 @@ describe('Management authentication (integration)', () => {
 
     it('resends verification for the signed-in user and invalidates the older token', async () => {
       await signUp('rania@example.com');
-      const first = await t.deliverAndTakeToken('rania@example.com');
+      const first = await t.deliverAndTakeToken('rania@example.com', 'verify-email');
       const { accessToken } = (await signIn('rania@example.com')).body as { accessToken: string };
       await api()
         .post('/api/v1/management/auth/email-verification/resend')
         .set('Authorization', `Bearer ${accessToken}`)
         .expect(202);
-      const second = await t.deliverAndTakeToken('rania@example.com');
+      const second = await t.deliverAndTakeToken('rania@example.com', 'verify-email');
       expect(second).not.toBe(first);
       const old = await api()
         .post('/api/v1/management/auth/email-verification/confirm')
@@ -328,7 +328,7 @@ describe('Management authentication (integration)', () => {
         .post('/api/v1/management/auth/password-reset/request')
         .send({ email: 'rania@example.com' })
         .expect(202);
-      const token = await t.deliverAndTakeToken('rania@example.com');
+      const token = await t.deliverAndTakeToken('rania@example.com', 'reset-password');
       await api()
         .post('/api/v1/management/auth/password-reset/confirm')
         .send({ token, newPassword: 'a brand new passphrase' })
@@ -345,7 +345,7 @@ describe('Management authentication (integration)', () => {
 
     it('does not accept a verification token as a reset token', async () => {
       await signUp('rania@example.com');
-      const token = await t.deliverAndTakeToken('rania@example.com');
+      const token = await t.deliverAndTakeToken('rania@example.com', 'verify-email');
       const response = await api()
         .post('/api/v1/management/auth/password-reset/confirm')
         .send({ token, newPassword: 'a brand new passphrase' });

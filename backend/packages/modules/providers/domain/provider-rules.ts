@@ -17,8 +17,11 @@ export type OrganizationPermission =
   | 'memberships.read'
   | 'memberships.manage'
   | 'branches.read'
-  | 'branches.manage';
+  | 'branches.manage'
+  | 'activities.read'
+  | 'activities.manage';
 
+// Activity authoring stays Owner-only (fail closed) until Staff catalog permissions are decided.
 export const ROLE_PERMISSIONS: Record<MembershipRole, readonly OrganizationPermission[]> = {
   Owner: [
     'organization.read',
@@ -27,8 +30,10 @@ export const ROLE_PERMISSIONS: Record<MembershipRole, readonly OrganizationPermi
     'memberships.manage',
     'branches.read',
     'branches.manage',
+    'activities.read',
+    'activities.manage',
   ],
-  Staff: ['organization.read', 'branches.read'],
+  Staff: ['organization.read', 'branches.read', 'activities.read'],
 };
 
 /** Read permissions stay available while an organization is suspended; changes do not. */
@@ -36,6 +41,7 @@ const READ_ONLY: readonly OrganizationPermission[] = [
   'organization.read',
   'memberships.read',
   'branches.read',
+  'activities.read',
 ];
 
 export function hasOrganizationPermission(

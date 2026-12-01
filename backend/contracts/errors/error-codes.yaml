@@ -106,3 +106,16 @@ codes:
   mfa_not_enrolled:
     status: 409
     description: The account has no active TOTP authenticator.
+  # Catalog (Phase 3).
+  unsupported_locale:
+    status: 400
+    description: Activity content cannot be written in this locale. Locales are BCP 47 tags from the catalog locale registry (for example `ar-PS` or `en`), matched exactly.
+  duplicate_category:
+    status: 409
+    description: The category is already assigned to the activity in the other role. A category is either the Primary or a Secondary Category, never both.
+  unknown_category:
+    status: 400
+    description: A referenced activity category does not exist.
+  category_disabled:
+    status: 409
+    description: The activity category is disabled and cannot be newly assigned.

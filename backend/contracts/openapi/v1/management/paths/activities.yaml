@@ -1,0 +1,448 @@
+# Management API, Catalog (Phase 3): provider-owned activity drafts, their localized content,
+# categories and version history. Owning module: catalog; organization-scoped authorization from providers; audit
+# records from audit. Every operation is Bearer-authenticated for the `management` audience. Lists
+# are cursor paginated. No publication, moderation or category operation exists yet.
+activities:
+  get:
+    tags:
+      - activities
+    operationId: listActivities
+    summary: Activities of the organization
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.read` (Owner and Staff). Without a membership the answer is 404, so other
+      organizations stay invisible; a member without the permission gets 403. Newest first, each with the
+      content of its newest version in every locale it has. Read-only; available while the organization is
+      suspended.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../identity-providers.yaml#/components/parameters/Limit
+      - $ref: ../identity-providers.yaml#/components/parameters/Cursor
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/ActivityPage
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/ActivityPage
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  post:
+    tags:
+      - activities
+    operationId: createActivity
+    summary: Start an activity draft
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.manage` (Owner only). Without a membership the answer is 404, so other
+      organizations stay invisible; a member without the permission, or any member while the organization is
+      suspended, gets 403. Creates the activity in `Draft` with version 1, holding the given locales. A draft
+      may leave required locales empty. Every locale must be in the catalog locale registry (400
+      `unsupported_locale`). The organization comes from the path only. Not idempotent, each call creates a
+      new activity. Audited (`activity.created`).
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/ActivityDraftInput
+          example:
+            localizations:
+              - locale: en
+                title: Sunrise hike in Wadi Qelt
+                description: A guided morning walk from Jericho to St. George's Monastery.
+    responses:
+      '201':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Activity
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Activity
+      '400':
+        $ref: ../catalog.yaml#/components/responses/LocaleBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+activity:
+  get:
+    tags:
+      - activities
+    operationId: getActivity
+    summary: An activity with its newest content
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.read` (Owner and Staff). Without a membership the answer is 404, so other
+      organizations stay invisible; a member without the permission gets 403. The activity must belong to
+      this organization (404 otherwise).
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/ActivityId
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Activity
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Activity
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+activityLocalization:
+  put:
+    tags:
+      - activities
+    operationId: updateActivityLocalization
+    summary: Replace one locale's draft content
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.manage` (Owner only). Without a membership the answer is 404, so other
+      organizations stay invisible; a member without the permission, or any member while the organization is
+      suspended, gets 403. The activity must belong to this organization (404 otherwise) and the locale must
+      be in the catalog locale registry (400 `unsupported_locale`). Adds or replaces the content of this
+      locale only. It is stored as the next version, which keeps every other locale exactly as it was;
+      earlier versions are never changed. Idempotent, content identical to what the locale already holds
+      stores nothing and returns the activity as it is. Concurrent edits, of the same or different locales,
+      are serialized and each builds on the newest version. Audited (`activity.updated`).
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/ActivityId
+      - $ref: ../catalog.yaml#/components/parameters/Locale
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/LocalizedContentInput
+          example:
+            title: شروق الشمس في وادي القلط
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Activity
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Activity
+      '400':
+        $ref: ../catalog.yaml#/components/responses/LocaleBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+activityCategoryCatalog:
+  get:
+    tags:
+      - activities
+    operationId: listActivityCategories
+    summary: Categories that can be assigned
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.read` (Owner and Staff). Without a membership the answer is 404; a member without
+      the permission gets 403. Every Active category, ordered by code. Categories are platform data, the same
+      for every organization, with names in the caller's `Accept-Language` (fallback `en`, then the code).
+      Disabled categories are not listed; an activity that still has one shows it with its status.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/ActivityCategoryList
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/ActivityCategoryList
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+activityPrimaryCategory:
+  put:
+    tags:
+      - activities
+    operationId: setActivityPrimaryCategory
+    summary: Set the Primary Category
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.manage` (Owner only). Without a membership the answer is 404, so other
+      organizations stay invisible; a member without the permission, or any member while the organization is
+      suspended, gets 403. The activity must belong to this organization (404 otherwise). Makes the category
+      the Primary Category, replacing the current one. The category must exist (400 `unknown_category`), be
+      Active (409 `category_disabled`) and not already be a Secondary Category (409 `duplicate_category`).
+      Setting the current Primary Category again stores nothing, even if it was disabled since. Stored as
+      the next version, which keeps every locale and every Secondary Category exactly as they were, including
+      disabled ones. Concurrent edits are serialized. Audited (`activity.updated`).
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/ActivityId
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/PrimaryCategoryInput
+          example:
+            categoryId: 4a5b6c7d-8e9f-4a0b-9c1d-2e3f4a5b6c7d
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Activity
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Activity
+      '400':
+        $ref: ../catalog.yaml#/components/responses/CategoryBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/CategoryConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  delete:
+    tags:
+      - activities
+    operationId: removeActivityPrimaryCategory
+    summary: Remove the Primary Category
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.manage` (Owner only). Without a membership the answer is 404, so other
+      organizations stay invisible; a member without the permission, or any member while the organization is
+      suspended, gets 403. The activity must belong to this organization (404 otherwise). Removes the Primary
+      Category whatever its status; this is how a disabled one is dropped. A draft may have none. Stored as
+      the next version, which keeps everything else; without a Primary Category it stores nothing. Audited
+      (`activity.updated`).
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/ActivityId
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Activity
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Activity
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+activitySecondaryCategory:
+  put:
+    tags:
+      - activities
+    operationId: addActivitySecondaryCategory
+    summary: Add a Secondary Category
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.manage` (Owner only). Without a membership the answer is 404, so other
+      organizations stay invisible; a member without the permission, or any member while the organization is
+      suspended, gets 403. The activity must belong to this organization (404 otherwise). The category must
+      exist (400 `unknown_category`), be Active (409 `category_disabled`) and not be the Primary Category (409
+      `duplicate_category`). Adding a category that is already a Secondary Category stores nothing, even if it
+      was disabled since; a disabled category that was removed can never be added back. Stored as the next
+      version, which keeps everything else. Concurrent edits are serialized. Audited (`activity.updated`).
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/ActivityId
+      - $ref: ../catalog.yaml#/components/parameters/CategoryId
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Activity
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Activity
+      '400':
+        $ref: ../catalog.yaml#/components/responses/CategoryBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/CategoryConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  delete:
+    tags:
+      - activities
+    operationId: removeActivitySecondaryCategory
+    summary: Remove a Secondary Category
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.manage` (Owner only). Without a membership the answer is 404, so other
+      organizations stay invisible; a member without the permission, or any member while the organization is
+      suspended, gets 403. The activity must belong to this organization (404 otherwise). Removes the
+      Secondary Category whatever its status; this is how a disabled one is dropped. Stored as the next
+      version, which keeps everything else; a category that is not a Secondary Category stores nothing.
+      Audited (`activity.updated`).
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/ActivityId
+      - $ref: ../catalog.yaml#/components/parameters/CategoryId
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Activity
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Activity
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+activityPublicationReadiness:
+  get:
+    tags:
+      - activities
+    operationId: getActivityPublicationReadiness
+    summary: Whether the activity meets every publication requirement
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.read` (Owner and Staff). Without a membership the answer is 404, so other
+      organizations stay invisible; a member without the permission gets 403. The activity must belong to
+      this organization (404 otherwise). Checks the newest version against every current publication
+      requirement, which is content in each locale the catalog locale registry requires and one Primary Category that
+      is Active. Read-only, it changes no state and publishes nothing.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/ActivityId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/ActivityPublicationReadiness
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/ActivityPublicationReadiness
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+activityVersions:
+  get:
+    tags:
+      - activities
+    operationId: listActivityVersions
+    summary: Version history, newest first
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.read` (Owner and Staff). Without a membership the answer is 404, so other
+      organizations stay invisible; a member without the permission gets 403. The activity must belong to
+      this organization (404 otherwise). Every stored version, highest version number first, with its full
+      content in every locale it had and its author. The cursor is opaque, like every other list.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/ActivityId
+      - $ref: ../identity-providers.yaml#/components/parameters/Limit
+      - $ref: ../identity-providers.yaml#/components/parameters/Cursor
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/ActivityVersionPage
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/ActivityVersionPage
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
