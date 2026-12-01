@@ -20,16 +20,16 @@ Existing:
 - `backend/` (NestJS modular monolith, one npm project):
   - `apps/server`: the single entry point (`main.ts`, `ServerModule`, route tree in `api-surfaces.ts`).
   - `apps/customer_api` (Customer Mobile, `/api/v1/customer`) and `apps/management_api` (Management Dashboard, `/api/v1/management`, with separate `provider` and `platform_admin` route modules): API surface modules. They never import each other (ESLint-enforced).
-  - `packages/shared` (config, kernel, http, auth, persistence incl. the Prisma service, outbox and its in-process dispatcher, SMTP email, health, the shared HTTP platform and bootstrap); `packages/modules` (business modules: `identity` only, Phase 1 scope R-01: no roles, memberships or permissions).
-  - `prisma/` (schema and committed migrations), `tests/` (unit, e2e, integration), `contracts/` (OpenAPI `customer.yaml` and `management.yaml` with shared parts in `shared/`, error-code registry), `docker/compose.yaml` (local PostgreSQL), `constraints/TOOLCHAIN.md` (pinned toolchain).
+  - `packages/shared` (config, kernel, http, auth, persistence incl. the Prisma service, outbox and its in-process dispatcher, SMTP email, health, the shared HTTP platform and bootstrap); `packages/modules` (business modules: `identity` (authentication, platform roles, account administration), `providers` (organizations, memberships, branches, provider applications), `audit`; ADR-0007).
+  - `prisma/` (schema and committed migrations), `tests/` (unit, e2e, integration), `contracts/` (OpenAPI `customer.yaml` and `management.yaml` with shared parts in `shared/`, error-code registry), `docker/compose.yaml` (local PostgreSQL and Mailpit), `postman/` (Postman collection generated from the contract by `tools/postman`), `constraints/TOOLCHAIN.md` (pinned toolchain).
   - `legacy/functions` (legacy Firebase-first scaffold; do not extend).
 - `frontend/` (Flutter pub workspace; Melos config lives in `frontend/pubspec.yaml`):
   - `apps/customer_app`, `apps/management_dashboard`
   - `packages/app_core` (Result, Failure), `design_system`, `shared_services` (REST `ApiClient`, theme and locale preference cubits), `shared_models`, `shared_widgets`. There is no Firebase package yet: FCM is added when the notifications domain is scheduled, and Firebase Auth, Firestore and Storage are never used
-  - `frontend/tools/check_ui_text.dart` (l10n completeness and no-emoji check), `frontend/DESIGN.md` (design-system contract)
+  - `frontend/DESIGN.md` (design-system contract)
 - `docs/product`, `docs/backend` (authoritative product and domain rules); `docs/adr` (decisions that supersede parts of them); `docs/phase-0` (migration blueprint and decision register). Historical reports there use pre-restructure paths; see the mapping in `README.md`.
 
-Planned, not yet created: a generated Dart API client (now unblocked by the frozen Management auth contract), client session/token storage, business modules other than `identity`. Check that a path exists before referring to it.
+Planned, not yet created: a generated Dart API client (now unblocked by the frozen Management auth contract), client session/token storage, business modules other than `identity`, `providers` and `audit`. Check that a path exists before referring to it.
 
 ## Non-negotiable rules
 
@@ -43,7 +43,7 @@ Planned, not yet created: a generated Dart API client (now unblocked by the froz
    - A Disabled account is reactivated only explicitly.
    - Profile completion and onboarding are separate.
    - Nobody grants themselves authority.
-4. Do not invent rules to fill gaps. If a task needs an open decision (`docs/phase-0/16-open-decisions-register.md`), isolate it and continue with independent work. Open examples: the Organization mapping (A3), the permission catalogue (AUTH-02), customer sign-in methods (A6).
+4. Do not invent rules to fill gaps. If a task needs an open decision (`docs/phase-0/16-open-decisions-register.md`), isolate it and continue with independent work. Open examples: the MFA factor (AUTH-08), ownership transfer (AUTH-04), customer sign-in methods (A6).
 5. Contract first: an endpoint is implemented or consumed only after its OpenAPI definition is in `backend/contracts/openapi/v1`.
 6. No hard-coded user-facing strings. Arabic and English exist today. Target locales also include Saudi Arabic and Hebrew; add a locale only with its own properly authored translations, and never derive one dialect from another. RTL for Arabic and Hebrew.
 7. Flutter UI work follows the `flutter-modern-ui` workflow, extends the existing design system, and updates `frontend/DESIGN.md`.

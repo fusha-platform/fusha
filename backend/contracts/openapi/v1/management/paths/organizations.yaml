@@ -1,0 +1,268 @@
+# Management API, Identity & Providers (Phase 2, 2026-11-30). FROZEN. Owning modules: identity,
+# providers, audit. Decisions: docs/phase-0/16-open-decisions-register.md section 7.
+# Every operation is Bearer-authenticated for the `management` audience. Lists are cursor paginated.
+organization:
+  get:
+    tags:
+      - organizations
+    operationId: getOrganization
+    summary: The organization profile
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `organization.read` (role defaults, register §7). Without a membership the answer is 404, so
+      other organizations stay invisible; a member without the permission gets 403.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/Organization
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/Organization
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  put:
+    tags:
+      - organizations
+    operationId: updateOrganization
+    summary: Replace the organization profile
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `organization.update` (role defaults, register §7). Without a membership the answer is 404,
+      so other organizations stay invisible; a member without the permission gets 403. Owner only. Read-only
+      while suspended. Audited.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../identity-providers.yaml#/components/schemas/OrganizationProfileInput
+          example:
+            name: Jericho Adventures
+            description: Desert hikes and guided tours.
+            contactEmail: hello@jericho.example
+            contactPhone: '+970599000000'
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/Organization
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/Organization
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+branches:
+  get:
+    tags:
+      - organizations
+    operationId: listBranches
+    summary: Branches of the organization
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `branches.read` (role defaults, register §7). Without a membership the answer is 404, so
+      other organizations stay invisible; a member without the permission gets 403.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../identity-providers.yaml#/components/parameters/Limit
+      - $ref: ../identity-providers.yaml#/components/parameters/Cursor
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/BranchPage
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/BranchPage
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  post:
+    tags:
+      - organizations
+    operationId: createBranch
+    summary: Add a branch
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `branches.manage` (role defaults, register §7). Without a membership the answer is 404, so
+      other organizations stay invisible; a member without the permission gets 403. Business organizations
+      only (409 `branches_not_supported`). Audited.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../identity-providers.yaml#/components/schemas/BranchInput
+          example:
+            name: Old City
+            country: PS
+            city: Jericho
+            addressLine: Main Street 1
+    responses:
+      '201':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/Branch
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/Branch
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+branch:
+  put:
+    tags:
+      - organizations
+    operationId: updateBranch
+    summary: Replace a branch's details
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `branches.manage` (role defaults, register §7). Without a membership the answer is 404, so
+      other organizations stay invisible; a member without the permission gets 403. The branch must belong to
+      this organization (404 otherwise). Audited.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../identity-providers.yaml#/components/parameters/BranchId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../identity-providers.yaml#/components/schemas/BranchInput
+          example:
+            name: Old City
+            country: PS
+            city: Jericho
+            addressLine: Main Street 1
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/Branch
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/Branch
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+branchActivate:
+  post:
+    tags:
+      - organizations
+    operationId: activateBranch
+    summary: Inactive to Active
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `branches.manage` (role defaults, register §7). Without a membership the answer is 404, so
+      other organizations stay invisible; a member without the permission gets 403. Audited.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../identity-providers.yaml#/components/parameters/BranchId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/Branch
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/Branch
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+branchDeactivate:
+  post:
+    tags:
+      - organizations
+    operationId: deactivateBranch
+    summary: Active to Inactive
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `branches.manage` (role defaults, register §7). Without a membership the answer is 404, so
+      other organizations stay invisible; a member without the permission gets 403. Audited.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../identity-providers.yaml#/components/parameters/BranchId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/Branch
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/Branch
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError

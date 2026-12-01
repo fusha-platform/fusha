@@ -7,7 +7,9 @@ The OpenAPI contracts are the source of truth (ADR-0001, ADR-0006). The backend 
 | `openapi/v1/customer.yaml`   | Customer API                                                              | `/api/v1/customer/...`   | Customer Mobile      |
 | `openapi/v1/management.yaml` | Management API (Provider: `/providers/...`, Platform Admin: `/admin/...`) | `/api/v1/management/...` | Management Dashboard |
 
-`openapi/v1/shared/` holds what both documents use, defined once and referenced with `$ref`: `components.yaml` (schemas, responses, headers, security scheme) and `paths/health.yaml`. Surface-specific path items live in `openapi/v1/customer/` and `openapi/v1/management/`, because the refresh-token transport differs per surface (R-05): the Management refresh cookie, its CSRF header and its security scheme are in `management/components.yaml` and never referenced by the Customer document. Never copy a shared model into a surface document. Each surface document still stands on its own.
+`openapi/v1/shared/` holds what both documents use, defined once and referenced with `$ref`: `components.yaml` (schemas, responses, headers, security scheme) and `paths/health.yaml`. Surface-specific path items live in `openapi/v1/customer/` and `openapi/v1/management/`, because the refresh-token transport differs per surface (R-05): the Management refresh cookie, its CSRF header and its security scheme are in `management/components.yaml` and never referenced by the Customer document. Identity & Providers (Phase 2) schemas, parameters, responses and examples are in `management/identity-providers.yaml`, and its operations in `management/paths/`.
+
+The Postman collection in `backend/postman/` is generated from `management.yaml` (`npm run postman:generate`); it is not a second specification. Never copy a shared model into a surface document. Each surface document still stands on its own.
 
 ## Workflow (contract first)
 

@@ -21,7 +21,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import type { IssuedSession } from '../../../../packages/modules/identity';
+import type { IssuedSession, MfaChallengeIssued } from '../../../../packages/modules/identity';
 import { AuthenticationService, IdentityErrors } from '../../../../packages/modules/identity';
 import type { AuthenticatedPrincipal } from '../../../../packages/shared/src/auth/access-token-verifier';
 import { CurrentPrincipal } from '../../../../packages/shared/src/auth/current-principal.decorator';
@@ -33,7 +33,9 @@ import { ManagementAuthSession } from './dto/management-auth-session.dto';
 import { PasswordResetConfirmRequest } from './dto/password-reset-confirm-request.dto';
 import { PasswordResetRequest } from './dto/password-reset-request.dto';
 import { PasswordSignInRequest } from './dto/password-sign-in-request.dto';
+import { MfaChallengeVerifyRequest } from './dto/mfa-challenge-verify-request.dto';
 import { SignUpRequest } from './dto/sign-up-request.dto';
+import { secondFactorOf } from '../me/second-factor';
 import { CSRF_HEADER, ManagementCsrfGuard, REFRESH_COOKIE, RefreshCookie } from './refresh-cookie';
 
 const SURFACE = 'management';
@@ -81,8 +83,8 @@ export class ManagementAuthController {
   public async signIn(
     @Body() body: PasswordSignInRequest,
     @Res({ passthrough: true }) response: Response,
-  ): Promise<ManagementAuthSession> {
-    return this.respond(response, await this.auth.signInWithPassword(body, SURFACE));
+  ): Promise<ManagementAuthSession | MfaChallengeIssued> {
+    return this.respondOrChallenge(response, await this.auth.signInWithPassword(body, SURFACE));
   }
 
   @Public()
@@ -95,8 +97,34 @@ export class ManagementAuthController {
   public async signInWithGoogle(
     @Body() body: GoogleSignInRequest,
     @Res({ passthrough: true }) response: Response,
+  ): Promise<ManagementAuthSession | MfaChallengeIssued> {
+    return this.respondOrChallenge(
+      response,
+      await this.auth.signInWithGoogle(body.idToken, SURFACE),
+    );
+  }
+
+  /** Second step of sign-in for accounts with an authenticator (ADR-0008). Sets the cookie. */
+  @Public()
+  @UseGuards(ManagementCsrfGuard)
+  @Post('auth/mfa/verify')
+  @HttpCode(HttpStatus.OK)
+  @CsrfHeaderDoc
+  @ApiOperation({
+    operationId: 'verifyMfaChallenge',
+    summary: 'Complete sign-in with a second factor',
+  })
+  @ApiOkResponse({ type: ManagementAuthSession })
+  public async verifyMfaChallenge(
+    @Body() body: MfaChallengeVerifyRequest,
+    @Res({ passthrough: true }) response: Response,
   ): Promise<ManagementAuthSession> {
-    return this.respond(response, await this.auth.signInWithGoogle(body.idToken, SURFACE));
+    const session = await this.auth.completeMfaChallenge(
+      body.challengeToken,
+      SURFACE,
+      secondFactorOf(body),
+    );
+    return this.respond(response, session);
   }
 
   @Public()
@@ -208,6 +236,18 @@ export class ManagementAuthController {
   @ApiOkResponse({ type: CurrentUser })
   public async me(@CurrentPrincipal() principal: AuthenticatedPrincipal): Promise<CurrentUser> {
     return this.auth.currentUser(principal.userId);
+  }
+
+  /** A first factor that needs MFA answers 202 with the challenge: no session, no cookie. */
+  private respondOrChallenge(
+    response: Response,
+    result: IssuedSession | MfaChallengeIssued,
+  ): ManagementAuthSession | MfaChallengeIssued {
+    if ('challengeToken' in result) {
+      response.status(HttpStatus.ACCEPTED);
+      return { challengeToken: result.challengeToken, expiresIn: result.expiresIn };
+    }
+    return this.respond(response, result);
   }
 
   private respond(response: Response, session: IssuedSession): ManagementAuthSession {

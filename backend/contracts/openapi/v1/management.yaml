@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fusha Management API
-  version: 1.1.0
+  version: 1.3.0
   summary: REST contract between the Management Dashboard web application and the Fusha backend.
   description: |
     Source of truth for the Fusha Management API (ADR-0001, ADR-0006). Its product endpoints live under `/api/v1/management`.
@@ -38,6 +38,16 @@ tags:
     description: Operational probes of the backend process (not versioned).
   - name: auth
     description: Backend-managed authentication. FROZEN 2026-11-30 (Phase 1). Refresh uses the HttpOnly cookie only.
+  - name: identity
+    description: The signed-in account, its platform roles and its memberships (context switcher, AUTH-11).
+  - name: provider-applications
+    description: Provider onboarding by the applicant (Business or independent Organizer). FROZEN (Phase 2).
+  - name: organizations
+    description: Provider Dashboard, organization profile and branches. Organization-scoped authorization. FROZEN (Phase 2).
+  - name: memberships
+    description: Organization members, invitations and their lifecycle. FROZEN (Phase 2).
+  - name: platform-administration
+    description: Platform Admin Dashboard, provider review, account state and platform roles. FROZEN (Phase 2).
 paths:
   /health/live:
     $ref: './shared/paths/health.yaml#/liveness'
@@ -65,6 +75,80 @@ paths:
     $ref: './management/paths/auth.yaml#/confirmPasswordReset'
   /api/v1/management/me:
     $ref: './management/paths/auth.yaml#/me'
+  /api/v1/management/provider-applications:
+    $ref: './management/paths/provider-applications.yaml#/collection'
+  /api/v1/management/provider-applications/{applicationId}:
+    $ref: './management/paths/provider-applications.yaml#/item'
+  /api/v1/management/provider-applications/{applicationId}/submit:
+    $ref: './management/paths/provider-applications.yaml#/submit'
+  /api/v1/management/provider-applications/{applicationId}/withdraw:
+    $ref: './management/paths/provider-applications.yaml#/withdraw'
+  /api/v1/management/me/memberships:
+    $ref: './management/paths/my-memberships.yaml#/collection'
+  /api/v1/management/me/memberships/{membershipId}/accept:
+    $ref: './management/paths/my-memberships.yaml#/accept'
+  /api/v1/management/me/memberships/{membershipId}/decline:
+    $ref: './management/paths/my-memberships.yaml#/decline'
+  /api/v1/management/providers/{organizationId}:
+    $ref: './management/paths/organizations.yaml#/organization'
+  /api/v1/management/providers/{organizationId}/branches:
+    $ref: './management/paths/organizations.yaml#/branches'
+  /api/v1/management/providers/{organizationId}/branches/{branchId}:
+    $ref: './management/paths/organizations.yaml#/branch'
+  /api/v1/management/providers/{organizationId}/branches/{branchId}/activate:
+    $ref: './management/paths/organizations.yaml#/branchActivate'
+  /api/v1/management/providers/{organizationId}/branches/{branchId}/deactivate:
+    $ref: './management/paths/organizations.yaml#/branchDeactivate'
+  /api/v1/management/providers/{organizationId}/memberships:
+    $ref: './management/paths/organization-memberships.yaml#/collection'
+  /api/v1/management/providers/{organizationId}/memberships/{membershipId}/suspend:
+    $ref: './management/paths/organization-memberships.yaml#/suspend'
+  /api/v1/management/providers/{organizationId}/memberships/{membershipId}/reactivate:
+    $ref: './management/paths/organization-memberships.yaml#/reactivate'
+  /api/v1/management/providers/{organizationId}/memberships/{membershipId}/revoke:
+    $ref: './management/paths/organization-memberships.yaml#/revoke'
+  /api/v1/management/admin/provider-applications:
+    $ref: './management/paths/admin.yaml#/applications'
+  /api/v1/management/admin/provider-applications/{applicationId}:
+    $ref: './management/paths/admin.yaml#/application'
+  /api/v1/management/admin/provider-applications/{applicationId}/approve:
+    $ref: './management/paths/admin.yaml#/approve'
+  /api/v1/management/admin/provider-applications/{applicationId}/reject:
+    $ref: './management/paths/admin.yaml#/reject'
+  /api/v1/management/admin/provider-applications/{applicationId}/request-changes:
+    $ref: './management/paths/admin.yaml#/requestChanges'
+  /api/v1/management/admin/users:
+    $ref: './management/paths/admin.yaml#/users'
+  /api/v1/management/admin/users/{userId}:
+    $ref: './management/paths/admin.yaml#/user'
+  /api/v1/management/admin/users/{userId}/suspend:
+    $ref: './management/paths/admin.yaml#/suspend'
+  /api/v1/management/admin/users/{userId}/disable:
+    $ref: './management/paths/admin.yaml#/disable'
+  /api/v1/management/admin/users/{userId}/reactivate:
+    $ref: './management/paths/admin.yaml#/reactivate'
+  /api/v1/management/admin/platform-role-requests:
+    $ref: './management/paths/admin.yaml#/roleRequests'
+  /api/v1/management/admin/platform-role-requests/{requestId}/approve:
+    $ref: './management/paths/admin.yaml#/roleRequestApprove'
+  /api/v1/management/admin/platform-role-requests/{requestId}/reject:
+    $ref: './management/paths/admin.yaml#/roleRequestReject'
+  /api/v1/management/admin/platform-role-requests/{requestId}/cancel:
+    $ref: './management/paths/admin.yaml#/roleRequestCancel'
+  /api/v1/management/auth/mfa/verify:
+    $ref: './management/paths/mfa.yaml#/verify'
+  /api/v1/management/me/mfa:
+    $ref: './management/paths/mfa.yaml#/status'
+  /api/v1/management/me/mfa/totp/enrollment:
+    $ref: './management/paths/mfa.yaml#/enrollment'
+  /api/v1/management/me/mfa/totp/enrollment/confirm:
+    $ref: './management/paths/mfa.yaml#/enrollmentConfirm'
+  /api/v1/management/me/mfa/recovery-codes:
+    $ref: './management/paths/mfa.yaml#/recoveryCodes'
+  /api/v1/management/me/mfa/totp/disable:
+    $ref: './management/paths/mfa.yaml#/disable'
+  /api/v1/management/admin/users/{userId}/mfa/reset:
+    $ref: './management/paths/admin.yaml#/userMfaReset'
 components:
   securitySchemes:
     bearerAuth:

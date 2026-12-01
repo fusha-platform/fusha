@@ -1,0 +1,90 @@
+# Management API, Identity & Providers (Phase 2, 2026-11-30). FROZEN. Owning modules: identity,
+# providers, audit. Decisions: docs/phase-0/16-open-decisions-register.md section 7.
+# Every operation is Bearer-authenticated for the `management` audience. Lists are cursor paginated.
+collection:
+  get:
+    tags:
+      - identity
+    operationId: listMyMemberships
+    summary: The caller's memberships in every organization
+    description:
+      Bearer-authenticated. Pending invitations and current memberships (Revoked ones are omitted),
+      with the organization, for the context switcher (AUTH-11). Selecting a context grants nothing; every
+      provider route checks the membership again.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/Limit
+      - $ref: ../identity-providers.yaml#/components/parameters/Cursor
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/MyMembershipPage
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/MyMembershipPage
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+accept:
+  post:
+    tags:
+      - memberships
+    operationId: acceptMembershipInvitation
+    summary: Accept an invitation
+    description:
+      Bearer-authenticated; only the invitee. Pending to Active. Needs a verified email. Bumps the
+      caller's `authz_ver`, so refresh the session afterwards. Audited.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/MembershipId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/Membership
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/Membership
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/EmailNotVerified
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+decline:
+  post:
+    tags:
+      - memberships
+    operationId: declineMembershipInvitation
+    summary: Decline an invitation
+    description: Bearer-authenticated; only the invitee. Pending to Revoked. Audited.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/MembershipId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/Membership
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/Membership
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError

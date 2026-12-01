@@ -23,6 +23,10 @@ describe('Management auth transport (no database)', () => {
     { path: '/api/v1/management/auth/google', body: { idToken: 'x' } },
     { path: '/api/v1/management/auth/refresh', body: undefined },
     { path: '/api/v1/management/auth/sign-out', body: undefined },
+    {
+      path: '/api/v1/management/auth/mfa/verify',
+      body: { challengeToken: 'x', code: '123456' },
+    },
   ];
 
   it.each(cookieOperations)('$path requires the CSRF header', async ({ path, body }) => {

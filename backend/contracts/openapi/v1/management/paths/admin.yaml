@@ -1,0 +1,617 @@
+# Management API, Identity & Providers (Phase 2, 2026-11-30). FROZEN. Owning modules: identity,
+# providers, audit. Decisions: docs/phase-0/16-open-decisions-register.md section 7.
+# Every operation is Bearer-authenticated for the `management` audience. Lists are cursor paginated.
+applications:
+  get:
+    tags:
+      - platform-administration
+    operationId: listProviderApplicationsForReview
+    summary: The review queue
+    description:
+      'Bearer-authenticated. Needs the platform permission `provider_applications.review` (roles
+      re-read from the database on every call, never from the token), a verified email, and a session that
+      completed MFA (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator,
+      `mfa_required` for a session without MFA. Filter by `status` (default: every status except Draft).'
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/Limit
+      - $ref: ../identity-providers.yaml#/components/parameters/Cursor
+      - name: status
+        in: query
+        required: false
+        description: Only applications in this status.
+        schema:
+          type: string
+          enum:
+            - PendingReview
+            - ChangesRequested
+            - Approved
+            - Rejected
+            - Withdrawn
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/ProviderApplicationPage
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/ProviderApplicationPage
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+application:
+  get:
+    tags:
+      - platform-administration
+    operationId: getProviderApplicationForReview
+    summary: One application with its review history
+    description:
+      'Bearer-authenticated. Needs the platform permission `provider_applications.review` (roles
+      re-read from the database on every call, never from the token), a verified email, and a session that
+      completed MFA (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator,
+      `mfa_required` for a session without MFA.'
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/ApplicationId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/ProviderApplication
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/ProviderApplication
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+approve:
+  post:
+    tags:
+      - platform-administration
+    operationId: approveProviderApplication
+    summary: 'Approve: create the organization and its Owner membership'
+    description:
+      "Bearer-authenticated. Needs the platform permission `provider_applications.review` (roles
+      re-read from the database on every call, never from the token), a verified email, and a session that
+      completed MFA (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator,
+      `mfa_required` for a session without MFA. Applicants never review their own application (403
+      `separation_of_duties`). Drafts are invisible to reviewers. Pending Review only. One transaction creates
+      the organization, the applicant's Active Owner membership, the review record, the audit record and the
+      outbox email (§3.1 item 9). Idempotent: approving an approved application returns it unchanged and
+      creates nothing."
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/ApplicationId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/ProviderApplication
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/ProviderApplication
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+reject:
+  post:
+    tags:
+      - platform-administration
+    operationId: rejectProviderApplication
+    summary: Reject (final; the applicant may apply again)
+    description:
+      'Bearer-authenticated. Needs the platform permission `provider_applications.review` (roles
+      re-read from the database on every call, never from the token), a verified email, and a session that
+      completed MFA (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator,
+      `mfa_required` for a session without MFA. Applicants never review their own application (403
+      `separation_of_duties`). Drafts are invisible to reviewers. Pending Review only. Records a review row,
+      emails the applicant, audited.'
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/ApplicationId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../identity-providers.yaml#/components/schemas/ReviewNotesRequest
+          example:
+            notes: The business could not be verified.
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/ProviderApplication
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/ProviderApplication
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+requestChanges:
+  post:
+    tags:
+      - platform-administration
+    operationId: requestProviderApplicationChanges
+    summary: Ask the applicant for changes
+    description:
+      'Bearer-authenticated. Needs the platform permission `provider_applications.review` (roles
+      re-read from the database on every call, never from the token), a verified email, and a session that
+      completed MFA (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator,
+      `mfa_required` for a session without MFA. Applicants never review their own application (403
+      `separation_of_duties`). Drafts are invisible to reviewers. Pending Review to Changes Requested; the
+      applicant edits and resubmits the same application (D-04). Records a review row, emails the applicant,
+      audited.'
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/ApplicationId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../identity-providers.yaml#/components/schemas/RequestChangesRequest
+          example:
+            notes: Add a contact phone number.
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/ProviderApplication
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/ProviderApplication
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+users:
+  get:
+    tags:
+      - platform-administration
+    operationId: findUsers
+    summary: Find an account by exact email
+    description:
+      'Bearer-authenticated. Needs the platform permission `accounts.read` (roles re-read from the
+      database on every call, never from the token), a verified email, and a session that completed MFA
+      (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator, `mfa_required` for
+      a session without MFA. Query parameter `email` (required). Returns zero or one account with its platform
+      roles.'
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/AdminUserList
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/AdminUserList
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+    parameters:
+      - name: email
+        in: query
+        required: true
+        description: Exact email address.
+        schema:
+          type: string
+          format: email
+          maxLength: 320
+user:
+  get:
+    tags:
+      - platform-administration
+    operationId: getUser
+    summary: One account with its platform roles
+    description:
+      'Bearer-authenticated. Needs the platform permission `accounts.read` (roles re-read from the
+      database on every call, never from the token), a verified email, and a session that completed MFA
+      (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator, `mfa_required` for
+      a session without MFA.'
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/UserId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/AdminUser
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/AdminUser
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+suspend:
+  post:
+    tags:
+      - platform-administration
+    operationId: suspendAccount
+    summary: Suspend an account
+    description:
+      "Bearer-authenticated. Needs the platform permission `accounts.manage_status` (roles re-read from
+      the database on every call, never from the token), a verified email, and a session that completed MFA
+      (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator, `mfa_required` for
+      a session without MFA. Delegation ceiling (ADR-0003 item 6): only accounts whose highest platform role
+      is below the caller's (Super Admins may act on Super Admins); never the caller's own account. Leaving
+      Active revokes every session; the last active Super Admin cannot be suspended or disabled (409
+      `last_super_admin`). Audited."
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/UserId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/AdminUser
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/AdminUser
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+disable:
+  post:
+    tags:
+      - platform-administration
+    operationId: disableAccount
+    summary: Disable an account
+    description:
+      "Bearer-authenticated. Needs the platform permission `accounts.manage_status` (roles re-read from
+      the database on every call, never from the token), a verified email, and a session that completed MFA
+      (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator, `mfa_required` for
+      a session without MFA. Delegation ceiling (ADR-0003 item 6): only accounts whose highest platform role
+      is below the caller's (Super Admins may act on Super Admins); never the caller's own account. Leaving
+      Active revokes every session; the last active Super Admin cannot be suspended or disabled (409
+      `last_super_admin`). Audited."
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/UserId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/AdminUser
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/AdminUser
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+reactivate:
+  post:
+    tags:
+      - platform-administration
+    operationId: reactivateAccount
+    summary: Explicitly reactivate a Suspended or Disabled account
+    description:
+      "Bearer-authenticated. Needs the platform permission `accounts.manage_status` (roles re-read from
+      the database on every call, never from the token), a verified email, and a session that completed MFA
+      (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator, `mfa_required` for
+      a session without MFA. Delegation ceiling (ADR-0003 item 6): only accounts whose highest platform role
+      is below the caller's (Super Admins may act on Super Admins); never the caller's own account. Leaving
+      Active revokes every session; the last active Super Admin cannot be suspended or disabled (409
+      `last_super_admin`). Audited. This is the only way a Disabled account returns to Active (ADR-0003 item
+      8)."
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/UserId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/AdminUser
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/AdminUser
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+userMfaReset:
+  post:
+    tags:
+      - platform-administration
+    operationId: resetUserMfa
+    summary: Reset an account's authenticator
+    description:
+      "Bearer-authenticated. Needs the platform permission `accounts.reset_mfa` (roles re-read from the
+      database on every call, never from the token), a verified email, and a session that completed MFA
+      (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator, `mfa_required` for
+      a session without MFA. Super Admin only. For an account that lost its authenticator and recovery codes.
+      Same ceiling as account state: never the caller's own account, never above the caller's authority.
+      Removes the authenticator and recovery codes, revokes every session of the account and is audited. 409
+      `mfa_not_enrolled` when there is nothing to reset."
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/UserId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/AdminUser
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/AdminUser
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+roleRequests:
+  get:
+    tags:
+      - platform-administration
+    operationId: listPlatformRoleRequests
+    summary: Platform role requests
+    description:
+      'Bearer-authenticated. Needs the platform permission `platform_roles.decide` (roles re-read from
+      the database on every call, never from the token), a verified email, and a session that completed MFA
+      (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator, `mfa_required` for
+      a session without MFA. Filter by `status` (default: all).'
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/Limit
+      - $ref: ../identity-providers.yaml#/components/parameters/Cursor
+      - name: status
+        in: query
+        required: false
+        description: Only requests in this status.
+        schema:
+          type: string
+          enum:
+            - Pending
+            - Approved
+            - Rejected
+            - Cancelled
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/PlatformRoleRequestPage
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/PlatformRoleRequestPage
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  post:
+    tags:
+      - platform-administration
+    operationId: createPlatformRoleRequest
+    summary: Request a platform role grant or revocation
+    description:
+      'Bearer-authenticated. Needs the platform permission `platform_roles.request` (roles re-read from
+      the database on every call, never from the token), a verified email, and a session that completed MFA
+      (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator, `mfa_required` for
+      a session without MFA. Platform roles change only through a request approved by a different Super Admin
+      (ADR-0003 items 5 and 7). Nobody requests, approves or rejects a change for themselves. A grant needs a
+      target with a verified email. One pending request per account and role (409). Nothing changes until
+      approval. Audited.'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../identity-providers.yaml#/components/schemas/CreatePlatformRoleRequest
+          example:
+            targetUserId: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+            action: grant
+            role: Admin
+            reason: Second reviewer for provider applications.
+    responses:
+      '201':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/PlatformRoleRequest
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/PlatformRoleRequest
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+roleRequestApprove:
+  post:
+    tags:
+      - platform-administration
+    operationId: approvePlatformRoleRequest
+    summary: Approve and apply a role request
+    description:
+      "Bearer-authenticated. Needs the platform permission `platform_roles.decide` (roles re-read from
+      the database on every call, never from the token), a verified email, and a session that completed MFA
+      (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator, `mfa_required` for
+      a session without MFA. Platform roles change only through a request approved by a different Super Admin
+      (ADR-0003 items 5 and 7). Nobody requests, approves or rejects a change for themselves. Applies the
+      change, bumps the target's `authz_ver` and writes the audit record in one transaction. Revoking the last
+      active Super Admin is refused (409 `last_super_admin`)."
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/RoleRequestId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/PlatformRoleRequest
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/PlatformRoleRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+roleRequestReject:
+  post:
+    tags:
+      - platform-administration
+    operationId: rejectPlatformRoleRequest
+    summary: Reject a role request
+    description:
+      'Bearer-authenticated. Needs the platform permission `platform_roles.decide` (roles re-read from
+      the database on every call, never from the token), a verified email, and a session that completed MFA
+      (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator, `mfa_required` for
+      a session without MFA. Platform roles change only through a request approved by a different Super Admin
+      (ADR-0003 items 5 and 7). Nobody requests, approves or rejects a change for themselves. Audited.'
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/RoleRequestId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/PlatformRoleRequest
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/PlatformRoleRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+roleRequestCancel:
+  post:
+    tags:
+      - platform-administration
+    operationId: cancelPlatformRoleRequest
+    summary: Cancel one's own pending role request
+    description:
+      'Bearer-authenticated. Needs the platform permission `platform_roles.request` (roles re-read from
+      the database on every call, never from the token), a verified email, and a session that completed MFA
+      (ADR-0008): 403 `mfa_enrollment_required` until the account enrolls an authenticator, `mfa_required` for
+      a session without MFA. Only the requester. Audited.'
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/RoleRequestId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../identity-providers.yaml#/components/schemas/PlatformRoleRequest
+            examples:
+              success:
+                $ref: ../identity-providers.yaml#/components/examples/PlatformRoleRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../identity-providers.yaml#/components/responses/StateConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError

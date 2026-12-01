@@ -21,7 +21,6 @@ fusha/
 ├── frontend/             Flutter pub workspace (Melos config in pubspec.yaml)
 │   ├── apps/customer_app/  apps/management_dashboard/
 │   ├── packages/app_core/ design_system/ shared_models/ shared_services/ shared_widgets/
-│   ├── tools/check_ui_text.dart
 │   └── DESIGN.md
 └── docs/                 product, backend domain rules, ADRs, phase reports
 ```
@@ -53,5 +52,5 @@ Phase 0 and Phase 1 reports keep the paths they were written with. Read them wit
 | `apps/*` | `frontend/apps/*` (`customer_mobile` is now `customer_app`) |
 | `packages/*` | `frontend/packages/*` |
 | `pubspec.yaml`, `pubspec.lock` (workspace and Melos) | `frontend/pubspec.yaml`, `frontend/pubspec.lock` |
-| `tool/check_ui_text.dart` | `frontend/tools/check_ui_text.dart` |
+| `tool/check_ui_text.dart` | removed (deleted by the owner on 2026-12-01; no replacement) |
 | `DESIGN.md` | `frontend/DESIGN.md` |

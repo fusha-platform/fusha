@@ -3,11 +3,19 @@
  * `request`: the request was not acceptable (validation).
  * `authentication`: the caller's credentials could not be verified.
  * `authorization`: the caller is known but not allowed (for example, account state).
+ * `not_found`: the resource does not exist or is not visible to the caller.
+ * `rate_limited`: too many attempts; retry later.
  * `business`: a business rule prevented the transition.
  * `operational`: infrastructure or concurrency failure; retryability is explicit.
  */
 export type ApplicationErrorCategory =
-  'request' | 'authentication' | 'authorization' | 'business' | 'operational';
+  | 'request'
+  | 'authentication'
+  | 'authorization'
+  | 'not_found'
+  | 'rate_limited'
+  | 'business'
+  | 'operational';
 
 export type ApplicationErrorOptions = Readonly<{
   code: string;

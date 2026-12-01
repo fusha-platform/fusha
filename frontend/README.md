@@ -11,8 +11,7 @@ A Dart pub workspace with Melos. The workspace members and Melos scripts are def
 
 ```bash
 dart run melos bootstrap
-dart format --output=none --set-exit-if-changed apps packages tools
-dart run tools/check_ui_text.dart     # l10n completeness, no emoji
+dart format --output=none --set-exit-if-changed apps packages
 dart run melos run analyze_dart
 dart run melos run analyze_flutter
 dart run melos run test_dart

@@ -67,10 +67,23 @@ describe('validateEnvironment', () => {
       SWAGGER_ENABLED: 'false',
       CORS_ORIGINS: 'https://dashboard.example',
       AUTH_JWT_PRIVATE_KEY: 'configured',
+      MFA_ENCRYPTION_KEY: Buffer.alloc(32, 1).toString('base64'),
     };
 
     it('accepts a complete configuration', () => {
       expect(() => validateEnvironment(deployed)).not.toThrow();
+    });
+
+    it('requires a 32-byte MFA encryption key', () => {
+      expect(() => validateEnvironment({ ...deployed, MFA_ENCRYPTION_KEY: '' })).toThrow(
+        /MFA_ENCRYPTION_KEY/,
+      );
+      expect(() =>
+        validateEnvironment({
+          ...deployed,
+          MFA_ENCRYPTION_KEY: Buffer.alloc(16).toString('base64'),
+        }),
+      ).toThrow(/32 bytes/);
     });
 
     it('requires a signing key, a Secure cookie and https origins', () => {

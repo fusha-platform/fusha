@@ -42,10 +42,7 @@ jobs:
         run: dart run melos bootstrap
 
       - name: Check Dart formatting
-        run: dart format --output=none --set-exit-if-changed apps packages tools
-
-      - name: Check UI text (l10n completeness, no emoji)
-        run: dart run tools/check_ui_text.dart
+        run: dart format --output=none --set-exit-if-changed apps packages
 
       - name: Analyze pure Dart packages
         run: dart run melos run analyze_dart

@@ -8,3 +8,5 @@ process.env.CORS_ORIGINS ??= 'http://localhost:8080';
 
 process.env.OUTBOX_DISPATCHER_ENABLED ??= 'false';
 process.env.MANAGEMENT_COOKIE_SECURE ??= 'false';
+// A fixed, test-only key: TOTP secrets survive across test app instances.
+process.env.MFA_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString('base64');
