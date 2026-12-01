@@ -369,6 +369,7 @@ model Organization {
   memberships Membership[]
   branches    Branch[]
   application ProviderApplication?
+  activities  Activity[]
 
   @@map("organizations")
 }
@@ -456,6 +457,134 @@ model ProviderApplicationReview {
 
   @@index([applicationId, createdAt])
   @@map("provider_application_reviews")
+}
+
+// ---------------------------------------------------------------------------------------------
+// catalog (Phase 3): provider-owned activities, their version history and localized content.
+// Publication, moderation and categories are not modelled yet.
+
+/// Only drafts exist until the publication and moderation statuses are approved.
+enum ActivityStatus {
+  Draft
+}
+
+/// A provider-owned activity. Its content lives in versions; this row holds identity and state.
+model Activity {
+  id             String         @id @default(uuid()) @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  status         ActivityStatus @default(Draft)
+  /// Number of the newest version. Versions are numbered 1, 2, ... per activity.
+  currentVersion Int            @map("current_version")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  versions     ActivityVersion[]
+
+  @@index([organizationId, createdAt])
+  @@map("activities")
+}
+
+/// One stored state of an activity's content. Append-only: the migration rejects UPDATE and
+/// DELETE, so an edit always adds a version and never overwrites an earlier one. The content
+/// itself is per locale, in `activity_localizations`.
+model ActivityVersion {
+  id            String   @id @default(uuid()) @db.Uuid
+  activityId    String   @map("activity_id") @db.Uuid
+  versionNumber Int      @map("version_number")
+  createdById   String   @map("created_by_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  activity      Activity                  @relation(fields: [activityId], references: [id], onDelete: Restrict)
+  localizations ActivityLocalization[]
+  categories    ActivityVersionCategory[]
+
+  @@unique([activityId, versionNumber])
+  @@map("activity_versions")
+}
+
+enum ActivityCategoryStatus {
+  Active
+  Disabled
+}
+
+/// A platform-managed activity category (Events, Experiences, ...). New categories are rows, never
+/// a schema change. A Disabled category cannot be newly assigned and does not count as a valid
+/// Primary Category for publication; existing assignments keep pointing at it.
+model ActivityCategory {
+  id        String                 @id @default(uuid()) @db.Uuid
+  /// Stable key, for example `events`. The last-resort display name when no translation exists.
+  code      String                 @unique
+  status    ActivityCategoryStatus @default(Active)
+  createdAt DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  assignments  ActivityVersionCategory[]
+  translations ActivityCategoryTranslation[]
+
+  @@map("activity_categories")
+}
+
+/// The display name of a category in one locale of the registry. Names are data: a new category or
+/// a new locale is new rows, never a schema change.
+model ActivityCategoryTranslation {
+  categoryId String @map("category_id") @db.Uuid
+  locale     String
+  name       String
+
+  category      ActivityCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  catalogLocale CatalogLocale    @relation(fields: [locale], references: [code], onDelete: Restrict)
+
+  @@id([categoryId, locale])
+  @@map("activity_category_translations")
+}
+
+enum ActivityCategoryRole {
+  Primary
+  Secondary
+}
+
+/// The categories of one version. A category appears at most once per version (primary key), so
+/// the Primary Category is never also a Secondary one; at most one Primary per version (partial
+/// unique index in the migration). Append-only, like the versions.
+model ActivityVersionCategory {
+  versionId  String               @map("version_id") @db.Uuid
+  categoryId String               @map("category_id") @db.Uuid
+  role       ActivityCategoryRole
+
+  version  ActivityVersion  @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  category ActivityCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@id([versionId, categoryId])
+  @@map("activity_version_categories")
+}
+
+/// Locales in which activity content is written: BCP 47 tags such as `ar-PS` or `en`. A new
+/// language or dialect is a new row, never a schema change. The rows marked
+/// `requiredForPublication` are the locales an activity needs content in before publication.
+model CatalogLocale {
+  code                   String  @id
+  requiredForPublication Boolean @default(false) @map("required_for_publication")
+
+  localizations        ActivityLocalization[]
+  categoryTranslations ActivityCategoryTranslation[]
+
+  @@map("catalog_locales")
+}
+
+/// The content of one version in one locale. Every version holds all of its locales, so editing
+/// one locale copies the others unchanged into the new version. Append-only, like the versions.
+model ActivityLocalization {
+  versionId   String  @map("version_id") @db.Uuid
+  locale      String
+  title       String
+  description String?
+
+  version       ActivityVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  catalogLocale CatalogLocale   @relation(fields: [locale], references: [code], onDelete: Restrict)
+
+  @@id([versionId, locale])
+  @@map("activity_localizations")
 }
 
 // ---------------------------------------------------------------------------------------------

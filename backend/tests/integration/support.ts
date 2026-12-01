@@ -27,8 +27,8 @@ export interface AuthTestApp {
   dispatcher: OutboxDispatcher;
   sent: EmailMessage[];
   googleTokens: Map<string, GoogleIdentity>;
-  /** Delivers queued outbox email and returns the token from the newest message to `to`. */
-  deliverAndTakeToken(to: string): Promise<string>;
+  /** Matched by link, not recency alone: one dispatch batch may send its emails in any order. */
+  deliverAndTakeToken(to: string, link: 'verify-email' | 'reset-password'): Promise<string>;
   close(): Promise<void>;
 }
 
@@ -54,11 +54,12 @@ export async function createAuthTestApp(): Promise<AuthTestApp> {
     dispatcher,
     sent,
     googleTokens,
-    async deliverAndTakeToken(to: string): Promise<string> {
+    async deliverAndTakeToken(to, link) {
       await dispatcher.dispatchBatch();
-      const message = sent.filter((m) => m.to === to).at(-1);
-      const token = /token=([A-Za-z0-9_-]+)/.exec(message?.text ?? '')?.[1];
-      if (!token) throw new Error(`no token email for ${to}`);
+      const pattern = new RegExp(`/${link}\\?token=([A-Za-z0-9_-]+)`);
+      const message = sent.filter((m) => m.to === to && pattern.test(m.text)).at(-1);
+      const token = pattern.exec(message?.text ?? '')?.[1];
+      if (!token) throw new Error(`no ${link} email for ${to}`);
       return decodeURIComponent(token);
     },
     close: () => app.close(),

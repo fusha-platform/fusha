@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fusha Management API
-  version: 1.3.0
+  version: 1.6.0
   summary: REST contract between the Management Dashboard web application and the Fusha backend.
   description: |
     Source of truth for the Fusha Management API (ADR-0001, ADR-0006). Its product endpoints live under `/api/v1/management`.
@@ -18,7 +18,7 @@ info:
     - Errors are RFC 9457 Problem Details with a stable `code` (ADR-0005), registered in `backend/contracts/errors/error-codes.yaml`.
     - Successful responses return the resource directly. There is no success envelope (ADR-0005).
     - JSON field names are camelCase. Timestamps are ISO 8601 UTC.
-    - `X-Request-Id` is echoed on every response. `Accept-Language` selects localized content once localized endpoints exist.
+    - `X-Request-Id` is echoed on every response. `Accept-Language` selects the language of server-provided names (activity categories).
     - Every non-public operation requires a Bearer access token for the `management` audience. The server is authoritative for authorization (ADR-0004).
     - The refresh token is only ever the HttpOnly `fusha_mgmt_rt` cookie. Operations that set, read or clear it require
       the `X-CSRF-Protection: 1` header and an exact allowed `Origin`. The dashboard and the API are always same-site (D-A1).
@@ -48,6 +48,8 @@ tags:
     description: Organization members, invitations and their lifecycle. FROZEN (Phase 2).
   - name: platform-administration
     description: Platform Admin Dashboard, provider review, account state and platform roles. FROZEN (Phase 2).
+  - name: activities
+    description: Provider Dashboard, activity drafts, their localized content, categories and version history. Organization-scoped authorization (Phase 3).
 paths:
   /health/live:
     $ref: './shared/paths/health.yaml#/liveness'
@@ -149,6 +151,22 @@ paths:
     $ref: './management/paths/mfa.yaml#/disable'
   /api/v1/management/admin/users/{userId}/mfa/reset:
     $ref: './management/paths/admin.yaml#/userMfaReset'
+  /api/v1/management/providers/{organizationId}/activities:
+    $ref: './management/paths/activities.yaml#/activities'
+  /api/v1/management/providers/{organizationId}/activities/{activityId}:
+    $ref: './management/paths/activities.yaml#/activity'
+  /api/v1/management/providers/{organizationId}/activities/{activityId}/localizations/{locale}:
+    $ref: './management/paths/activities.yaml#/activityLocalization'
+  /api/v1/management/providers/{organizationId}/activities/{activityId}/publication-readiness:
+    $ref: './management/paths/activities.yaml#/activityPublicationReadiness'
+  /api/v1/management/providers/{organizationId}/activities/{activityId}/categories/primary:
+    $ref: './management/paths/activities.yaml#/activityPrimaryCategory'
+  /api/v1/management/providers/{organizationId}/activities/{activityId}/categories/secondary/{categoryId}:
+    $ref: './management/paths/activities.yaml#/activitySecondaryCategory'
+  /api/v1/management/providers/{organizationId}/activity-categories:
+    $ref: './management/paths/activities.yaml#/activityCategoryCatalog'
+  /api/v1/management/providers/{organizationId}/activities/{activityId}/versions:
+    $ref: './management/paths/activities.yaml#/activityVersions'
 components:
   securitySchemes:
     bearerAuth:

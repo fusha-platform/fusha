@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
+import { CatalogModule } from '../../../../packages/modules/catalog';
 import { ProvidersModule } from '../../../../packages/modules/providers';
+import { ActivitiesController } from './activities.controller';
+import { ActivityCategoriesController } from './activity-categories.controller';
 import { OrganizationPermissionGuard } from './organization-permission.guard';
 import { OrganizationsController } from './organizations.controller';
 
@@ -12,8 +15,8 @@ import { OrganizationsController } from './organizations.controller';
  * Platform Admin routes.
  */
 @Module({
-  imports: [ProvidersModule],
-  controllers: [OrganizationsController],
+  imports: [ProvidersModule, CatalogModule],
+  controllers: [OrganizationsController, ActivitiesController, ActivityCategoriesController],
   providers: [OrganizationPermissionGuard],
 })
 export class ProviderApiModule {}

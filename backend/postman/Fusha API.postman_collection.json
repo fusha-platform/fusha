@@ -9050,6 +9050,2614 @@
       ]
     },
     {
+      "name": "Activities",
+      "item": [
+        {
+          "name": "Activities of the organization",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "management",
+                "providers",
+                "{{organizationId}}",
+                "activities"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Page size (API-08 interim rule). Default 20, maximum 100."
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Opaque `nextCursor` from the previous page. Lists are newest first."
+                }
+              ]
+            },
+            "description": "`listActivities` — Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.read` (Owner and Staff). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission gets 403. Newest first, each with the content of its newest version in every locale it has. Read-only; available while the organization is suspended."
+          },
+          "response": [
+            {
+              "name": "200 Success.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Page size (API-08 interim rule). Default 20, maximum 100."
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Opaque `nextCursor` from the previous page. Lists are newest first."
+                    }
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b\",\n      \"organizationId\": \"3f1c2b7e-8d4a-4c1e-9b2f-6a7d8e9f0a1b\",\n      \"status\": \"Draft\",\n      \"versionNumber\": 3,\n      \"localizations\": [\n        {\n          \"locale\": \"ar-PS\",\n          \"title\": \"شروق الشمس في وادي القلط\"\n        },\n        {\n          \"locale\": \"en\",\n          \"title\": \"Sunrise hike in Wadi Qelt\"\n        }\n      ],\n      \"primaryCategory\": {\n        \"id\": \"4a5b6c7d-8e9f-4a0b-9c1d-2e3f4a5b6c7d\",\n        \"code\": \"experiences\",\n        \"name\": \"تجارب\",\n        \"nameLocale\": \"ar-PS\",\n        \"status\": \"Active\"\n      },\n      \"secondaryCategories\": [],\n      \"createdAt\": \"2026-12-01T09:00:00.000Z\",\n      \"updatedAt\": \"2026-12-01T09:45:00.000Z\"\n    }\n  ],\n  \"nextCursor\": null\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Page size (API-08 interim rule). Default 20, maximum 100."
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Opaque `nextCursor` from the previous page. Lists are newest first."
+                    }
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Page size (API-08 interim rule). Default 20, maximum 100."
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Opaque `nextCursor` from the previous page. Lists are newest first."
+                    }
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The caller is a member of the organization but the role does not hold the permission, or the organization is suspended.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Page size (API-08 interim rule). Default 20, maximum 100."
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Opaque `nextCursor` from the previous page. Lists are newest first."
+                    }
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"forbidden\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "404 The resource does not exist or is not visible to the caller.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Page size (API-08 interim rule). Default 20, maximum 100."
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Opaque `nextCursor` from the previous page. Lists are newest first."
+                    }
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"code\": \"not_found\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"items\",\"nextCursor\"]));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start an activity draft",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "management",
+                "providers",
+                "{{organizationId}}",
+                "activities"
+              ]
+            },
+            "description": "`createActivity` — Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.manage` (Owner only). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission, or any member while the organization is suspended, gets 403. Creates the activity in `Draft` with version 1, holding the given locales. A draft may leave required locales empty. Every locale must be in the catalog locale registry (400 `unsupported_locale`). The organization comes from the path only. Not idempotent, each call creates a new activity. Audited (`activity.created`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"localizations\": [\n    {\n      \"locale\": \"en\",\n      \"title\": \"Sunrise hike in Wadi Qelt\",\n      \"description\": \"A guided morning walk from Jericho to St. George's Monastery.\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Success.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities"
+                  ]
+                }
+              },
+              "status": "201",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b\",\n  \"organizationId\": \"3f1c2b7e-8d4a-4c1e-9b2f-6a7d8e9f0a1b\",\n  \"status\": \"Draft\",\n  \"versionNumber\": 3,\n  \"localizations\": [\n    {\n      \"locale\": \"ar-PS\",\n      \"title\": \"شروق الشمس في وادي القلط\"\n    },\n    {\n      \"locale\": \"en\",\n      \"title\": \"Sunrise hike in Wadi Qelt\",\n      \"description\": \"A guided morning walk from Jericho to St. George's Monastery.\"\n    }\n  ],\n  \"primaryCategory\": {\n    \"id\": \"4a5b6c7d-8e9f-4a0b-9c1d-2e3f4a5b6c7d\",\n    \"code\": \"experiences\",\n    \"name\": \"تجارب\",\n    \"nameLocale\": \"ar-PS\",\n    \"status\": \"Active\"\n  },\n  \"secondaryCategories\": [\n    {\n      \"id\": \"5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e\",\n      \"code\": \"sports\",\n      \"name\": \"رياضة\",\n      \"nameLocale\": \"ar-PS\",\n      \"status\": \"Active\"\n    }\n  ],\n  \"createdAt\": \"2026-12-01T09:00:00.000Z\",\n  \"updatedAt\": \"2026-12-01T09:45:00.000Z\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request fails validation (`validation_failed`, `unknown_field`), or names a locale that",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"unsupported_locale\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The caller is a member of the organization but the role does not hold the permission, or the organization is suspended.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"forbidden\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "404 The resource does not exist or is not visible to the caller.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"code\": \"not_found\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"id\",\"organizationId\",\"status\",\"versionNumber\",\"localizations\",\"secondaryCategories\",\"createdAt\",\"updatedAt\"]));",
+                  "  pm.environment.set('activityId', json.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "An activity with its newest content",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "management",
+                "providers",
+                "{{organizationId}}",
+                "activities",
+                "{{activityId}}"
+              ]
+            },
+            "description": "`getActivity` — Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.read` (Owner and Staff). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission gets 403. The activity must belong to this organization (404 otherwise)."
+          },
+          "response": [
+            {
+              "name": "200 Success.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b\",\n  \"organizationId\": \"3f1c2b7e-8d4a-4c1e-9b2f-6a7d8e9f0a1b\",\n  \"status\": \"Draft\",\n  \"versionNumber\": 3,\n  \"localizations\": [\n    {\n      \"locale\": \"ar-PS\",\n      \"title\": \"شروق الشمس في وادي القلط\"\n    },\n    {\n      \"locale\": \"en\",\n      \"title\": \"Sunrise hike in Wadi Qelt\",\n      \"description\": \"A guided morning walk from Jericho to St. George's Monastery.\"\n    }\n  ],\n  \"primaryCategory\": {\n    \"id\": \"4a5b6c7d-8e9f-4a0b-9c1d-2e3f4a5b6c7d\",\n    \"code\": \"experiences\",\n    \"name\": \"تجارب\",\n    \"nameLocale\": \"ar-PS\",\n    \"status\": \"Active\"\n  },\n  \"secondaryCategories\": [\n    {\n      \"id\": \"5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e\",\n      \"code\": \"sports\",\n      \"name\": \"رياضة\",\n      \"nameLocale\": \"ar-PS\",\n      \"status\": \"Active\"\n    }\n  ],\n  \"createdAt\": \"2026-12-01T09:00:00.000Z\",\n  \"updatedAt\": \"2026-12-01T09:45:00.000Z\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The caller is a member of the organization but the role does not hold the permission, or the organization is suspended.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"forbidden\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "404 The resource does not exist or is not visible to the caller.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"code\": \"not_found\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"id\",\"organizationId\",\"status\",\"versionNumber\",\"localizations\",\"secondaryCategories\",\"createdAt\",\"updatedAt\"]));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace one locale's draft content",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/localizations/{{locale}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "management",
+                "providers",
+                "{{organizationId}}",
+                "activities",
+                "{{activityId}}",
+                "localizations",
+                "{{locale}}"
+              ]
+            },
+            "description": "`updateActivityLocalization` — Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.manage` (Owner only). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission, or any member while the organization is suspended, gets 403. The activity must belong to this organization (404 otherwise) and the locale must be in the catalog locale registry (400 `unsupported_locale`). Adds or replaces the content of this locale only. It is stored as the next version, which keeps every other locale exactly as it was; earlier versions are never changed. Idempotent, content identical to what the locale already holds stores nothing and returns the activity as it is. Concurrent edits, of the same or different locales, are serialized and each builds on the newest version. Audited (`activity.updated`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"شروق الشمس في وادي القلط\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Success.",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/localizations/{{locale}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "localizations",
+                    "{{locale}}"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b\",\n  \"organizationId\": \"3f1c2b7e-8d4a-4c1e-9b2f-6a7d8e9f0a1b\",\n  \"status\": \"Draft\",\n  \"versionNumber\": 3,\n  \"localizations\": [\n    {\n      \"locale\": \"ar-PS\",\n      \"title\": \"شروق الشمس في وادي القلط\"\n    },\n    {\n      \"locale\": \"en\",\n      \"title\": \"Sunrise hike in Wadi Qelt\",\n      \"description\": \"A guided morning walk from Jericho to St. George's Monastery.\"\n    }\n  ],\n  \"primaryCategory\": {\n    \"id\": \"4a5b6c7d-8e9f-4a0b-9c1d-2e3f4a5b6c7d\",\n    \"code\": \"experiences\",\n    \"name\": \"تجارب\",\n    \"nameLocale\": \"ar-PS\",\n    \"status\": \"Active\"\n  },\n  \"secondaryCategories\": [\n    {\n      \"id\": \"5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e\",\n      \"code\": \"sports\",\n      \"name\": \"رياضة\",\n      \"nameLocale\": \"ar-PS\",\n      \"status\": \"Active\"\n    }\n  ],\n  \"createdAt\": \"2026-12-01T09:00:00.000Z\",\n  \"updatedAt\": \"2026-12-01T09:45:00.000Z\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request fails validation (`validation_failed`, `unknown_field`), or names a locale that",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/localizations/{{locale}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "localizations",
+                    "{{locale}}"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"unsupported_locale\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/localizations/{{locale}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "localizations",
+                    "{{locale}}"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The caller is a member of the organization but the role does not hold the permission, or the organization is suspended.",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/localizations/{{locale}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "localizations",
+                    "{{locale}}"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"forbidden\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "404 The resource does not exist or is not visible to the caller.",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/localizations/{{locale}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "localizations",
+                    "{{locale}}"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"code\": \"not_found\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"id\",\"organizationId\",\"status\",\"versionNumber\",\"localizations\",\"secondaryCategories\",\"createdAt\",\"updatedAt\"]));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Whether the activity meets every publication requirement",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/publication-readiness",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "management",
+                "providers",
+                "{{organizationId}}",
+                "activities",
+                "{{activityId}}",
+                "publication-readiness"
+              ]
+            },
+            "description": "`getActivityPublicationReadiness` — Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.read` (Owner and Staff). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission gets 403. The activity must belong to this organization (404 otherwise). Checks the newest version against every current publication requirement, which is content in each locale the catalog locale registry requires and one Primary Category that is Active. Read-only, it changes no state and publishes nothing."
+          },
+          "response": [
+            {
+              "name": "200 Success.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/publication-readiness",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "publication-readiness"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"activityId\": \"6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b\",\n  \"versionNumber\": 3,\n  \"ready\": false,\n  \"requiredLocales\": [\n    \"ar-JO\",\n    \"ar-PS\",\n    \"ar-SA\",\n    \"en\"\n  ],\n  \"missingLocales\": [\n    \"ar-JO\",\n    \"ar-SA\"\n  ],\n  \"hasValidPrimaryCategory\": true\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/publication-readiness",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "publication-readiness"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/publication-readiness",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "publication-readiness"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The caller is a member of the organization but the role does not hold the permission, or the organization is suspended.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/publication-readiness",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "publication-readiness"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"forbidden\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "404 The resource does not exist or is not visible to the caller.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/publication-readiness",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "publication-readiness"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"code\": \"not_found\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"activityId\",\"versionNumber\",\"ready\",\"requiredLocales\",\"missingLocales\",\"hasValidPrimaryCategory\"]));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set the Primary Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/primary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "management",
+                "providers",
+                "{{organizationId}}",
+                "activities",
+                "{{activityId}}",
+                "categories",
+                "primary"
+              ]
+            },
+            "description": "`setActivityPrimaryCategory` — Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.manage` (Owner only). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission, or any member while the organization is suspended, gets 403. The activity must belong to this organization (404 otherwise). Makes the category the Primary Category, replacing the current one. The category must exist (400 `unknown_category`), be Active (409 `category_disabled`) and not already be a Secondary Category (409 `duplicate_category`). Setting the current Primary Category again stores nothing, even if it was disabled since. Stored as the next version, which keeps every locale and every Secondary Category exactly as they were, including disabled ones. Concurrent edits are serialized. Audited (`activity.updated`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{categoryId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Success.",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/primary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "primary"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b\",\n  \"organizationId\": \"3f1c2b7e-8d4a-4c1e-9b2f-6a7d8e9f0a1b\",\n  \"status\": \"Draft\",\n  \"versionNumber\": 3,\n  \"localizations\": [\n    {\n      \"locale\": \"ar-PS\",\n      \"title\": \"شروق الشمس في وادي القلط\"\n    },\n    {\n      \"locale\": \"en\",\n      \"title\": \"Sunrise hike in Wadi Qelt\",\n      \"description\": \"A guided morning walk from Jericho to St. George's Monastery.\"\n    }\n  ],\n  \"primaryCategory\": {\n    \"id\": \"4a5b6c7d-8e9f-4a0b-9c1d-2e3f4a5b6c7d\",\n    \"code\": \"experiences\",\n    \"name\": \"تجارب\",\n    \"nameLocale\": \"ar-PS\",\n    \"status\": \"Active\"\n  },\n  \"secondaryCategories\": [\n    {\n      \"id\": \"5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e\",\n      \"code\": \"sports\",\n      \"name\": \"رياضة\",\n      \"nameLocale\": \"ar-PS\",\n      \"status\": \"Active\"\n    }\n  ],\n  \"createdAt\": \"2026-12-01T09:00:00.000Z\",\n  \"updatedAt\": \"2026-12-01T09:45:00.000Z\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request fails validation (`validation_failed`, `unknown_field`), or names a category",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/primary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "primary"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"unknown_category\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/primary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "primary"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The caller is a member of the organization but the role does not hold the permission, or the organization is suspended.",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/primary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "primary"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"forbidden\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "404 The resource does not exist or is not visible to the caller.",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/primary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "primary"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"code\": \"not_found\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "409 The category is disabled and cannot be newly assigned (`category_disabled`), or it is",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/primary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "primary"
+                  ]
+                }
+              },
+              "status": "409",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"code\": \"category_disabled\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"id\",\"organizationId\",\"status\",\"versionNumber\",\"localizations\",\"secondaryCategories\",\"createdAt\",\"updatedAt\"]));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove the Primary Category",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/primary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "management",
+                "providers",
+                "{{organizationId}}",
+                "activities",
+                "{{activityId}}",
+                "categories",
+                "primary"
+              ]
+            },
+            "description": "`removeActivityPrimaryCategory` — Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.manage` (Owner only). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission, or any member while the organization is suspended, gets 403. The activity must belong to this organization (404 otherwise). Removes the Primary Category whatever its status; this is how a disabled one is dropped. A draft may have none. Stored as the next version, which keeps everything else; without a Primary Category it stores nothing. Audited (`activity.updated`)."
+          },
+          "response": [
+            {
+              "name": "200 Success.",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/primary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "primary"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b\",\n  \"organizationId\": \"3f1c2b7e-8d4a-4c1e-9b2f-6a7d8e9f0a1b\",\n  \"status\": \"Draft\",\n  \"versionNumber\": 3,\n  \"localizations\": [\n    {\n      \"locale\": \"ar-PS\",\n      \"title\": \"شروق الشمس في وادي القلط\"\n    },\n    {\n      \"locale\": \"en\",\n      \"title\": \"Sunrise hike in Wadi Qelt\",\n      \"description\": \"A guided morning walk from Jericho to St. George's Monastery.\"\n    }\n  ],\n  \"primaryCategory\": {\n    \"id\": \"4a5b6c7d-8e9f-4a0b-9c1d-2e3f4a5b6c7d\",\n    \"code\": \"experiences\",\n    \"name\": \"تجارب\",\n    \"nameLocale\": \"ar-PS\",\n    \"status\": \"Active\"\n  },\n  \"secondaryCategories\": [\n    {\n      \"id\": \"5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e\",\n      \"code\": \"sports\",\n      \"name\": \"رياضة\",\n      \"nameLocale\": \"ar-PS\",\n      \"status\": \"Active\"\n    }\n  ],\n  \"createdAt\": \"2026-12-01T09:00:00.000Z\",\n  \"updatedAt\": \"2026-12-01T09:45:00.000Z\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/primary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "primary"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/primary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "primary"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The caller is a member of the organization but the role does not hold the permission, or the organization is suspended.",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/primary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "primary"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"forbidden\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "404 The resource does not exist or is not visible to the caller.",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/primary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "primary"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"code\": \"not_found\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"id\",\"organizationId\",\"status\",\"versionNumber\",\"localizations\",\"secondaryCategories\",\"createdAt\",\"updatedAt\"]));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add a Secondary Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/secondary/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "management",
+                "providers",
+                "{{organizationId}}",
+                "activities",
+                "{{activityId}}",
+                "categories",
+                "secondary",
+                "{{categoryId}}"
+              ]
+            },
+            "description": "`addActivitySecondaryCategory` — Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.manage` (Owner only). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission, or any member while the organization is suspended, gets 403. The activity must belong to this organization (404 otherwise). The category must exist (400 `unknown_category`), be Active (409 `category_disabled`) and not be the Primary Category (409 `duplicate_category`). Adding a category that is already a Secondary Category stores nothing, even if it was disabled since; a disabled category that was removed can never be added back. Stored as the next version, which keeps everything else. Concurrent edits are serialized. Audited (`activity.updated`)."
+          },
+          "response": [
+            {
+              "name": "200 Success.",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/secondary/{{categoryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "secondary",
+                    "{{categoryId}}"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b\",\n  \"organizationId\": \"3f1c2b7e-8d4a-4c1e-9b2f-6a7d8e9f0a1b\",\n  \"status\": \"Draft\",\n  \"versionNumber\": 3,\n  \"localizations\": [\n    {\n      \"locale\": \"ar-PS\",\n      \"title\": \"شروق الشمس في وادي القلط\"\n    },\n    {\n      \"locale\": \"en\",\n      \"title\": \"Sunrise hike in Wadi Qelt\",\n      \"description\": \"A guided morning walk from Jericho to St. George's Monastery.\"\n    }\n  ],\n  \"primaryCategory\": {\n    \"id\": \"4a5b6c7d-8e9f-4a0b-9c1d-2e3f4a5b6c7d\",\n    \"code\": \"experiences\",\n    \"name\": \"تجارب\",\n    \"nameLocale\": \"ar-PS\",\n    \"status\": \"Active\"\n  },\n  \"secondaryCategories\": [\n    {\n      \"id\": \"5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e\",\n      \"code\": \"sports\",\n      \"name\": \"رياضة\",\n      \"nameLocale\": \"ar-PS\",\n      \"status\": \"Active\"\n    }\n  ],\n  \"createdAt\": \"2026-12-01T09:00:00.000Z\",\n  \"updatedAt\": \"2026-12-01T09:45:00.000Z\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request fails validation (`validation_failed`, `unknown_field`), or names a category",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/secondary/{{categoryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "secondary",
+                    "{{categoryId}}"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"unknown_category\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/secondary/{{categoryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "secondary",
+                    "{{categoryId}}"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The caller is a member of the organization but the role does not hold the permission, or the organization is suspended.",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/secondary/{{categoryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "secondary",
+                    "{{categoryId}}"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"forbidden\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "404 The resource does not exist or is not visible to the caller.",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/secondary/{{categoryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "secondary",
+                    "{{categoryId}}"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"code\": \"not_found\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "409 The category is disabled and cannot be newly assigned (`category_disabled`), or it is",
+              "originalRequest": {
+                "method": "PUT",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/secondary/{{categoryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "secondary",
+                    "{{categoryId}}"
+                  ]
+                }
+              },
+              "status": "409",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"code\": \"category_disabled\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"id\",\"organizationId\",\"status\",\"versionNumber\",\"localizations\",\"secondaryCategories\",\"createdAt\",\"updatedAt\"]));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove a Secondary Category",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/secondary/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "management",
+                "providers",
+                "{{organizationId}}",
+                "activities",
+                "{{activityId}}",
+                "categories",
+                "secondary",
+                "{{categoryId}}"
+              ]
+            },
+            "description": "`removeActivitySecondaryCategory` — Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.manage` (Owner only). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission, or any member while the organization is suspended, gets 403. The activity must belong to this organization (404 otherwise). Removes the Secondary Category whatever its status; this is how a disabled one is dropped. Stored as the next version, which keeps everything else; a category that is not a Secondary Category stores nothing. Audited (`activity.updated`)."
+          },
+          "response": [
+            {
+              "name": "200 Success.",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/secondary/{{categoryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "secondary",
+                    "{{categoryId}}"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b\",\n  \"organizationId\": \"3f1c2b7e-8d4a-4c1e-9b2f-6a7d8e9f0a1b\",\n  \"status\": \"Draft\",\n  \"versionNumber\": 3,\n  \"localizations\": [\n    {\n      \"locale\": \"ar-PS\",\n      \"title\": \"شروق الشمس في وادي القلط\"\n    },\n    {\n      \"locale\": \"en\",\n      \"title\": \"Sunrise hike in Wadi Qelt\",\n      \"description\": \"A guided morning walk from Jericho to St. George's Monastery.\"\n    }\n  ],\n  \"primaryCategory\": {\n    \"id\": \"4a5b6c7d-8e9f-4a0b-9c1d-2e3f4a5b6c7d\",\n    \"code\": \"experiences\",\n    \"name\": \"تجارب\",\n    \"nameLocale\": \"ar-PS\",\n    \"status\": \"Active\"\n  },\n  \"secondaryCategories\": [\n    {\n      \"id\": \"5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e\",\n      \"code\": \"sports\",\n      \"name\": \"رياضة\",\n      \"nameLocale\": \"ar-PS\",\n      \"status\": \"Active\"\n    }\n  ],\n  \"createdAt\": \"2026-12-01T09:00:00.000Z\",\n  \"updatedAt\": \"2026-12-01T09:45:00.000Z\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/secondary/{{categoryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "secondary",
+                    "{{categoryId}}"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/secondary/{{categoryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "secondary",
+                    "{{categoryId}}"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The caller is a member of the organization but the role does not hold the permission, or the organization is suspended.",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/secondary/{{categoryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "secondary",
+                    "{{categoryId}}"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"forbidden\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "404 The resource does not exist or is not visible to the caller.",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/categories/secondary/{{categoryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "categories",
+                    "secondary",
+                    "{{categoryId}}"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"code\": \"not_found\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"id\",\"organizationId\",\"status\",\"versionNumber\",\"localizations\",\"secondaryCategories\",\"createdAt\",\"updatedAt\"]));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Categories that can be assigned",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activity-categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "management",
+                "providers",
+                "{{organizationId}}",
+                "activity-categories"
+              ]
+            },
+            "description": "`listActivityCategories` — Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.read` (Owner and Staff). Without a membership the answer is 404; a member without the permission gets 403. Every Active category, ordered by code. Categories are platform data, the same for every organization, with names in the caller's `Accept-Language` (fallback `en`, then the code). Disabled categories are not listed; an activity that still has one shows it with its status."
+          },
+          "response": [
+            {
+              "name": "200 Success.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activity-categories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activity-categories"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d\",\n      \"code\": \"events\",\n      \"name\": \"فعاليات\",\n      \"nameLocale\": \"ar-PS\",\n      \"status\": \"Active\"\n    },\n    {\n      \"id\": \"4a5b6c7d-8e9f-4a0b-9c1d-2e3f4a5b6c7d\",\n      \"code\": \"experiences\",\n      \"name\": \"تجارب\",\n      \"nameLocale\": \"ar-PS\",\n      \"status\": \"Active\"\n    },\n    {\n      \"id\": \"5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e\",\n      \"code\": \"sports\",\n      \"name\": \"رياضة\",\n      \"nameLocale\": \"ar-PS\",\n      \"status\": \"Active\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activity-categories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activity-categories"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activity-categories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activity-categories"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The caller is a member of the organization but the role does not hold the permission, or the organization is suspended.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activity-categories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activity-categories"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"forbidden\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "404 The resource does not exist or is not visible to the caller.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activity-categories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activity-categories"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"code\": \"not_found\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"items\"]));",
+                  "  if (json.items.length) pm.environment.set('categoryId', json.items[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Version history, newest first",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/versions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "management",
+                "providers",
+                "{{organizationId}}",
+                "activities",
+                "{{activityId}}",
+                "versions"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Page size (API-08 interim rule). Default 20, maximum 100."
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Opaque `nextCursor` from the previous page. Lists are newest first."
+                }
+              ]
+            },
+            "description": "`listActivityVersions` — Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.read` (Owner and Staff). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission gets 403. The activity must belong to this organization (404 otherwise). Every stored version, highest version number first, with its full content in every locale it had and its author. The cursor is opaque, like every other list."
+          },
+          "response": [
+            {
+              "name": "200 Success.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/versions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "versions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Page size (API-08 interim rule). Default 20, maximum 100."
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Opaque `nextCursor` from the previous page. Lists are newest first."
+                    }
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a\",\n      \"activityId\": \"6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b\",\n      \"versionNumber\": 2,\n      \"localizations\": [\n        {\n          \"locale\": \"ar-PS\",\n          \"title\": \"شروق الشمس في وادي القلط\"\n        },\n        {\n          \"locale\": \"en\",\n          \"title\": \"Sunrise hike in Wadi Qelt\",\n          \"description\": \"A guided morning walk from Jericho to St. George's Monastery.\"\n        }\n      ],\n      \"secondaryCategories\": [],\n      \"createdById\": \"7c9e6679-7425-40de-944b-e07fc1f90ae7\",\n      \"createdAt\": \"2026-12-01T09:30:00.000Z\"\n    },\n    {\n      \"id\": \"0b1c2d3e-4f5a-4b6c-9d7e-8f9a0b1c2d3e\",\n      \"activityId\": \"6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b\",\n      \"versionNumber\": 1,\n      \"localizations\": [\n        {\n          \"locale\": \"en\",\n          \"title\": \"Sunrise hike in Wadi Qelt\",\n          \"description\": \"A guided morning walk from Jericho to St. George's Monastery.\"\n        }\n      ],\n      \"secondaryCategories\": [],\n      \"createdById\": \"7c9e6679-7425-40de-944b-e07fc1f90ae7\",\n      \"createdAt\": \"2026-12-01T09:00:00.000Z\"\n    }\n  ],\n  \"nextCursor\": null\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/versions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "versions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Page size (API-08 interim rule). Default 20, maximum 100."
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Opaque `nextCursor` from the previous page. Lists are newest first."
+                    }
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/versions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "versions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Page size (API-08 interim rule). Default 20, maximum 100."
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Opaque `nextCursor` from the previous page. Lists are newest first."
+                    }
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The caller is a member of the organization but the role does not hold the permission, or the organization is suspended.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/versions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "versions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Page size (API-08 interim rule). Default 20, maximum 100."
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Opaque `nextCursor` from the previous page. Lists are newest first."
+                    }
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"forbidden\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "404 The resource does not exist or is not visible to the caller.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/management/providers/{{organizationId}}/activities/{{activityId}}/versions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "management",
+                    "providers",
+                    "{{organizationId}}",
+                    "activities",
+                    "{{activityId}}",
+                    "versions"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Page size (API-08 interim rule). Default 20, maximum 100."
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true,
+                      "description": "Opaque `nextCursor` from the previous page. Lists are newest first."
+                    }
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"code\": \"not_found\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"items\",\"nextCursor\"]));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Provider Applications",
       "item": [
         {
