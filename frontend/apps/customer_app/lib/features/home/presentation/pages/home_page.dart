@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../l10n/app_localizations.dart';
+import '../../../../generated/l10n.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -13,19 +13,19 @@ class HomePage extends StatelessWidget {
       appBar: AppBar(title: Text(localization.appTitle), centerTitle: true),
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const .all(24),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             children: [
               Text(
                 localization.homeWelcome,
-                textAlign: TextAlign.center,
+                textAlign: .center,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 12),
               Text(
                 localization.homeDescription,
-                textAlign: TextAlign.center,
+                textAlign: .center,
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
             ],

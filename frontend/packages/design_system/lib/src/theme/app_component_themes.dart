@@ -8,9 +8,7 @@ abstract final class AppComponentThemes {
       elevation: WidgetStatePropertyAll(0),
       minimumSize: WidgetStatePropertyAll(Size(double.infinity, 48)),
       shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
-        ),
+        RoundedRectangleBorder(borderRadius: .all(.circular(12))),
       ),
     ),
   );
@@ -19,9 +17,7 @@ abstract final class AppComponentThemes {
     style: ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(double.infinity, 48)),
       shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
-        ),
+        RoundedRectangleBorder(borderRadius: .all(.circular(12))),
       ),
     ),
   );
@@ -30,36 +26,24 @@ abstract final class AppComponentThemes {
     style: ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(0, 44)),
       shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(8)),
-        ),
+        RoundedRectangleBorder(borderRadius: .all(.circular(8))),
       ),
     ),
   );
 
   static const inputDecoration = InputDecorationTheme(
     filled: true,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(12)),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(12)),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(12)),
-    ),
-    errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(12)),
-    ),
-    focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(12)),
-    ),
-    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    border: OutlineInputBorder(borderRadius: .all(.circular(12))),
+    enabledBorder: OutlineInputBorder(borderRadius: .all(.circular(12))),
+    focusedBorder: OutlineInputBorder(borderRadius: .all(.circular(12))),
+    errorBorder: OutlineInputBorder(borderRadius: .all(.circular(12))),
+    focusedErrorBorder: OutlineInputBorder(borderRadius: .all(.circular(12))),
+    contentPadding: .symmetric(horizontal: 16, vertical: 14),
   );
 
   static const card = CardThemeData(
     elevation: 0,
-    margin: EdgeInsets.zero,
-    clipBehavior: Clip.antiAlias,
+    margin: .zero,
+    clipBehavior: .antiAlias,
   );
 }

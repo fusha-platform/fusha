@@ -1,11 +1,12 @@
 import 'package:design_system/design_system.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:localization/generated/l10n.dart';
+import 'package:nerd/nerd.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:route_navigator/go_route_navigator.dart';
 import 'package:shared_services/shared_services.dart';
 
 import 'package:customer_mobile/core/di/injection.dart';
-import 'package:customer_mobile/core/routing/app_router.dart';
-import 'package:customer_mobile/l10n/app_localizations.dart';
+import 'package:customer_mobile/generated/l10n.dart';
 
 class FushaCustomerApp extends StatelessWidget {
   const FushaCustomerApp({super.key});
@@ -30,15 +31,16 @@ class FushaCustomerApp extends StatelessWidget {
             title: 'Fusha',
             debugShowCheckedModeBanner: false,
             locale: locale,
-            supportedLocales: AppLocalizations.supportedLocales,
+            supportedLocales: AppLocalizations.delegate.supportedLocales,
             localizationsDelegates: [
               AppLocalizations.delegate,
+              Translate.delegate,
               ...GlobalMaterialLocalizations.delegates,
             ],
             theme: AppTheme.light(locale: locale),
             darkTheme: AppTheme.dark(locale: locale),
             themeMode: themeMode.themeMode,
-            routerConfig: getIt<AppRouter>().router,
+            routerConfig: getIt<GoRouteNavigator>().routerConfig,
           );
         },
       ),

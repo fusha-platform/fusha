@@ -10,7 +10,7 @@ class AppTextField extends StatelessWidget {
     super.key,
     this.controller,
     this.focusNode,
-    this.type = AppTextFieldType.text,
+    this.type = .text,
     this.label,
     this.hintText,
     this.helperText,
@@ -28,7 +28,7 @@ class AppTextField extends StatelessWidget {
     this.minLines,
     this.maxLength,
     this.textInputAction,
-    this.textCapitalization = TextCapitalization.none,
+    this.textCapitalization = .none,
     this.inputFormatters,
     this.autocorrect = true,
     this.enableSuggestions = true,
@@ -70,11 +70,11 @@ class AppTextField extends StatelessWidget {
   final bool obscureText;
   TextInputType get _keyboardType {
     return switch (type) {
-      AppTextFieldType.text => TextInputType.text,
-      AppTextFieldType.email => TextInputType.emailAddress,
-      AppTextFieldType.number => TextInputType.number,
-      AppTextFieldType.phone => TextInputType.phone,
-      AppTextFieldType.multiline => TextInputType.multiline,
+      .text => .text,
+      .email => .emailAddress,
+      .number => .number,
+      .phone => .phone,
+      .multiline => .multiline,
     };
   }
 
@@ -86,8 +86,8 @@ class AppTextField extends StatelessWidget {
     final isMultiline = type == AppTextFieldType.multiline;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
       children: [
         if (label != null) ...[
           Text(
@@ -135,23 +135,23 @@ class AppTextField extends StatelessWidget {
                 ? colors.surfaceContainerHighest.withValues(alpha: 0.35)
                 : colors.surfaceContainerHighest.withValues(alpha: 0.15),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
+              borderRadius: .circular(AppRadius.md),
               borderSide: BorderSide(color: colors.outlineVariant),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
+              borderRadius: .circular(AppRadius.md),
               borderSide: BorderSide(color: colors.outlineVariant),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
+              borderRadius: .circular(AppRadius.md),
               borderSide: BorderSide(color: colors.primary, width: 1.5),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
+              borderRadius: .circular(AppRadius.md),
               borderSide: BorderSide(color: colors.error),
             ),
             focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
+              borderRadius: .circular(AppRadius.md),
               borderSide: BorderSide(color: colors.error, width: 1.5),
             ),
           ),

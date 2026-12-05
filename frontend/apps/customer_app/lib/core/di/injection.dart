@@ -1,21 +1,30 @@
-import 'package:get_it/get_it.dart';
+import 'package:needle/needle.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:monitoring/tracker.dart';
+import 'package:route_navigator/go_route_navigator.dart';
 import 'package:shared_services/shared_services.dart';
 
-import '../../l10n/app_localizations.dart';
+import '../../generated/l10n.dart';
 import '../routing/app_router.dart';
 
-final GetIt getIt = GetIt.instance;
+final GetIt getIt = .instance;
 
 /// The app default until the user chooses (Arabic, the launch-market language).
-const Locale defaultAppLocale = Locale('ar');
+const Locale defaultAppLocale = .new('ar');
 
 /// Registers app-wide dependencies.
 ///
 /// Tests pass an [InMemoryPreferenceStore] so they never touch device storage.
 void configureDependencies({PreferenceStore? preferenceStore}) {
-  if (!getIt.isRegistered<AppRouter>()) {
-    getIt.registerLazySingleton<AppRouter>(AppRouter.new);
+  installMergedMessageLookup();
+  if (!getIt.isRegistered<Tracker>()) {
+    getIt.registerSingleton<Tracker>(Tracker(const FushaTracking()));
+  }
+  if (!getIt.isRegistered<GoRouteNavigator>()) {
+    getIt.registerLazySingleton<GoRouteNavigator>(
+      createAppNavigator,
+      dispose: (navigator) => navigator.dispose(),
+    );
   }
   if (!getIt.isRegistered<PreferenceStore>()) {
     getIt.registerLazySingleton<PreferenceStore>(
@@ -31,7 +40,7 @@ void configureDependencies({PreferenceStore? preferenceStore}) {
   if (!getIt.isRegistered<LocalePreferenceCubit>()) {
     getIt.registerLazySingleton<LocalePreferenceCubit>(
       () => LocalePreferenceCubit(
-        supportedLocales: AppLocalizations.supportedLocales,
+        supportedLocales: AppLocalizations.delegate.supportedLocales,
         defaultLocale: defaultAppLocale,
         store: getIt<PreferenceStore>(),
       ),

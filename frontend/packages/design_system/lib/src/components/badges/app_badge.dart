@@ -6,11 +6,11 @@ class AppBadge extends StatelessWidget {
   const AppBadge({
     super.key,
     required this.label,
-    this.type = AppBadgeType.neutral,
+    this.type = .neutral,
     this.icon,
     this.backgroundColor,
     this.foregroundColor,
-    this.padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    this.padding = const .symmetric(horizontal: 10, vertical: 5),
     this.fontSize = 12,
     this.iconSize = 14,
   });
@@ -31,13 +31,13 @@ class AppBadge extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return switch (type) {
-      AppBadgeType.primary => scheme.primary,
-      AppBadgeType.secondary => scheme.secondary,
-      AppBadgeType.success => colors.success,
-      AppBadgeType.warning => colors.warning,
-      AppBadgeType.error => colors.error,
-      AppBadgeType.info => colors.info,
-      AppBadgeType.neutral => colors.secondaryText,
+      .primary => scheme.primary,
+      .secondary => scheme.secondary,
+      .success => colors.success,
+      .warning => colors.warning,
+      .error => colors.error,
+      .info => colors.info,
+      .neutral => colors.secondaryText,
     };
   }
 
@@ -49,10 +49,10 @@ class AppBadge extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: backgroundColor ?? foreground.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: .circular(999),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           if (icon != null) ...[
             Icon(icon, size: iconSize, color: foreground),
@@ -63,7 +63,7 @@ class AppBadge extends StatelessWidget {
             style: TextStyle(
               color: foreground,
               fontSize: fontSize,
-              fontWeight: FontWeight.w600,
+              fontWeight: .w600,
             ),
           ),
         ],

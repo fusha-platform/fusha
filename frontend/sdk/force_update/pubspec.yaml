@@ -1,0 +1,34 @@
+name: force_update
+description: Apps force update solution
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ">=2.16.1 <3.0.0"
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  firebase_cluster:
+    path: ../firebase_cluster
+
+  needle:
+    path: ../../sdk/needle
+
+  picasso:
+    path: ../../sdk/picasso
+
+  mockito: ^5.1.0
+
+  material_ui: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+  build_runner: ^2.4.6
+
+flutter:
+  uses-material-design: true

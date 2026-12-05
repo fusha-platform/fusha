@@ -2,7 +2,6 @@ import 'package:design_system/src/components/cards/app_action_card.dart';
 import 'package:design_system/src/components/cards/app_card.dart';
 import 'package:design_system/src/components/cards/app_card_footer.dart';
 import 'package:design_system/src/components/cards/app_card_header.dart';
-import 'package:design_system/src/components/cards/app_card_type.dart';
 import 'package:design_system/src/components/cards/app_info_card.dart';
 import 'package:design_system/src/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +12,7 @@ Widget buildTestWidget(Widget child) {
     theme: AppTheme.light(locale: const Locale('en')),
     home: Scaffold(
       body: SingleChildScrollView(
-        child: Padding(padding: const EdgeInsets.all(16), child: child),
+        child: Padding(padding: const .all(16), child: child),
       ),
     ),
   );
@@ -56,10 +55,7 @@ void main() {
     testWidgets('supports outlined type', (tester) async {
       await tester.pumpWidget(
         buildTestWidget(
-          const AppCard(
-            type: AppCardType.outlined,
-            child: Text('Outlined Card'),
-          ),
+          const AppCard(type: .outlined, child: Text('Outlined Card')),
         ),
       );
 
@@ -70,10 +66,7 @@ void main() {
     testWidgets('supports elevated type', (tester) async {
       await tester.pumpWidget(
         buildTestWidget(
-          const AppCard(
-            type: AppCardType.elevated,
-            child: Text('Elevated Card'),
-          ),
+          const AppCard(type: .elevated, child: Text('Elevated Card')),
         ),
       );
 

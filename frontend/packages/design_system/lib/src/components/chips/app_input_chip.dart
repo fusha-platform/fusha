@@ -31,9 +31,7 @@ class AppInputChip extends StatelessWidget {
       backgroundColor: backgroundColor ?? colors.elevatedSurface,
       disabledColor: colors.disabled.withValues(alpha: 0.12),
       side: BorderSide(color: colors.border),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.full),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.full)),
       labelStyle: TextStyle(
         color: enabled ? colors.primaryText : colors.disabled,
       ),

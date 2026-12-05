@@ -98,7 +98,7 @@ class _AppShimmerState extends State<AppShimmer>
         final position = -1 + (_controller.value * 3);
 
         return ShaderMask(
-          blendMode: BlendMode.srcATop,
+          blendMode: .srcATop,
           shaderCallback: (bounds) {
             return LinearGradient(
               begin: Alignment(position - 1, 0),

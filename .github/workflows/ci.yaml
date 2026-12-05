@@ -20,6 +20,7 @@ jobs:
   analyze-and-test:
     name: Analyze & Test
     runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
 
     defaults:
       run:
@@ -27,7 +28,9 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -40,6 +43,11 @@ jobs:
 
       - name: Bootstrap workspace
         run: dart run melos bootstrap
+
+      - name: Generate localizations
+        run: |
+          dart pub global activate intl_utils 2.8.17
+          dart run melos run l10n
 
       - name: Check Dart formatting
         run: dart format --output=none --set-exit-if-changed apps packages

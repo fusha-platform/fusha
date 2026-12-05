@@ -25,7 +25,7 @@ class AppInfoCard extends StatelessWidget {
     this.iconColor,
     this.valueColor,
     this.trailing,
-    this.type = AppCardType.filled,
+    this.type = .filled,
     this.onTap,
   });
 
@@ -38,7 +38,7 @@ class AppInfoCard extends StatelessWidget {
       type: type,
       onTap: onTap,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           AppCardHeader(
             title: title,
@@ -51,7 +51,7 @@ class AppInfoCard extends StatelessWidget {
             value,
             style: textTheme.headlineLarge?.copyWith(
               color: valueColor ?? colors.primaryText,
-              fontWeight: FontWeight.w700,
+              fontWeight: .w700,
             ),
           ),
           if (subtitle != null) ...[

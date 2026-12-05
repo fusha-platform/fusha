@@ -7,8 +7,8 @@ enum AppThemeMode {
 
   /// The Flutter [ThemeMode] for this preference.
   ThemeMode get themeMode => switch (this) {
-    AppThemeMode.light => ThemeMode.light,
-    AppThemeMode.dark => ThemeMode.dark,
-    AppThemeMode.system => ThemeMode.system,
+    .light => .light,
+    .dark => .dark,
+    .system => .system,
   };
 }

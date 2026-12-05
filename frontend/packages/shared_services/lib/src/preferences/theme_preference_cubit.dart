@@ -1,5 +1,5 @@
 import 'package:design_system/design_system.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:nerd/nerd.dart';
 
 import 'preference_store.dart';
 
@@ -8,7 +8,7 @@ import 'preference_store.dart';
 /// Extension point: adaptive weather and season behavior (P0-OD-42) will be added as a
 /// separate input to theme resolution. It must never override an explicit choice made here.
 final class ThemePreferenceCubit extends Cubit<AppThemeMode> {
-  ThemePreferenceCubit(this._store) : super(AppThemeMode.system);
+  ThemePreferenceCubit(this._store) : super(.system);
 
   static const storageKey = 'fusha.preferences.themeMode';
 

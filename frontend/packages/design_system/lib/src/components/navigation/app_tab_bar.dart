@@ -10,7 +10,7 @@ class AppTabBar extends StatelessWidget implements PreferredSizeWidget {
     this.labelColor,
     this.unselectedLabelColor,
     this.dividerColor,
-    this.indicatorSize = TabBarIndicatorSize.label,
+    this.indicatorSize = .label,
     this.labelPadding,
   });
 
@@ -25,7 +25,7 @@ class AppTabBar extends StatelessWidget implements PreferredSizeWidget {
   final EdgeInsetsGeometry? labelPadding;
 
   @override
-  Size get preferredSize => const Size.fromHeight(48);
+  Size get preferredSize => const .fromHeight(48);
 
   @override
   Widget build(BuildContext context) {

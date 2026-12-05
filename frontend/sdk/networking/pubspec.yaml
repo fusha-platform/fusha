@@ -1,0 +1,45 @@
+name: networking
+description: A new Flutter package project.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ">=2.19.0 <4.0.0"
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  dio: ^5.11.1
+  http: ^1.6.0
+  socket_io_client: ^3.1.2
+  crypto: ^3.0.8
+
+  googleapis: ^19.0.0
+  googleapis_auth: ^2.3.7
+
+  curl_logger_dio_interceptor: ^1.0.0
+  dio_smart_retry: ^7.0.1
+  dio_cache_interceptor: ^4.0.7
+
+  needle:
+    path: ../needle
+
+  picasso:
+    path: ../picasso
+
+  nerd:
+    path: ../nerd
+
+  route_navigator:
+    path: ../route_navigator
+
+  localization:
+    path: ../localization
+
+  material_ui: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

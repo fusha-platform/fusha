@@ -21,7 +21,7 @@ class AppActionCard extends StatelessWidget {
     this.description,
     this.trailing,
     this.iconColor,
-    this.type = AppCardType.filled,
+    this.type = .filled,
   });
 
   @override
@@ -42,13 +42,13 @@ class AppActionCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: .start,
               children: [
                 Text(
                   title,
                   style: textTheme.titleMedium?.copyWith(
                     color: colors.primaryText,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: .w600,
                   ),
                 ),
                 if (description != null) ...[

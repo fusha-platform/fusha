@@ -152,7 +152,7 @@ void main() {
                     context: context,
                     title: 'Success',
                     message: 'Your changes were saved.',
-                    type: AppDialogType.success,
+                    type: .success,
                   );
                 },
                 child: const Text('Open'),
@@ -254,7 +254,7 @@ void main() {
                     title: 'Delete account',
                     message: 'Are you sure?',
                     isDestructive: true,
-                    type: AppDialogType.error,
+                    type: .error,
                     confirmLabel: 'Delete',
                   );
                 },

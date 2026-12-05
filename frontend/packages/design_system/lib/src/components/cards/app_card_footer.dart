@@ -8,8 +8,8 @@ class AppCardFooter extends StatelessWidget {
   const AppCardFooter({
     super.key,
     required this.child,
-    this.alignment = MainAxisAlignment.end,
-    this.padding = const EdgeInsets.only(top: 16),
+    this.alignment = .end,
+    this.padding = const .only(top: 16),
   });
 
   @override

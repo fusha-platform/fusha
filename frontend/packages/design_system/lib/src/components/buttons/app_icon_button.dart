@@ -35,14 +35,14 @@ class AppIconButton extends StatelessWidget {
       duration: AppMotion.duration(context, AppMotionDurations.normal),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: .circular(AppRadius.md),
         border: borderColor == null ? null : Border.all(color: borderColor!),
       ),
       child: IconButton(
         onPressed: onPressed,
         tooltip: tooltip,
-        constraints: BoxConstraints.tightFor(width: size, height: size),
-        padding: EdgeInsets.zero,
+        constraints: .tightFor(width: size, height: size),
+        padding: .zero,
         iconSize: iconSize,
         color: foregroundColor ?? colors.onSurface,
         icon: Icon(icon),

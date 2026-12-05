@@ -18,11 +18,11 @@ class AppStatusBadge extends StatelessWidget {
 
   AppBadgeType get _badgeType {
     return switch (status) {
-      AppStatus.active => AppBadgeType.success,
-      AppStatus.pending => AppBadgeType.warning,
-      AppStatus.rejected => AppBadgeType.error,
-      AppStatus.inactive => AppBadgeType.neutral,
-      AppStatus.completed => AppBadgeType.info,
+      .active => .success,
+      .pending => .warning,
+      .rejected => .error,
+      .inactive => .neutral,
+      .completed => .info,
     };
   }
 

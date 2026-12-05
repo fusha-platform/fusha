@@ -5,9 +5,9 @@ class AppLoading extends StatelessWidget {
   const AppLoading({
     super.key,
     this.message,
-    this.size = AppProgressSize.large,
+    this.size = .large,
     this.color,
-    this.mainAxisSize = MainAxisSize.min,
+    this.mainAxisSize = .min,
     this.spacing = 12,
   });
 
@@ -26,7 +26,7 @@ class AppLoading extends StatelessWidget {
       label: message ?? 'Loading',
       child: Column(
         mainAxisSize: mainAxisSize,
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: .center,
         children: [
           AppCircularProgress(
             size: size,
@@ -37,7 +37,7 @@ class AppLoading extends StatelessWidget {
             SizedBox(height: spacing),
             Text(
               message!,
-              textAlign: TextAlign.center,
+              textAlign: .center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

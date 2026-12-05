@@ -1,5 +1,4 @@
 import 'package:design_system/src/components/text_fields/app_text_field.dart';
-import 'package:design_system/src/components/text_fields/app_text_field_type.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,7 +34,7 @@ void main() {
     testWidgets('supports email keyboard type', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(body: AppTextField(type: AppTextFieldType.email)),
+          home: Scaffold(body: AppTextField(type: .email)),
         ),
       );
 
@@ -47,7 +46,7 @@ void main() {
     testWidgets('supports multiline input', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(body: AppTextField(type: AppTextFieldType.multiline)),
+          home: Scaffold(body: AppTextField(type: .multiline)),
         ),
       );
 

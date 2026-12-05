@@ -1,23 +1,16 @@
-import 'package:go_router/go_router.dart';
-
 import 'package:management_dashboard/features/foundation/presentation/pages/foundation_page.dart';
+import 'package:route_navigator/go_route_navigator.dart';
 
-class DashboardRouter {
-  DashboardRouter()
-    : router = GoRouter(
-        initialLocation: '/',
-        routes: [
-          GoRoute(
-            path: '/',
-            name: 'foundation',
-            builder: (context, state) => const FoundationPage(),
-          ),
-        ],
-      );
-
-  final GoRouter router;
-
-  void dispose() {
-    router.dispose();
-  }
+GoRouteNavigator createDashboardNavigator() {
+  final navigator = GoRouteNavigator();
+  return navigator..setRoutes(
+    initialLocation: '/',
+    routes: [
+      NavRoute(
+        path: '/',
+        name: 'foundation',
+        builder: (context) => const FoundationPage(),
+      ),
+    ],
+  );
 }

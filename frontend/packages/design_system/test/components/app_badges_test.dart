@@ -84,9 +84,7 @@ void main() {
   group('AppStatusBadge', () {
     testWidgets('renders status label', (tester) async {
       await tester.pumpWidget(
-        buildTestWidget(
-          const AppStatusBadge(label: 'Active', status: AppStatus.active),
-        ),
+        buildTestWidget(const AppStatusBadge(label: 'Active', status: .active)),
       );
 
       expect(find.text('Active'), findsOneWidget);
@@ -107,7 +105,7 @@ void main() {
         buildTestWidget(
           const AppStatusBadge(
             label: 'Completed',
-            status: AppStatus.completed,
+            status: .completed,
             icon: Icons.done,
           ),
         ),

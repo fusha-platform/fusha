@@ -19,7 +19,7 @@ The package must remain focused on shared service responsibilities.
 
 The following do not belong here:
 
-- Firebase-specific implementations. Firebase is used only for FCM, which will get its own integration when the notifications domain is scheduled.
+- Firebase-specific implementations. Firebase is used only for FCM, through the SDK's `firebase_cluster`, when the notifications domain is scheduled.
 - Feature-specific services, which belong inside their respective features.
 - UI components and widgets, which belong in `shared_widgets` or `design_system`.
 - Business logic and domain-specific rules, which belong in their respective
@@ -29,12 +29,14 @@ The following do not belong here:
 
 | Area | Contents |
 |---|---|
-| `src/network/` | `ApiClient` (dio) for the Fusha REST API `/api/v1`: base-URL configuration (`ApiConfig`, `--dart-define=API_BASE_URL`), `X-Request-Id`, `Accept-Language` and Bearer headers, RFC 9457 Problem Details parsing, and mapping to `app_core` failures with the stable `code`. No feature logic. |
-| `src/preferences/` | `ThemePreferenceCubit` (system/light/dark) and `LocalePreferenceCubit` (only locales the app ships), persisted through `PreferenceStore`. Non-sensitive data only; tokens never go here. |
+| `src/network/` | `ApiClient` for the Fusha REST API `/api/v1`, on the SDK `networking` `APIClient`: base-URL configuration (`ApiConfig`, `--dart-define=API_BASE_URL`), `X-Request-Id`, `Accept-Language` and Bearer headers added through `addInterceptor`, RFC 9457 Problem Details parsing, and mapping of the SDK's `RemoteFailure` to `app_core` failures with the stable `code`. No feature logic. |
+| `src/localization/` | `installMergedMessageLookup()`: lets the app's generated localizations and the SDK's `Translate` serve the same locale. |
+| `src/monitoring/` | `FushaTracking`, the configuration for the SDK `monitoring` `Tracker` (no provider approved yet). |
+| `src/preferences/` | `ThemePreferenceCubit` (system/light/dark) and `LocalePreferenceCubit` (only locales the app ships), on the SDK's `nerd`, persisted through `PreferenceStore` on the SDK's `local_storage`. Non-sensitive data only; tokens never go here. |
 
 ## Dependencies
 
-`app_core`, `design_system` (for `AppThemeMode`), `dio`, `flutter_bloc`, `shared_preferences`.
+`app_core`, `design_system` (for `AppThemeMode`), and the SDK packages `networking`, `nerd`, `local_storage`, `localization` and `monitoring`.
 
 ## Structure
 

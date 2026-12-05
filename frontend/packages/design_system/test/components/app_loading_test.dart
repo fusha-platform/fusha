@@ -128,7 +128,7 @@ void main() {
           const AppSkeleton(
             width: 100,
             height: 40,
-            shape: AppSkeletonShape.rectangle,
+            shape: .rectangle,
             animate: false,
           ),
         ),
@@ -150,7 +150,7 @@ void main() {
           const AppSkeleton(
             width: 48,
             height: 48,
-            shape: AppSkeletonShape.circle,
+            shape: .circle,
             animate: false,
           ),
         ),

@@ -9,7 +9,7 @@ class AppNavigationBar extends StatelessWidget {
     required this.onItemSelected,
     this.backgroundColor,
     this.indicatorColor,
-    this.labelBehavior = NavigationDestinationLabelBehavior.alwaysShow,
+    this.labelBehavior = .alwaysShow,
     this.height,
     this.elevation = 0,
   }) : assert(items.length >= 2),

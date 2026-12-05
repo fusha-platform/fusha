@@ -23,7 +23,7 @@ class AppLinearProgress extends StatelessWidget {
     final theme = Theme.of(context);
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
+      borderRadius: .circular(borderRadius),
       child: LinearProgressIndicator(
         value: value,
         color: color ?? theme.colorScheme.primary,

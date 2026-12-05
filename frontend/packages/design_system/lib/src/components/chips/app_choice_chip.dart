@@ -51,12 +51,10 @@ class AppChoiceChip<T> extends StatelessWidget {
         disabledColor: colors.disabled.withValues(alpha: 0.12),
         showCheckmark: false,
         side: BorderSide(color: selected ? colorScheme.primary : colors.border),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.full),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.full)),
         labelStyle: TextStyle(
           color: enabled ? foregroundColor : colors.disabled,
-          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          fontWeight: selected ? .w600 : .w400,
         ),
       ),
     );

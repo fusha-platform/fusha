@@ -13,7 +13,7 @@ class AppPasswordField extends StatefulWidget {
     this.validator,
     this.onChanged,
     this.enabled = true,
-    this.textInputAction = TextInputAction.next,
+    this.textInputAction = .next,
   });
 
   final TextEditingController? controller;

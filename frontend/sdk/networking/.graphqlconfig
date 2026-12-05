@@ -1,0 +1,12 @@
+{
+  "name": "addName",
+  "schemaPath": "name_schema.json",
+  "extensions": {
+    "endpoints": {
+      "Default": {
+        "url": "Add url graphql",
+        "introspect": true
+      }
+    }
+  }
+}

@@ -2,11 +2,7 @@
 ///
 /// The base URL comes from `--dart-define=API_BASE_URL=...`. It never contains secrets.
 final class ApiConfig {
-  ApiConfig({
-    required Uri baseUrl,
-    this.connectTimeout = const Duration(seconds: 10),
-    this.receiveTimeout = const Duration(seconds: 30),
-  }) : baseUrl = _validated(baseUrl);
+  ApiConfig({required Uri baseUrl}) : baseUrl = _validated(baseUrl);
 
   /// Reads `API_BASE_URL`, falling back to the local backend from `backend/docker/compose.yaml`.
   factory ApiConfig.fromEnvironment() {
@@ -14,15 +10,13 @@ final class ApiConfig {
       'API_BASE_URL',
       defaultValue: 'http://localhost:3000',
     );
-    return ApiConfig(baseUrl: Uri.parse(value));
+    return ApiConfig(baseUrl: .parse(value));
   }
 
   /// Path prefix of the versioned product API (ADR-0001).
   static const String apiPath = '/api/v1';
 
   final Uri baseUrl;
-  final Duration connectTimeout;
-  final Duration receiveTimeout;
 
   /// The base URL of the versioned API, for example `https://host/api/v1`.
   String get apiBaseUrl => '${baseUrl.toString()}$apiPath';

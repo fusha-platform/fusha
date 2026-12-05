@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_text_field.dart';
-import 'app_text_field_type.dart';
 
 class AppSearchField extends StatefulWidget {
   const AppSearchField({
@@ -85,7 +84,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
     return AppTextField(
       controller: _controller,
       focusNode: widget.focusNode,
-      type: AppTextFieldType.text,
+      type: .text,
       hintText: widget.hintText,
       prefixIcon: Icons.search,
       suffixIcon: _controller.text.isEmpty ? null : Icons.close,
@@ -93,7 +92,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       enabled: widget.enabled,
-      textInputAction: TextInputAction.search,
+      textInputAction: .search,
     );
   }
 }

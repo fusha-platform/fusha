@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 abstract final class AppFontWeights {
   AppFontWeights._();
 
-  static const FontWeight regular = FontWeight.w400;
-  static const FontWeight medium = FontWeight.w500;
-  static const FontWeight semiBold = FontWeight.w600;
-  static const FontWeight bold = FontWeight.w700;
+  static const FontWeight regular = .w400;
+  static const FontWeight medium = .w500;
+  static const FontWeight semiBold = .w600;
+  static const FontWeight bold = .w700;
 }

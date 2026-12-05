@@ -5,11 +5,11 @@ import 'package:shared_services/shared_services.dart';
 
 final class FailingStore implements PreferenceStore {
   @override
-  Future<String?> read(String key) => Future.error(StateError('unavailable'));
+  Future<String?> read(String key) => .error(StateError('unavailable'));
 
   @override
   Future<void> write(String key, String value) =>
-      Future.error(StateError('unavailable'));
+      .error(StateError('unavailable'));
 }
 
 void main() {
@@ -30,7 +30,7 @@ void main() {
     test('persists an explicit selection', () async {
       final store = InMemoryPreferenceStore();
       final cubit = ThemePreferenceCubit(store);
-      await cubit.select(AppThemeMode.light);
+      await cubit.select(.light);
 
       expect(cubit.state, AppThemeMode.light);
       expect(await store.read(ThemePreferenceCubit.storageKey), 'light');
@@ -46,7 +46,7 @@ void main() {
 
       final failing = ThemePreferenceCubit(FailingStore());
       await failing.load();
-      await failing.select(AppThemeMode.dark);
+      await failing.select(.dark);
       expect(failing.state, AppThemeMode.dark);
 
       await invalid.close();

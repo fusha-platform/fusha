@@ -31,7 +31,7 @@ class AppNotificationBadge extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Stack(
-      clipBehavior: Clip.none,
+      clipBehavior: .none,
       children: [
         child,
         if (_shouldShow)
@@ -41,25 +41,25 @@ class AppNotificationBadge extends StatelessWidget {
             child: IgnorePointer(
               child: Container(
                 constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                padding: const .symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(
                   color: backgroundColor ?? theme.colorScheme.error,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: .circular(999),
                   border: Border.all(
                     color: theme.colorScheme.surface,
                     width: 1.5,
                   ),
                 ),
-                alignment: Alignment.center,
+                alignment: .center,
                 child: Text(
                   _label,
                   style: TextStyle(
                     color: foregroundColor ?? theme.colorScheme.onError,
                     fontSize: 10,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: .w700,
                     height: 1,
                   ),
-                  textAlign: TextAlign.center,
+                  textAlign: .center,
                 ),
               ),
             ),

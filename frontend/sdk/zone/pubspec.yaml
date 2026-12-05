@@ -1,0 +1,38 @@
+name: zone
+description: Package for zones, maps and math.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: '>=2.18.0 <3.0.0'
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  point_in_polygon: ^1.0.0
+
+  geocoding: ^5.0.1
+  geolocator: ^14.1.2
+
+  polyline_codec: ^0.1.6
+
+  picasso:
+    path: ../picasso
+
+  route_navigator:
+    path: ../route_navigator
+
+  localization:
+    path: ../localization
+
+  material_ui: any
+dev_dependencies:
+  test: ^1.24.3
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

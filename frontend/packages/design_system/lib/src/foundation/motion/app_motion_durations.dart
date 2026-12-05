@@ -2,14 +2,14 @@ abstract final class AppMotionDurations {
   AppMotionDurations._();
 
   /// Quick feedback: buttons and small interactions.
-  static const Duration fast = Duration(milliseconds: 150);
+  static const Duration fast = .new(milliseconds: 150);
 
   /// Standard transitions: loading and error states.
-  static const Duration normal = Duration(milliseconds: 200);
+  static const Duration normal = .new(milliseconds: 200);
 
   /// Page transitions and larger UI changes.
-  static const Duration medium = Duration(milliseconds: 250);
+  static const Duration medium = .new(milliseconds: 250);
 
   /// Delay between consecutive list items.
-  static const Duration stagger = Duration(milliseconds: 40);
+  static const Duration stagger = .new(milliseconds: 40);
 }

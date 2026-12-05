@@ -21,21 +21,21 @@ class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
     required this.child,
-    this.type = AppCardType.filled,
-    this.padding = const EdgeInsets.all(16),
+    this.type = .filled,
+    this.padding = const .all(16),
     this.margin,
     this.backgroundColor,
     this.borderColor,
     this.borderRadius,
     this.onTap,
-    this.clipBehavior = Clip.antiAlias,
+    this.clipBehavior = .antiAlias,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
 
-    final radius = borderRadius ?? BorderRadius.circular(AppRadius.lg);
+    final radius = borderRadius ?? .circular(AppRadius.lg);
 
     final decoration = BoxDecoration(
       color: backgroundColor ?? colors.surface,
@@ -44,7 +44,7 @@ class AppCard extends StatelessWidget {
           ? Border.all(color: borderColor ?? colors.border)
           : null,
       boxShadow: switch (type) {
-        AppCardType.elevated => AppShadows.medium,
+        .elevated => AppShadows.medium,
         _ => null,
       },
     );

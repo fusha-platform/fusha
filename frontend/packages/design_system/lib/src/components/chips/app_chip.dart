@@ -17,11 +17,11 @@ class AppChip extends StatelessWidget {
   const AppChip({
     super.key,
     required this.label,
-    this.type = AppChipType.neutral,
+    this.type = .neutral,
     this.icon,
     this.backgroundColor,
     this.foregroundColor,
-    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    this.padding = const .symmetric(horizontal: 12, vertical: 6),
     this.fontSize = 12,
     this.iconSize = 14,
   });
@@ -31,17 +31,17 @@ class AppChip extends StatelessWidget {
 
     return backgroundColor ??
         switch (type) {
-          AppChipType.primary => Theme.of(
+          .primary => Theme.of(
             context,
           ).colorScheme.primary.withValues(alpha: 0.12),
-          AppChipType.secondary => Theme.of(
+          .secondary => Theme.of(
             context,
           ).colorScheme.secondary.withValues(alpha: 0.12),
-          AppChipType.success => colors.success.withValues(alpha: 0.12),
-          AppChipType.warning => colors.warning.withValues(alpha: 0.12),
-          AppChipType.error => colors.error.withValues(alpha: 0.12),
-          AppChipType.info => colors.info.withValues(alpha: 0.12),
-          AppChipType.neutral => colors.elevatedSurface,
+          .success => colors.success.withValues(alpha: 0.12),
+          .warning => colors.warning.withValues(alpha: 0.12),
+          .error => colors.error.withValues(alpha: 0.12),
+          .info => colors.info.withValues(alpha: 0.12),
+          .neutral => colors.elevatedSurface,
         };
   }
 
@@ -50,13 +50,13 @@ class AppChip extends StatelessWidget {
 
     return foregroundColor ??
         switch (type) {
-          AppChipType.primary => Theme.of(context).colorScheme.primary,
-          AppChipType.secondary => Theme.of(context).colorScheme.secondary,
-          AppChipType.success => colors.success,
-          AppChipType.warning => colors.warning,
-          AppChipType.error => colors.error,
-          AppChipType.info => colors.info,
-          AppChipType.neutral => colors.primaryText,
+          .primary => Theme.of(context).colorScheme.primary,
+          .secondary => Theme.of(context).colorScheme.secondary,
+          .success => colors.success,
+          .warning => colors.warning,
+          .error => colors.error,
+          .info => colors.info,
+          .neutral => colors.primaryText,
         };
   }
 
@@ -68,10 +68,10 @@ class AppChip extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: _backgroundColor(context),
-        borderRadius: BorderRadius.circular(AppRadius.full),
+        borderRadius: .circular(AppRadius.full),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           if (icon != null) ...[
             Icon(icon, size: iconSize, color: foreground),
@@ -82,7 +82,7 @@ class AppChip extends StatelessWidget {
             style: TextStyle(
               fontSize: fontSize,
               color: foreground,
-              fontWeight: FontWeight.w500,
+              fontWeight: .w500,
             ),
           ),
         ],

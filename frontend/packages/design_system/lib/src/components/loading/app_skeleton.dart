@@ -8,7 +8,7 @@ class AppSkeleton extends StatelessWidget {
     super.key,
     this.width,
     this.height = 16,
-    this.shape = AppSkeletonShape.rounded,
+    this.shape = .rounded,
     this.borderRadius = 8,
     this.color,
     this.highlightColor,
@@ -36,11 +36,9 @@ class AppSkeleton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: baseColor,
-          shape: shape == AppSkeletonShape.circle
-              ? BoxShape.circle
-              : BoxShape.rectangle,
+          shape: shape == AppSkeletonShape.circle ? .circle : .rectangle,
           borderRadius: shape == AppSkeletonShape.rounded
-              ? BorderRadius.circular(borderRadius)
+              ? .circular(borderRadius)
               : null,
         ),
       ),
