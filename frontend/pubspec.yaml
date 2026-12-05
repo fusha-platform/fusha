@@ -39,7 +39,7 @@ melos:
 
     l10n:
       description: Generate app localizations with the SDK localization workflow (intl_utils, imports through package:localization).
-      run: dart run melos exec --scope="customer_mobile" --scope="management_dashboard" -- "dart pub global run intl_utils:generate && dart run ../../tool/sdk_l10n_imports.dart && dart format lib/generated"
+      run: cd sdk/localization && dart pub global run intl_utils:generate && cd ../.. && dart run melos exec --scope="customer_mobile" --scope="management_dashboard" -- "dart pub global run intl_utils:generate && dart run ../../tool/sdk_l10n_imports.dart && dart format lib/generated"
 
     format:
       description: Format the entire workspace.
