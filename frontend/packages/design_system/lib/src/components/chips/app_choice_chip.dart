@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../foundation/motion/app_motion.dart';
+import '../../foundation/motion/app_motion_curves.dart';
 import '../../foundation/motion/app_motion_durations.dart';
 import '../../foundation/radius/app_radius.dart';
 import '../../theme/extensions/app_theme_extensions.dart';
@@ -36,7 +37,7 @@ class AppChoiceChip<T> extends StatelessWidget {
 
     return AnimatedContainer(
       duration: AppMotion.duration(context, AppMotionDurations.normal),
-      curve: AppMotion.curve(context, Curves.easeInOut),
+      curve: AppMotion.curve(context, AppMotionCurves.standard),
       child: ChoiceChip(
         label: Text(label),
         selected: selected,
@@ -52,7 +53,7 @@ class AppChoiceChip<T> extends StatelessWidget {
         showCheckmark: false,
         side: BorderSide(color: selected ? colorScheme.primary : colors.border),
         shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.full)),
-        labelStyle: TextStyle(
+        labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
           color: enabled ? foregroundColor : colors.disabled,
           fontWeight: selected ? .w600 : .w400,
         ),

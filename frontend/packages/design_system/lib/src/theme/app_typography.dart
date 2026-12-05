@@ -10,6 +10,7 @@ abstract final class AppTypography {
 
     return AppTextStyles.build(
       fontFamily: isArabic ? AppFontFamilies.arabic : AppFontFamilies.english,
+      isArabic: isArabic,
     );
   }
 }

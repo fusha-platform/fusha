@@ -79,6 +79,116 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `All of Palestine`
+  String get homeLocation {
+    return Intl.message(
+      'All of Palestine',
+      name: 'homeLocation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search experiences, places and hosts`
+  String get homeSearchHint {
+    return Intl.message(
+      'Search experiences, places and hosts',
+      name: 'homeSearchHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All`
+  String get homeCategoryAll {
+    return Intl.message('All', name: 'homeCategoryAll', desc: '', args: []);
+  }
+
+  /// `Featured experiences`
+  String get homeFeaturedTitle {
+    return Intl.message(
+      'Featured experiences',
+      name: 'homeFeaturedTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Experiences are on the way`
+  String get homeEmptyTitle {
+    return Intl.message(
+      'Experiences are on the way',
+      name: 'homeEmptyTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New activities and places will appear here as soon as they are published.`
+  String get homeEmptyBody {
+    return Intl.message(
+      'New activities and places will appear here as soon as they are published.',
+      name: 'homeEmptyBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nothing in this category yet`
+  String get homeNoResultsTitle {
+    return Intl.message(
+      'Nothing in this category yet',
+      name: 'homeNoResultsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try another category or look at everything.`
+  String get homeNoResultsBody {
+    return Intl.message(
+      'Try another category or look at everything.',
+      name: 'homeNoResultsBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load experiences`
+  String get homeErrorTitle {
+    return Intl.message(
+      'Could not load experiences',
+      name: 'homeErrorTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check your connection and try again.`
+  String get homeErrorBody {
+    return Intl.message(
+      'Check your connection and try again.',
+      name: 'homeErrorBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try again`
+  String get homeRetry {
+    return Intl.message('Try again', name: 'homeRetry', desc: '', args: []);
+  }
+
+  /// `Could not refresh. Showing what was loaded earlier.`
+  String get homeRefreshFailed {
+    return Intl.message(
+      'Could not refresh. Showing what was loaded earlier.',
+      name: 'homeRefreshFailed',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -87,7 +197,7 @@ class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {
   List<Locale> get supportedLocales {
     return const <Locale>[
       Locale.fromSubtags(languageCode: 'en'),
-      Locale.fromSubtags(languageCode: 'ar'),
+      Locale.fromSubtags(languageCode: 'ar', countryCode: 'PS'),
     ];
   }
 

@@ -5,67 +5,95 @@ import 'app_font_weights.dart';
 abstract final class AppTextStyles {
   AppTextStyles._();
 
-  static TextTheme build({required String fontFamily}) {
+  static const _tabular = [FontFeature.tabularFigures()];
+
+  static TextTheme build({required String fontFamily, required bool isArabic}) {
+    final double boost = isArabic ? 1 : 0;
+    final double headingHeight = isArabic ? 1.45 : 1.25;
+    final double bodyHeight = isArabic ? 1.65 : 1.5;
+    final double labelHeight = isArabic ? 1.4 : 1.3;
+    final double displayTracking = isArabic ? 0 : -0.4;
+    final double headlineTracking = isArabic ? 0 : -0.2;
+    final double labelTracking = isArabic ? 0 : 0.1;
+
+    TextStyle style(
+      double size,
+      FontWeight weight,
+      double height, {
+      double letterSpacing = 0,
+      List<FontFeature>? features,
+    }) => TextStyle(
+      fontFamily: fontFamily,
+      fontSize: size,
+      fontWeight: weight,
+      height: height,
+      letterSpacing: letterSpacing,
+      fontFeatures: features,
+    );
+
     return TextTheme(
-      displayLarge: TextStyle(
-        fontFamily: fontFamily,
-        fontSize: 36,
-        fontWeight: AppFontWeights.bold,
+      displayLarge: style(
+        36 + boost,
+        AppFontWeights.bold,
+        headingHeight,
+        letterSpacing: displayTracking,
       ),
-      displayMedium: TextStyle(
-        fontFamily: fontFamily,
-        fontSize: 30,
-        fontWeight: AppFontWeights.bold,
+      displayMedium: style(
+        30 + boost,
+        AppFontWeights.bold,
+        headingHeight,
+        letterSpacing: displayTracking,
       ),
-      headlineLarge: TextStyle(
-        fontFamily: fontFamily,
-        fontSize: 24,
-        fontWeight: AppFontWeights.semiBold,
+      displaySmall: style(
+        26 + boost,
+        AppFontWeights.bold,
+        headingHeight,
+        letterSpacing: displayTracking,
       ),
-      headlineMedium: TextStyle(
-        fontFamily: fontFamily,
-        fontSize: 20,
-        fontWeight: AppFontWeights.semiBold,
+      headlineLarge: style(
+        24 + boost,
+        AppFontWeights.semiBold,
+        headingHeight,
+        letterSpacing: headlineTracking,
       ),
-      titleLarge: TextStyle(
-        fontFamily: fontFamily,
-        fontSize: 16,
-        fontWeight: AppFontWeights.semiBold,
+      headlineMedium: style(
+        20 + boost,
+        AppFontWeights.semiBold,
+        headingHeight,
+        letterSpacing: headlineTracking,
       ),
-      titleMedium: TextStyle(
-        fontFamily: fontFamily,
-        fontSize: 14,
-        fontWeight: AppFontWeights.medium,
+      headlineSmall: style(
+        18 + boost,
+        AppFontWeights.semiBold,
+        headingHeight,
+        letterSpacing: headlineTracking,
       ),
-      bodyLarge: TextStyle(
-        fontFamily: fontFamily,
-        fontSize: 16,
-        fontWeight: AppFontWeights.regular,
+      titleLarge: style(16 + boost, AppFontWeights.semiBold, headingHeight),
+      titleMedium: style(14 + boost, AppFontWeights.medium, headingHeight),
+      titleSmall: style(13 + boost, AppFontWeights.medium, headingHeight),
+      bodyLarge: style(16 + boost, AppFontWeights.regular, bodyHeight),
+      bodyMedium: style(14 + boost, AppFontWeights.regular, bodyHeight),
+      bodySmall: style(12 + boost, AppFontWeights.regular, bodyHeight),
+      labelLarge: style(
+        14 + boost,
+        AppFontWeights.semiBold,
+        labelHeight,
+        letterSpacing: labelTracking,
+        features: _tabular,
       ),
-      bodyMedium: TextStyle(
-        fontFamily: fontFamily,
-        fontSize: 14,
-        fontWeight: AppFontWeights.regular,
+      labelMedium: style(
+        12 + boost,
+        AppFontWeights.medium,
+        labelHeight,
+        letterSpacing: labelTracking,
+        features: _tabular,
       ),
-      bodySmall: TextStyle(
-        fontFamily: fontFamily,
-        fontSize: 12,
-        fontWeight: AppFontWeights.regular,
-      ),
-      labelLarge: TextStyle(
-        fontFamily: fontFamily,
-        fontSize: 14,
-        fontWeight: AppFontWeights.semiBold,
-      ),
-      labelMedium: TextStyle(
-        fontFamily: fontFamily,
-        fontSize: 12,
-        fontWeight: AppFontWeights.medium,
-      ),
-      labelSmall: TextStyle(
-        fontFamily: fontFamily,
-        fontSize: 12,
-        fontWeight: AppFontWeights.regular,
+      labelSmall: style(
+        11 + boost,
+        AppFontWeights.medium,
+        labelHeight,
+        letterSpacing: labelTracking,
+        features: _tabular,
       ),
     );
   }

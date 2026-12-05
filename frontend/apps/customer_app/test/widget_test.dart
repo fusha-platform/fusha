@@ -1,5 +1,6 @@
 import 'package:customer_mobile/app/app.dart';
 import 'package:customer_mobile/core/di/injection.dart';
+import 'package:customer_mobile/features/home/domain/home_feed.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localization/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,14 +8,27 @@ import 'package:monitoring/tracker.dart';
 import 'package:route_navigator/go_route_navigator.dart';
 import 'package:shared_services/shared_services.dart';
 
+class _EmptyFeed implements HomeFeedRepository {
+  @override
+  Future<HomeFeed> load() async => const HomeFeed();
+}
+
 Future<void> startApp(
   WidgetTester tester, {
   Map<String, String> preferences = const {},
 }) async {
+  getIt.registerSingleton<HomeFeedRepository>(_EmptyFeed());
   configureDependencies(preferenceStore: InMemoryPreferenceStore(preferences));
   await restorePreferences();
   await tester.pumpWidget(const FushaCustomerApp());
   await tester.pumpAndSettle();
+}
+
+void appTest(String name, Future<void> Function(WidgetTester) body) {
+  testWidgets(name, (tester) async {
+    await body(tester);
+    await getIt.reset();
+  });
 }
 
 void main() {
@@ -22,9 +36,7 @@ void main() {
     await getIt.reset();
   });
 
-  testWidgets('Customer app starts with the Arabic home screen', (
-    tester,
-  ) async {
+  appTest('Customer app starts with the Arabic home screen', (tester) async {
     await startApp(tester);
 
     expect(find.text('فسحة'), findsOneWidget);
@@ -35,7 +47,7 @@ void main() {
     );
   });
 
-  testWidgets('restores a saved English locale in LTR', (tester) async {
+  appTest('restores a saved English locale in LTR', (tester) async {
     await startApp(
       tester,
       preferences: {LocalePreferenceCubit.storageKey: 'en'},
@@ -48,7 +60,7 @@ void main() {
     );
   });
 
-  testWidgets('applies a saved dark theme preference', (tester) async {
+  appTest('applies a saved dark theme preference', (tester) async {
     await startApp(
       tester,
       preferences: {ThemePreferenceCubit.storageKey: 'dark'},
@@ -58,7 +70,7 @@ void main() {
     expect(app.themeMode, ThemeMode.dark);
   });
 
-  testWidgets('navigation and SDK strings come from the shared SDK', (
+  appTest('navigation and SDK strings come from the shared SDK', (
     tester,
   ) async {
     await startApp(tester);

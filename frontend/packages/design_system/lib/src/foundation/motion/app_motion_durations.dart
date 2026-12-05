@@ -12,4 +12,7 @@ abstract final class AppMotionDurations {
 
   /// Delay between consecutive list items.
   static const Duration stagger = .new(milliseconds: 40);
+
+  /// One shimmer sweep for skeleton loading.
+  static const Duration shimmer = .new(milliseconds: 1200);
 }

@@ -34,6 +34,8 @@ dependencies:
     path: ../../sdk/monitoring
 
 dev_dependencies:
+  networking:
+    path: ../../sdk/networking
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

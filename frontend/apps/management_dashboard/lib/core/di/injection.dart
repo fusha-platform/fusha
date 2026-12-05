@@ -37,6 +37,12 @@ void configureDependencies({PreferenceStore? preferenceStore}) {
       dispose: (cubit) => cubit.close(),
     );
   }
+  if (!getIt.isRegistered<SeasonCubit>()) {
+    getIt.registerLazySingleton<SeasonCubit>(
+      () => SeasonCubit(hemisphere: .north),
+      dispose: (c) => c.close(),
+    );
+  }
   if (!getIt.isRegistered<LocalePreferenceCubit>()) {
     getIt.registerLazySingleton<LocalePreferenceCubit>(
       () => LocalePreferenceCubit(

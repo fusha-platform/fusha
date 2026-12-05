@@ -1,0 +1,18 @@
+{
+  "@@locale": "ar_PS",
+  "appTitle": "فسحة",
+  "homeWelcome": "اكتشف تجارب جديدة",
+  "homeDescription": "اكتشف الأنشطة والأماكن والتجارب التي تستحق المشاركة.",
+  "homeLocation": "كل فلسطين",
+  "homeSearchHint": "ابحث عن تجربة أو مكان",
+  "homeCategoryAll": "الكل",
+  "homeFeaturedTitle": "تجارب مميزة",
+  "homeEmptyTitle": "التجارب في الطريق إليك",
+  "homeEmptyBody": "ستظهر الأنشطة والأماكن الجديدة هنا فور نشرها.",
+  "homeNoResultsTitle": "لا توجد تجارب في هذا التصنيف بعد",
+  "homeNoResultsBody": "جرّب تصنيفاً آخر أو اعرض كل التجارب.",
+  "homeErrorTitle": "تعذر تحميل التجارب",
+  "homeErrorBody": "تحقق من الاتصال وحاول مرة أخرى.",
+  "homeRetry": "حاول مرة أخرى",
+  "homeRefreshFailed": "تعذّر التحديث. نعرض ما تم تحميله سابقًا."
+}

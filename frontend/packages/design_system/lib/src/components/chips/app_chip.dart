@@ -79,7 +79,7 @@ class AppChip extends StatelessWidget {
           ],
           Text(
             label,
-            style: TextStyle(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
               fontSize: fontSize,
               color: foreground,
               fontWeight: .w500,

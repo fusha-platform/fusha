@@ -17,14 +17,19 @@ Future<void> startApp(
   await tester.pumpAndSettle();
 }
 
+void appTest(String name, Future<void> Function(WidgetTester) body) {
+  testWidgets(name, (tester) async {
+    await body(tester);
+    await getIt.reset();
+  });
+}
+
 void main() {
   setUp(() async {
     await getIt.reset();
   });
 
-  testWidgets('shows the Arabic management dashboard foundation', (
-    tester,
-  ) async {
+  appTest('shows the Arabic management dashboard foundation', (tester) async {
     await startApp(tester);
 
     expect(find.text('إدارة فسحة'), findsOneWidget);
@@ -35,7 +40,7 @@ void main() {
     );
   });
 
-  testWidgets('restores a saved English locale in LTR', (tester) async {
+  appTest('restores a saved English locale in LTR', (tester) async {
     await startApp(
       tester,
       preferences: {LocalePreferenceCubit.storageKey: 'en'},
@@ -48,7 +53,7 @@ void main() {
     );
   });
 
-  testWidgets('applies a saved light theme preference', (tester) async {
+  appTest('applies a saved light theme preference', (tester) async {
     await startApp(
       tester,
       preferences: {ThemePreferenceCubit.storageKey: 'light'},
@@ -58,7 +63,7 @@ void main() {
     expect(app.themeMode, ThemeMode.light);
   });
 
-  testWidgets('navigation and SDK strings come from the shared SDK', (
+  appTest('navigation and SDK strings come from the shared SDK', (
     tester,
   ) async {
     await startApp(tester);

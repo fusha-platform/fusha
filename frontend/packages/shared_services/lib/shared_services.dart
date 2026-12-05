@@ -17,4 +17,5 @@ export 'src/monitoring/fusha_tracking.dart';
 // User preferences (non-sensitive).
 export 'src/preferences/locale_preference_cubit.dart';
 export 'src/preferences/preference_store.dart';
+export 'src/preferences/season_cubit.dart';
 export 'src/preferences/theme_preference_cubit.dart';

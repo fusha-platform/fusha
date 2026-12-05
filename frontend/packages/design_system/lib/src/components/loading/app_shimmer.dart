@@ -1,4 +1,5 @@
 import 'package:design_system/src/foundation/motion/app_motion.dart';
+import 'package:design_system/src/foundation/motion/app_motion_durations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppShimmer extends StatefulWidget {
@@ -7,7 +8,7 @@ class AppShimmer extends StatefulWidget {
     required this.child,
     this.baseColor,
     this.highlightColor,
-    this.duration = const Duration(milliseconds: 1200),
+    this.duration = AppMotionDurations.shimmer,
   });
 
   final Widget child;

@@ -2,5 +2,17 @@
   "@@locale": "en",
   "appTitle": "Fusha",
   "homeWelcome": "Discover new experiences",
-  "homeDescription": "Find activities, places, and experiences worth sharing."
+  "homeDescription": "Find activities, places, and experiences worth sharing.",
+  "homeLocation": "All of Palestine",
+  "homeSearchHint": "Search experiences, places and hosts",
+  "homeCategoryAll": "All",
+  "homeFeaturedTitle": "Featured experiences",
+  "homeEmptyTitle": "Experiences are on the way",
+  "homeEmptyBody": "New activities and places will appear here as soon as they are published.",
+  "homeNoResultsTitle": "Nothing in this category yet",
+  "homeNoResultsBody": "Try another category or look at everything.",
+  "homeErrorTitle": "Could not load experiences",
+  "homeErrorBody": "Check your connection and try again.",
+  "homeRetry": "Try again",
+  "homeRefreshFailed": "Could not refresh. Showing what was loaded earlier."
 }

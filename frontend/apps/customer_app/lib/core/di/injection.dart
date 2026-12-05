@@ -4,13 +4,15 @@ import 'package:monitoring/tracker.dart';
 import 'package:route_navigator/go_route_navigator.dart';
 import 'package:shared_services/shared_services.dart';
 
+import '../../features/home/data/api_home_feed_repository.dart';
+import '../../features/home/domain/home_feed.dart';
 import '../../generated/l10n.dart';
 import '../routing/app_router.dart';
 
 final GetIt getIt = .instance;
 
-/// The app default until the user chooses (Arabic, the launch-market language).
-const Locale defaultAppLocale = .new('ar');
+/// The app default until the user chooses (Palestinian Arabic, the launch-market language).
+const Locale defaultAppLocale = .new('ar', 'PS');
 
 /// Registers app-wide dependencies.
 ///
@@ -37,6 +39,12 @@ void configureDependencies({PreferenceStore? preferenceStore}) {
       dispose: (cubit) => cubit.close(),
     );
   }
+  if (!getIt.isRegistered<SeasonCubit>()) {
+    getIt.registerLazySingleton<SeasonCubit>(
+      () => SeasonCubit(hemisphere: .north),
+      dispose: (c) => c.close(),
+    );
+  }
   if (!getIt.isRegistered<LocalePreferenceCubit>()) {
     getIt.registerLazySingleton<LocalePreferenceCubit>(
       () => LocalePreferenceCubit(
@@ -58,6 +66,11 @@ void configureDependencies({PreferenceStore? preferenceStore}) {
         config: getIt<ApiConfig>(),
         localeTag: () => getIt<LocalePreferenceCubit>().state.toLanguageTag(),
       ),
+    );
+  }
+  if (!getIt.isRegistered<HomeFeedRepository>()) {
+    getIt.registerLazySingleton<HomeFeedRepository>(
+      () => ApiHomeFeedRepository(getIt<ApiClient>()),
     );
   }
 }

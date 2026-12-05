@@ -1,0 +1,47 @@
+# Customer discovery (read-only). Only categories exist: experiences need a publication status that
+# is not approved yet, so no experience, featured or curated-section operation is defined.
+listActivityCategories:
+  get:
+    tags: [discovery]
+    operationId: listCustomerActivityCategories
+    summary: Activity categories for browsing
+    description: |
+      Public, no Bearer token. Every Active category ordered by code, the same for every caller. Names follow
+      `Accept-Language` (for example `ar-PS` or `en`), matched exactly against the stored names. Fallback, in order:
+      the preferred locales, then `en`, then the category `code`. Disabled categories are never listed.
+    security: []
+    parameters:
+      - name: Accept-Language
+        in: header
+        required: false
+        schema: { type: string, maxLength: 200, example: ar-PS }
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  description: A short platform list, not paginated.
+                  items:
+                    type: object
+                    required: [id, code, name]
+                    properties:
+                      id: { type: string, format: uuid }
+                      code:
+                        type: string
+                        description: Extensible stable key, for example `events`.
+                      name:
+                        type: string
+                        description: Display name in the resolved locale, else the `code`.
+            example:
+              items:
+                - { id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d, code: events, name: فعاليات }
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'

@@ -7,6 +7,8 @@ export 'src/theme/extensions/app_theme_extensions.dart';
 // Foundation - Colors
 export 'src/foundation/colors/app_colors.dart';
 export 'src/foundation/colors/app_color_scheme.dart';
+export 'src/foundation/seasons/app_season.dart';
+export 'src/foundation/seasons/app_season_palette.dart';
 
 // Foundation - Spacing, Radius & Shadows
 export 'src/foundation/spacing/app_spacing.dart';

@@ -32,7 +32,7 @@ class AppInputChip extends StatelessWidget {
       disabledColor: colors.disabled.withValues(alpha: 0.12),
       side: BorderSide(color: colors.border),
       shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.full)),
-      labelStyle: TextStyle(
+      labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
         color: enabled ? colors.primaryText : colors.disabled,
       ),
     );

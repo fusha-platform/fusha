@@ -18,6 +18,7 @@ class FushaCustomerApp extends StatelessWidget {
         BlocProvider<ThemePreferenceCubit>.value(
           value: getIt<ThemePreferenceCubit>(),
         ),
+        BlocProvider<SeasonCubit>.value(value: getIt<SeasonCubit>()),
         BlocProvider<LocalePreferenceCubit>.value(
           value: getIt<LocalePreferenceCubit>(),
         ),
@@ -26,6 +27,7 @@ class FushaCustomerApp extends StatelessWidget {
         builder: (context) {
           final themeMode = context.watch<ThemePreferenceCubit>().state;
           final locale = context.watch<LocalePreferenceCubit>().state;
+          final season = context.watch<SeasonCubit>().state;
 
           return MaterialApp.router(
             title: 'Fusha',
@@ -37,8 +39,8 @@ class FushaCustomerApp extends StatelessWidget {
               Translate.delegate,
               ...GlobalMaterialLocalizations.delegates,
             ],
-            theme: AppTheme.light(locale: locale),
-            darkTheme: AppTheme.dark(locale: locale),
+            theme: AppTheme.light(locale: locale, season: season),
+            darkTheme: AppTheme.dark(locale: locale, season: season),
             themeMode: themeMode.themeMode,
             routerConfig: getIt<GoRouteNavigator>().routerConfig,
           );

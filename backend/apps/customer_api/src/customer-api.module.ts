@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { CatalogModule } from '../../../packages/modules/catalog';
+import { ActivityCategoriesController } from './activity-categories.controller';
 
 /**
  * Customer API surface: the routes Customer Mobile calls, under `/api/v1/customer`
@@ -9,5 +11,8 @@ import { Module } from '@nestjs/common';
  * and is shared with the Management API; it is never duplicated here. Customer-specific
  * authentication and authorization requirements attach here, never in the Management API.
  */
-@Module({})
+@Module({
+  imports: [CatalogModule],
+  controllers: [ActivityCategoriesController],
+})
 export class CustomerApiModule {}

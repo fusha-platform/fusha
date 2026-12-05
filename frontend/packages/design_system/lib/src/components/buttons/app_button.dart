@@ -76,7 +76,11 @@ class AppButton extends StatelessWidget {
       ),
       animationDuration: AppMotion.duration(context, AppMotionDurations.normal),
       textStyle: WidgetStatePropertyAll(
-        TextStyle(fontSize: _fontSize, fontWeight: .w600),
+        theme.textTheme.labelLarge?.copyWith(
+          fontSize: _fontSize,
+          fontWeight: .w600,
+          height: 1.2,
+        ),
       ),
     );
 
@@ -144,7 +148,7 @@ class AppButton extends StatelessWidget {
               height: _iconSize,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: foregroundColor,
+                color: IconTheme.of(context).color ?? foregroundColor,
               ),
             )
           else if (icon != null)

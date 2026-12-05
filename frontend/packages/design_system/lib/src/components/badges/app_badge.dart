@@ -60,7 +60,7 @@ class AppBadge extends StatelessWidget {
           ],
           Text(
             label,
-            style: TextStyle(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: foreground,
               fontSize: fontSize,
               fontWeight: .w600,

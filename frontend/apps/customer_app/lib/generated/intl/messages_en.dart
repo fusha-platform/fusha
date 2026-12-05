@@ -22,8 +22,38 @@ class MessageLookup extends MessageLookupByLibrary {
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "appTitle": MessageLookupByLibrary.simpleMessage("Fusha"),
+    "homeCategoryAll": MessageLookupByLibrary.simpleMessage("All"),
     "homeDescription": MessageLookupByLibrary.simpleMessage(
       "Find activities, places, and experiences worth sharing.",
+    ),
+    "homeEmptyBody": MessageLookupByLibrary.simpleMessage(
+      "New activities and places will appear here as soon as they are published.",
+    ),
+    "homeEmptyTitle": MessageLookupByLibrary.simpleMessage(
+      "Experiences are on the way",
+    ),
+    "homeErrorBody": MessageLookupByLibrary.simpleMessage(
+      "Check your connection and try again.",
+    ),
+    "homeErrorTitle": MessageLookupByLibrary.simpleMessage(
+      "Could not load experiences",
+    ),
+    "homeFeaturedTitle": MessageLookupByLibrary.simpleMessage(
+      "Featured experiences",
+    ),
+    "homeLocation": MessageLookupByLibrary.simpleMessage("All of Palestine"),
+    "homeNoResultsBody": MessageLookupByLibrary.simpleMessage(
+      "Try another category or look at everything.",
+    ),
+    "homeNoResultsTitle": MessageLookupByLibrary.simpleMessage(
+      "Nothing in this category yet",
+    ),
+    "homeRefreshFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not refresh. Showing what was loaded earlier.",
+    ),
+    "homeRetry": MessageLookupByLibrary.simpleMessage("Try again"),
+    "homeSearchHint": MessageLookupByLibrary.simpleMessage(
+      "Search experiences, places and hosts",
     ),
     "homeWelcome": MessageLookupByLibrary.simpleMessage(
       "Discover new experiences",

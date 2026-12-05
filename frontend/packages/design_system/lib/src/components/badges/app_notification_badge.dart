@@ -35,9 +35,9 @@ class AppNotificationBadge extends StatelessWidget {
       children: [
         child,
         if (_shouldShow)
-          Positioned(
+          PositionedDirectional(
             top: offset.dy,
-            right: offset.dx,
+            end: offset.dx,
             child: IgnorePointer(
               child: Container(
                 constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
@@ -53,7 +53,7 @@ class AppNotificationBadge extends StatelessWidget {
                 alignment: .center,
                 child: Text(
                   _label,
-                  style: TextStyle(
+                  style: theme.textTheme.labelSmall?.copyWith(
                     color: foregroundColor ?? theme.colorScheme.onError,
                     fontSize: 10,
                     fontWeight: .w700,

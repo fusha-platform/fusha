@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../foundation/motion/app_motion.dart';
+import '../../foundation/motion/app_motion_curves.dart';
 import '../../foundation/motion/app_motion_durations.dart';
 import '../../foundation/radius/app_radius.dart';
 import '../../foundation/shadows/app_shadows.dart';
@@ -51,7 +52,7 @@ class AppCard extends StatelessWidget {
 
     return AnimatedContainer(
       duration: AppMotion.duration(context, AppMotionDurations.normal),
-      curve: AppMotion.curve(context, Curves.easeInOut),
+      curve: AppMotion.curve(context, AppMotionCurves.standard),
       margin: margin,
       decoration: decoration,
       child: Material(

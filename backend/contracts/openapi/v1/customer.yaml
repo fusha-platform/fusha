@@ -31,7 +31,11 @@ tags:
     description: Operational probes of the backend process (not versioned).
   - name: auth
     description: Backend-managed authentication. DRAFT until the Customer sign-in methods are decided (A6).
+  - name: discovery
+    description: Read-only browsing of the catalog. Categories only until publication is approved.
 paths:
+  /api/v1/customer/activity-categories:
+    $ref: './customer/paths/discovery.yaml#/listActivityCategories'
   /health/live:
     $ref: './shared/paths/health.yaml#/liveness'
   /health/ready:

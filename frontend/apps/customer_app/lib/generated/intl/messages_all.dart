@@ -14,19 +14,19 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:localization/exports.dart';
 
-import 'messages_ar.dart' as messages_ar;
+import 'messages_ar_PS.dart' as messages_ar_ps;
 import 'messages_en.dart' as messages_en;
 
 typedef Future<dynamic> LibraryLoader();
 Map<String, LibraryLoader> _deferredLibraries = {
-  'ar': () => new SynchronousFuture(null),
+  'ar_PS': () => new SynchronousFuture(null),
   'en': () => new SynchronousFuture(null),
 };
 
 MessageLookupByLibrary? _findExact(String localeName) {
   switch (localeName) {
-    case 'ar':
-      return messages_ar.messages;
+    case 'ar_PS':
+      return messages_ar_ps.messages;
     case 'en':
       return messages_en.messages;
     default:

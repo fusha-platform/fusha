@@ -527,6 +527,30 @@ describe('Catalog: localized, categorized activity drafts and versions (integrat
     });
 
     describe('names', () => {
+      it('serves the customer category list anonymously, localized, without Disabled ones', async () => {
+        const list = async (
+          language: string,
+        ): Promise<{ id: string; code: string; name: string }[]> =>
+          (
+            await api()
+              .get('/api/v1/customer/activity-categories')
+              .set('Accept-Language', language)
+              .expect(200)
+          ).body.items;
+        const sports = await categoryId('sports');
+        await setStatus(sports, 'Disabled');
+        const english = await list('en');
+        const arabic = await list('ar-PS');
+        expect(english.map((c) => c.code)).not.toContain('sports');
+        expect(english.find((c) => c.code === 'events')).toEqual({
+          id: expect.any(String),
+          code: 'events',
+          name: 'Events',
+        });
+        expect(arabic.find((c) => c.code === 'events')?.name).not.toBe('Events');
+        expect(Object.keys(arabic[0] ?? {}).sort()).toEqual(['code', 'id', 'name']);
+      });
+
       const listIn = async (acceptLanguage?: string): Promise<Category[]> => {
         const call = api().get(`${M}${catalog()}`).set('Authorization', `Bearer ${staff}`);
         if (acceptLanguage !== undefined) call.set('Accept-Language', acceptLanguage);

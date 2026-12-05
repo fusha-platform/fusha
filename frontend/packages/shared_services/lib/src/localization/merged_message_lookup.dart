@@ -4,6 +4,8 @@ import 'package:localization/exports.dart';
 ///
 /// intl's default lookup keeps only the first generated library registered for a locale,
 /// so whichever of them loaded second fell back to its English source text.
+/// A regional locale such as `ar_PS` also reads the catalogs of its language (`ar`), because the
+/// SDK ships language-only catalogs.
 final class MergedMessageLookup implements MessageLookup {
   final Map<String, List<MessageLookupByLibrary>> _catalogs = {};
 
@@ -35,7 +37,8 @@ final class MergedMessageLookup implements MessageLookup {
       _catalogs.containsKey,
       onFailure: (_) => null,
     );
-    for (final catalog in _catalogs[verified] ?? const []) {
+    final names = {?verified, if (verified != null) Intl.shortLocale(verified)};
+    for (final catalog in [for (final n in names) ...?_catalogs[n]]) {
       final message = catalog.lookupMessage(
         messageText,
         locale,
