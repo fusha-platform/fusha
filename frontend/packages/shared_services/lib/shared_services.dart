@@ -8,6 +8,12 @@ export 'src/network/api_failure_mapper.dart';
 export 'src/network/api_interceptors.dart';
 export 'src/network/problem_details.dart';
 
+// Lets the app's and the SDK's generated localizations share a locale.
+export 'src/localization/merged_message_lookup.dart';
+
+// Configuration for the SDK monitoring Tracker.
+export 'src/monitoring/fusha_tracking.dart';
+
 // User preferences (non-sensitive).
 export 'src/preferences/locale_preference_cubit.dart';
 export 'src/preferences/preference_store.dart';

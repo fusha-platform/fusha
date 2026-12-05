@@ -14,7 +14,7 @@ class AppBottomSheet extends StatelessWidget {
     this.description,
     this.showDragHandle = true,
     this.showCloseButton = true,
-    this.padding = const EdgeInsets.fromLTRB(24, 12, 24, 24),
+    this.padding = const .fromLTRB(24, 12, 24, 24),
     this.header,
   });
 
@@ -62,17 +62,15 @@ class AppBottomSheet extends StatelessWidget {
         width: double.infinity,
         decoration: BoxDecoration(
           color: colors.surface,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(AppRadius.xxl),
-          ),
+          borderRadius: const .vertical(top: .circular(AppRadius.xxl)),
         ),
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
             padding: padding,
             child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: .min,
+              crossAxisAlignment: .start,
               children: [
                 if (showDragHandle) ...[
                   Center(
@@ -82,7 +80,7 @@ class AppBottomSheet extends StatelessWidget {
                       height: 4,
                       decoration: BoxDecoration(
                         color: colors.disabled,
-                        borderRadius: BorderRadius.circular(AppRadius.full),
+                        borderRadius: .circular(AppRadius.full),
                       ),
                     ),
                   ),

@@ -11,21 +11,21 @@ abstract final class AppTheme {
 
   static ThemeData light({required Locale locale}) {
     return _buildTheme(
-      brightness: Brightness.light,
+      brightness: .light,
       colorScheme: AppColorScheme.light,
       backgroundColor: AppColors.lightBackground,
       locale: locale,
-      colorsExtension: AppColorsExtension.light,
+      colorsExtension: .light,
     );
   }
 
   static ThemeData dark({required Locale locale}) {
     return _buildTheme(
-      brightness: Brightness.dark,
+      brightness: .dark,
       colorScheme: AppColorScheme.dark,
       backgroundColor: AppColors.darkBackground,
       locale: locale,
-      colorsExtension: AppColorsExtension.dark,
+      colorsExtension: .dark,
     );
   }
 

@@ -346,7 +346,7 @@ void main() {
         MaterialApp(
           theme: AppTheme.light(locale: const Locale('ar')),
           home: Directionality(
-            textDirection: TextDirection.rtl,
+            textDirection: .rtl,
             child: Scaffold(
               body: AppBreadcrumb(
                 items: [

@@ -9,7 +9,7 @@ class AppAlertDialog extends StatelessWidget {
     super.key,
     required this.title,
     required this.message,
-    this.type = AppDialogType.info,
+    this.type = .info,
     this.buttonLabel = 'OK',
   });
 
@@ -22,7 +22,7 @@ class AppAlertDialog extends StatelessWidget {
     required BuildContext context,
     required String title,
     required String message,
-    AppDialogType type = AppDialogType.info,
+    AppDialogType type = .info,
     String buttonLabel = 'OK',
     bool barrierDismissible = true,
   }) {

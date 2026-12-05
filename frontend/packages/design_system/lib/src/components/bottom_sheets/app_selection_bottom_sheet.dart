@@ -65,13 +65,13 @@ class AppSelectionBottomSheet<T> extends StatelessWidget {
       title: title,
       description: description,
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           for (final option in options)
             Material(
               color: Colors.transparent,
               child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                contentPadding: const .symmetric(horizontal: 4),
                 leading: option.icon == null
                     ? null
                     : Icon(option.icon, color: colors.secondaryText),

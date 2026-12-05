@@ -5,7 +5,7 @@ enum AppProgressSize { small, medium, large }
 class AppCircularProgress extends StatelessWidget {
   const AppCircularProgress({
     super.key,
-    this.size = AppProgressSize.medium,
+    this.size = .medium,
     this.value,
     this.color,
     this.backgroundColor,
@@ -22,9 +22,9 @@ class AppCircularProgress extends StatelessWidget {
 
   double get _dimension {
     return switch (size) {
-      AppProgressSize.small => 16,
-      AppProgressSize.medium => 24,
-      AppProgressSize.large => 40,
+      .small => 16,
+      .medium => 24,
+      .large => 40,
     };
   }
 

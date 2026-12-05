@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:management_dashboard/l10n/app_localizations.dart';
+import 'package:management_dashboard/generated/l10n.dart';
 
 class FoundationPage extends StatelessWidget {
   const FoundationPage({super.key});
@@ -15,19 +15,19 @@ class FoundationPage extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: Padding(
-            padding: const EdgeInsets.all(32),
+            padding: const .all(32),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: .min,
               children: [
                 Text(
                   localization.foundationWelcome,
-                  textAlign: TextAlign.center,
+                  textAlign: .center,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 16),
                 Text(
                   localization.foundationDescription,
-                  textAlign: TextAlign.center,
+                  textAlign: .center,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
               ],

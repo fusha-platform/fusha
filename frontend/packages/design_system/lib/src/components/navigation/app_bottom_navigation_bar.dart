@@ -43,7 +43,7 @@ class AppBottomNavigationBar extends StatelessWidget {
         child: SizedBox(
           height: 64,
           child: Row(
-            children: List.generate(items.length, (index) {
+            children: .generate(items.length, (index) {
               final item = items[index];
               final isSelected = selectedIndex == index;
               final color = isSelected ? selected : unselected;
@@ -62,15 +62,15 @@ class AppBottomNavigationBar extends StatelessWidget {
                       ),
                       curve: AppMotion.curve(context, Curves.easeInOut),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        borderRadius: .circular(AppRadius.md),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      padding: const .symmetric(vertical: 6),
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: .center,
+                        mainAxisSize: .min,
                         children: [
                           Stack(
-                            clipBehavior: Clip.none,
+                            clipBehavior: .none,
                             children: [
                               Icon(
                                 isSelected
@@ -92,12 +92,10 @@ class AppBottomNavigationBar extends StatelessWidget {
                             Text(
                               item.label,
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              overflow: .ellipsis,
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: color,
-                                fontWeight: isSelected
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
+                                fontWeight: isSelected ? .w700 : .w500,
                               ),
                             ),
                           ],

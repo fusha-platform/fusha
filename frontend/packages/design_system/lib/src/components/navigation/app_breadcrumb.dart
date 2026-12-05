@@ -25,7 +25,7 @@ class AppBreadcrumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final isRtl = Directionality.of(context) == .rtl;
 
     final effectiveSeparator =
         separator ??
@@ -36,7 +36,7 @@ class AppBreadcrumb extends StatelessWidget {
         );
 
     return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
+      crossAxisAlignment: .center,
       spacing: spacing,
       runSpacing: spacing,
       children: [
@@ -72,10 +72,10 @@ class _BreadcrumbLabel extends StatelessWidget {
     final text = Text(
       item.label,
       maxLines: maxLines,
-      overflow: TextOverflow.ellipsis,
+      overflow: .ellipsis,
       style: theme.textTheme.bodyMedium?.copyWith(
         color: isLast ? colors.onSurface : colors.onSurfaceVariant,
-        fontWeight: isLast ? FontWeight.w600 : FontWeight.w400,
+        fontWeight: isLast ? .w600 : .w400,
       ),
     );
 
@@ -85,11 +85,8 @@ class _BreadcrumbLabel extends StatelessWidget {
 
     return InkWell(
       onTap: item.onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: text,
-      ),
+      borderRadius: .circular(8),
+      child: Padding(padding: const .symmetric(vertical: 4), child: text),
     );
   }
 }

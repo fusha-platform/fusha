@@ -23,7 +23,7 @@ class AppNavigationItem {
 
   Widget _buildIcon(IconData iconData) {
     return Stack(
-      clipBehavior: Clip.none,
+      clipBehavior: .none,
       children: [
         Icon(iconData),
         if (badge != null)

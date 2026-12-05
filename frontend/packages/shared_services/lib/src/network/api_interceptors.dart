@@ -1,6 +1,7 @@
 import 'dart:math';
 
-import 'package:dio/dio.dart';
+import 'package:networking/exports.dart'
+    show Interceptor, RequestInterceptorHandler, RequestOptions;
 
 /// Supplies the current access token, or null when there is no session.
 ///

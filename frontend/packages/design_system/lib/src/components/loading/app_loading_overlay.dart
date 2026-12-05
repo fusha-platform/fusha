@@ -39,10 +39,10 @@ class AppLoadingOverlay extends StatelessWidget {
                   child: Center(
                     child: Container(
                       constraints: const BoxConstraints(maxWidth: 240),
-                      padding: const EdgeInsets.all(24),
+                      padding: const .all(24),
                       decoration: BoxDecoration(
                         color: theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: .circular(16),
                       ),
                       child: AppLoading(
                         message: message,

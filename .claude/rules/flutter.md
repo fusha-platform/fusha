@@ -7,7 +7,8 @@ paths:
 
 ## Architecture
 - Feature-first layout: `features/<feature>/{presentation,domain,data}`. App wiring lives in `core/` (di, routing, session, config).
-- State: Cubit by default; BLoC when you need event transformation. Routing: go_router. DI: get_it. Do not introduce other state, routing or DI libraries.
+- The shared SDK in `frontend/sdk/` is the foundation; follow the "Flutter shared SDK" rules and the dot-shorthand convention in the root `CLAUDE.md`.
+- State: Cubit by default; BLoC when you need event transformation, both through the SDK's `nerd`. Routing: the SDK's `route_navigator` only (`NavRoute` and `GoRouteNavigator`; go_router stays inside the SDK, and apps never import it). DI: get_it through the SDK's `needle`. Do not introduce other state, routing or DI libraries.
 - Repositories return `Result<T>` from `app_core` and do not throw across the boundary. Map API errors to `Failure` subtypes that carry the stable `code`.
 - No business rules on the client. Booking status, capacity, permissions and approval state come from the API. The UI may hide actions, but the server decides.
 - The Provider Dashboard and Platform Admin Dashboard are independent. Keep separate route trees, shells and feature folders; neither imports the other's features.
@@ -20,7 +21,7 @@ paths:
   - Do not create packages just to match a diagram.
 
 ## Networking
-- Use the shared networking layer once it exists. Keep transport, session and feature logic separate.
+- Use `shared_services`' `ApiClient`, which runs on the SDK's `networking`. Keep transport, session and feature logic separate.
 - Show messages localized from the problem `code`. Never display raw server text.
 
 ## UI workflow (mandatory)
@@ -32,10 +33,11 @@ paths:
 - **No emoji anywhere in the UI**: strings, ARB files, icons, illustrations, notifications.
 
 ## Localization and RTL
+- Localization runs on the SDK's `localization` package: ARB files in `lib/l10n/intl_<locale>.arb`, generated with `dart run melos run l10n`. Never edit `lib/generated/`.
 - Supported today: Arabic (`ar`) and English (`en`, the ARB template). Target locales add Saudi Arabic and Hebrew, and Palestinian Arabic copy must be natural dialect. Add a locale only with its own properly authored translations; never copy or derive one dialect from another. The Arabic fallback policy (P0-OD-11) is open.
 - No hard-coded user-facing strings. Use ICU plurals and never concatenate translated fragments.
 - Use directional APIs only: `EdgeInsetsDirectional`, `AlignmentDirectional`, `PositionedDirectional`, start/end. Mirror directional icons. Wrap numbers, references and Latin names inside RTL text with bidi isolation.
-- Format dates, numbers and currency with `intl` and the active locale.
+- Format dates, numbers and currency with `intl` (through `package:localization/exports.dart`) and the active locale.
 
 ## Theme
 - Light, dark and system modes are user preferences and are persisted.
@@ -43,4 +45,4 @@ paths:
 - Weather and season must never override an explicit user choice. How an adaptive mode interacts with brightness is open (P0-OD-42).
 
 ## Firebase
-- FCM only. No `firebase_auth`, `cloud_firestore` or `firebase_storage` in new code.
+- FCM only. No `firebase_auth`, `cloud_firestore` or `firebase_storage` in new code. The SDK brings some of them in transitively; never import them.

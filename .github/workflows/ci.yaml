@@ -16,10 +16,15 @@ on:
 permissions:
   contents: read
 
+env:
+  # Approved SDK commit of alaaRashed2001/flutter-sdk. Change deliberately to adopt a new SDK version.
+  SDK_REF: c8e84ba21304bee58cb49c0d68faa2b80b91be13
+
 jobs:
   analyze-and-test:
     name: Analyze & Test
     runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
 
     defaults:
       run:
@@ -27,7 +32,28 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Create SDK read token
+        id: sdk-token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
+        with:
+          app-id: ${{ secrets.SDK_APP_ID }}
+          private-key: ${{ secrets.SDK_APP_PRIVATE_KEY }}
+          owner: alaaRashed2001
+          repositories: flutter-sdk
+          permission-contents: read
+
+      - name: Checkout Flutter SDK
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: alaaRashed2001/flutter-sdk
+          ref: ${{ env.SDK_REF }}
+          token: ${{ steps.sdk-token.outputs.token }}
+          path: frontend/sdk
+          persist-credentials: false
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -40,6 +66,11 @@ jobs:
 
       - name: Bootstrap workspace
         run: dart run melos bootstrap
+
+      - name: Generate localizations
+        run: |
+          dart pub global activate intl_utils 2.8.17
+          dart run melos run l10n
 
       - name: Check Dart formatting
         run: dart format --output=none --set-exit-if-changed apps packages

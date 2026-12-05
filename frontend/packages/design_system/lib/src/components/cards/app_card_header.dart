@@ -28,7 +28,7 @@ class AppCardHeader extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: .center,
       children: [
         if (icon != null) ...[
           Icon(icon, size: iconSize, color: iconColor ?? colors.primaryText),
@@ -36,13 +36,13 @@ class AppCardHeader extends StatelessWidget {
         ],
         Expanded(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               Text(
                 title,
                 style: textTheme.titleMedium?.copyWith(
                   color: colors.primaryText,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: .w600,
                 ),
               ),
               if (subtitle != null) ...[

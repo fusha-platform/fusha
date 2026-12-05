@@ -12,7 +12,7 @@ class AppDialog extends StatelessWidget {
     super.key,
     required this.title,
     this.description,
-    this.type = AppDialogType.info,
+    this.type = .info,
     this.icon,
     this.content,
     this.actions,
@@ -67,19 +67,19 @@ class AppDialog extends StatelessWidget {
     final colors = context.appColors;
 
     return switch (type) {
-      AppDialogType.info => colors.info,
-      AppDialogType.success => colors.success,
-      AppDialogType.warning => colors.warning,
-      AppDialogType.error => colors.error,
+      .info => colors.info,
+      .success => colors.success,
+      .warning => colors.warning,
+      .error => colors.error,
     };
   }
 
   IconData get _typeIcon {
     return switch (type) {
-      AppDialogType.info => Icons.info_outline_rounded,
-      AppDialogType.success => Icons.check_circle_outline_rounded,
-      AppDialogType.warning => Icons.warning_amber_rounded,
-      AppDialogType.error => Icons.error_outline_rounded,
+      .info => Icons.info_outline_rounded,
+      .success => Icons.check_circle_outline_rounded,
+      .warning => Icons.warning_amber_rounded,
+      .error => Icons.error_outline_rounded,
     };
   }
 
@@ -92,29 +92,27 @@ class AppDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: colors.surface,
       surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.xxl),
-      ),
+      insetPadding: const .symmetric(horizontal: 24, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: .circular(AppRadius.xxl)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const .all(24),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: .min,
+            crossAxisAlignment: .start,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: .start,
                 children: [
                   Container(
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
                       color: typeColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      borderRadius: .circular(AppRadius.md),
                     ),
-                    alignment: Alignment.center,
+                    alignment: .center,
                     child: Icon(icon ?? _typeIcon, color: typeColor, size: 24),
                   ),
                   const Spacer(),
@@ -125,7 +123,7 @@ class AppDialog extends StatelessWidget {
                         context,
                       ).closeButtonTooltip,
                       icon: const Icon(Icons.close_rounded),
-                      visualDensity: VisualDensity.compact,
+                      visualDensity: .compact,
                     ),
                 ],
               ),
@@ -134,7 +132,7 @@ class AppDialog extends StatelessWidget {
                 title,
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: colors.primaryText,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: .w600,
                 ),
               ),
               if (description != null) ...[

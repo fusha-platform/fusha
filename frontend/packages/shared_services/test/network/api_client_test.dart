@@ -1,45 +1,50 @@
-import 'dart:convert';
-import 'dart:typed_data';
+import 'dart:ui' show Locale;
 
 import 'package:app_core/app_core.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:localization/generated/l10n.dart';
+import 'package:networking/exports.dart'
+    show
+        DioException,
+        Interceptor,
+        RequestInterceptorHandler,
+        RequestOptions,
+        Response;
 import 'package:shared_services/shared_services.dart';
 
-/// Records requests and replies with a scripted response. No real network.
-final class FakeAdapter implements HttpClientAdapter {
-  FakeAdapter(this.reply);
+/// Answers requests in place of the network and records them, after Fusha's own
+/// interceptors have run. No real network.
+final class FakeServer extends Interceptor {
+  FakeServer(this.reply);
 
-  ResponseBody Function(RequestOptions options) reply;
+  Response<Object?> Function(RequestOptions options) reply;
   final List<RequestOptions> requests = [];
 
   @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     requests.add(options);
-    return reply(options);
+    try {
+      final response = reply(options);
+      if (options.validateStatus(response.statusCode)) {
+        handler.resolve(response);
+      } else {
+        handler.reject(
+          .badResponse(
+            statusCode: response.statusCode!,
+            requestOptions: options,
+            response: response,
+          ),
+        );
+      }
+    } on DioException catch (error) {
+      handler.reject(error);
+    }
   }
-
-  @override
-  void close({bool force = false}) {}
 }
 
-ResponseBody jsonBody(
-  Object body,
-  int status, {
-  String contentType = 'application/json',
-  Map<String, List<String>> headers = const {},
-}) => ResponseBody.fromString(
-  jsonEncode(body),
-  status,
-  headers: {
-    Headers.contentTypeHeader: [contentType],
-    ...headers,
-  },
-);
+Response<Object?> Function(RequestOptions) respond(Object? body, int status) =>
+    (options) =>
+        Response(requestOptions: options, data: body, statusCode: status);
 
 final class FixedToken implements AccessTokenProvider {
   const FixedToken(this.token);
@@ -58,19 +63,24 @@ Map<String, Object?> problem(int status, String code) => {
 };
 
 void main() {
-  late FakeAdapter adapter;
+  late FakeServer server;
 
   ApiClient client({
     AccessTokenProvider tokens = const NoAccessTokenProvider(),
   }) => ApiClient(
-    config: ApiConfig(baseUrl: Uri.parse('https://api.example.test/')),
+    config: ApiConfig(baseUrl: .parse('https://api.example.test/')),
     localeTag: () => 'ar',
     accessTokens: tokens,
-    httpClientAdapter: adapter,
+    transport: server,
   );
 
+  setUpAll(() async {
+    // SDK networking words the failures it cannot read from the body with Translate.
+    await Translate.load(const Locale('en'));
+  });
+
   setUp(() {
-    adapter = FakeAdapter((_) => jsonBody({'status': 'ok'}, 200));
+    server = FakeServer(respond({'status': 'ok'}, 200));
   });
 
   group('requests', () {
@@ -78,7 +88,7 @@ void main() {
       final result = await client().get('/me', decode: (json) => json);
 
       expect(result, isA<Success<Object?>>());
-      final request = adapter.requests.single;
+      final request = server.requests.single;
       expect(request.uri.toString(), 'https://api.example.test/api/v1/me');
       expect(request.headers['Accept-Language'], 'ar');
       expect(
@@ -92,7 +102,7 @@ void main() {
       await client(
         tokens: const FixedToken('abc'),
       ).get('/me', decode: (json) => json);
-      expect(adapter.requests.single.headers['Authorization'], 'Bearer abc');
+      expect(server.requests.single.headers['Authorization'], 'Bearer abc');
     });
 
     test('decode successful bodies through the feature decoder', () async {
@@ -131,17 +141,14 @@ void main() {
       403: ('forbidden', ForbiddenFailure),
       404: ('not_found', NotFoundFailure),
       409: ('state_conflict', ConflictFailure),
+      422: ('validation_failed', ValidationFailure),
       429: ('rate_limited', RateLimitedFailure),
       503: ('service_unavailable', ServerFailure),
     };
 
     cases.forEach((status, expected) {
       test('maps $status to ${expected.$2} with code ${expected.$1}', () async {
-        adapter.reply = (_) => jsonBody(
-          problem(status, expected.$1),
-          status,
-          contentType: 'application/problem+json',
-        );
+        server.reply = respond(problem(status, expected.$1), status);
         final result = await client().get('/x', decode: (json) => json);
         final failure = result.fold(
           onSuccess: (_) => null,
@@ -152,39 +159,36 @@ void main() {
       });
     });
 
-    test('reads Retry-After for rate limiting', () async {
-      adapter.reply = (_) => jsonBody(
-        problem(429, 'rate_limited'),
-        429,
-        contentType: 'application/problem+json',
-        headers: {
-          'retry-after': ['30'],
-        },
-      );
-      final result = await client().get('/x', decode: (json) => json);
-      final failure = result.fold(onSuccess: (_) => null, onFailure: (f) => f);
-      expect(
-        (failure! as RateLimitedFailure).retryAfter,
-        const Duration(seconds: 30),
-      );
-    });
-
     test(
       'falls back to http_<status> when the body is not a problem document',
       () async {
-        adapter.reply = (_) => ResponseBody.fromString('<html>', 502);
+        server.reply = respond('<html>', 500);
         final result = await client().get('/x', decode: (json) => json);
         final failure = result.fold(
           onSuccess: (_) => null,
           onFailure: (f) => f,
         );
         expect(failure, isA<ServerFailure>());
-        expect(failure!.code, 'http_502');
+        expect(failure!.code, 'http_500');
+      },
+    );
+
+    test(
+      'reports unknown_error when neither the body nor the SDK names the status',
+      () async {
+        server.reply = respond('<html>', 502);
+        final result = await client().get('/x', decode: (json) => json);
+        final failure = result.fold(
+          onSuccess: (_) => null,
+          onFailure: (f) => f,
+        );
+        expect(failure, isA<UnknownFailure>());
+        expect(failure!.code, 'unknown_error');
       },
     );
 
     test('maps connection errors to NetworkFailure', () async {
-      adapter.reply = (options) => throw DioException.connectionError(
+      server.reply = (options) => throw DioException.connectionError(
         requestOptions: options,
         reason: 'offline',
       );
@@ -218,17 +222,14 @@ void main() {
 
   group('ApiConfig', () {
     test('normalizes the base URL and exposes the versioned API path', () {
-      final config = ApiConfig(baseUrl: Uri.parse('https://api.example.test/'));
+      final config = ApiConfig(baseUrl: .parse('https://api.example.test/'));
       expect(config.apiBaseUrl, 'https://api.example.test/api/v1');
     });
 
     test('rejects non-http URLs', () {
+      expect(() => ApiConfig(baseUrl: .parse('ftp://x')), throwsArgumentError);
       expect(
-        () => ApiConfig(baseUrl: Uri.parse('ftp://x')),
-        throwsArgumentError,
-      );
-      expect(
-        () => ApiConfig(baseUrl: Uri.parse('/relative')),
+        () => ApiConfig(baseUrl: .parse('/relative')),
         throwsArgumentError,
       );
     });

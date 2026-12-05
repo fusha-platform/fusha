@@ -1,5 +1,7 @@
 import 'package:app_core/app_core.dart';
-import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:networking/exports.dart'
+    show APIClient, Headers, Interceptor, Options, RemoteFailure, Response;
 
 import 'api_config.dart';
 import 'api_failure_mapper.dart';
@@ -8,49 +10,42 @@ import 'api_interceptors.dart';
 /// Decodes a successful JSON body into a feature-level value.
 typedef JsonDecoder<T> = T Function(Object? json);
 
-/// Thin client for the Fusha REST API (`/api/v1`).
+/// Fusha REST API (`/api/v1`) access on top of the SDK networking [APIClient].
 ///
-/// Responsibilities: transport, headers, timeouts and error mapping. It holds no feature
-/// logic. Feature repositories call it and map responses to their own entities. Every call
-/// returns a [Result]; it never throws across the boundary.
+/// The SDK client owns transport, timeouts, retries and error classification. This class
+/// adds Fusha's request headers and maps failures to `app_core` through the Problem Details
+/// `code`. Every call returns a [Result]; it never throws across the boundary.
 final class ApiClient {
   ApiClient({
     required ApiConfig config,
     required LocaleTagProvider localeTag,
     AccessTokenProvider accessTokens = const NoAccessTokenProvider(),
-    HttpClientAdapter? httpClientAdapter,
-  }) : _dio = Dio(
-         BaseOptions(
-           baseUrl: config.apiBaseUrl,
-           connectTimeout: config.connectTimeout,
-           receiveTimeout: config.receiveTimeout,
-           responseType: ResponseType.json,
-           contentType: Headers.jsonContentType,
-           headers: const {
-             'Accept': 'application/json, application/problem+json',
-           },
-         ),
+    @visibleForTesting Interceptor? transport,
+  }) : _client = APIClient(
+         baseURL: config.apiBaseUrl,
+         defaultHeader: const {
+           Headers.acceptHeader: 'application/json, application/problem+json',
+           Headers.contentTypeHeader: Headers.jsonContentType,
+         },
        ) {
-    if (httpClientAdapter != null) {
-      _dio.httpClientAdapter = httpClientAdapter;
-    }
-    _dio.interceptors.addAll([
+    for (final interceptor in [
       RequestIdInterceptor(),
       AcceptLanguageInterceptor(localeTag),
       AuthorizationInterceptor(accessTokens),
-    ]);
+      ?transport,
+    ]) {
+      _client.addInterceptor(interceptor: interceptor);
+    }
   }
 
-  final Dio _dio;
+  final APIClient _client;
 
   Future<Result<T>> get<T>(
     String path, {
     required JsonDecoder<T> decode,
     Map<String, Object?>? queryParameters,
-  }) => _send(
-    () => _dio.get<Object?>(path, queryParameters: queryParameters),
-    decode,
-  );
+  }) =>
+      _send(() => _client.get(path, queryParameters: queryParameters), decode);
 
   Future<Result<T>> post<T>(
     String path, {
@@ -58,9 +53,9 @@ final class ApiClient {
     Object? body,
     Map<String, String>? headers,
   }) => _send(
-    () => _dio.post<Object?>(
+    () => _client.post(
       path,
-      data: body,
+      body: body,
       options: Options(headers: headers),
     ),
     decode,
@@ -68,19 +63,19 @@ final class ApiClient {
 
   Future<Result<void>> delete(String path, {Map<String, String>? headers}) =>
       _send(
-        () => _dio.delete<Object?>(path, options: Options(headers: headers)),
+        () => _client.delete(path, options: Options(headers: headers)),
         (_) {},
       );
 
   Future<Result<T>> _send<T>(
-    Future<Response<Object?>> Function() request,
+    Future<Response<dynamic>> Function() request,
     JsonDecoder<T> decode,
   ) async {
     try {
       final response = await request();
       return Success(decode(response.data));
-    } on DioException catch (exception) {
-      return Failed(ApiFailureMapper.fromDioException(exception));
+    } on RemoteFailure catch (failure) {
+      return Failed(ApiFailureMapper.fromRemoteFailure(failure));
     } on FormatException catch (exception) {
       return Failed(
         UnknownFailure(

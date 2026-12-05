@@ -56,7 +56,7 @@ class AppActionBottomSheet extends StatelessWidget {
       title: title,
       description: description,
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           for (var index = 0; index < actions.length; index++) ...[
             _ActionTile(action: actions[index]),
@@ -86,7 +86,7 @@ class _ActionTile extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        contentPadding: const .symmetric(horizontal: 4, vertical: 4),
         leading: Container(
           width: 42,
           height: 42,
@@ -96,16 +96,16 @@ class _ActionTile extends StatelessWidget {
                         ? colors.error
                         : theme.colorScheme.primary)
                     .withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            borderRadius: .circular(AppRadius.md),
           ),
-          alignment: Alignment.center,
+          alignment: .center,
           child: Icon(action.icon, color: foregroundColor, size: 20),
         ),
         title: Text(
           action.title,
           style: theme.textTheme.titleMedium?.copyWith(
             color: foregroundColor,
-            fontWeight: FontWeight.w500,
+            fontWeight: .w500,
           ),
         ),
         subtitle: action.subtitle == null

@@ -1,7 +1,10 @@
 import 'package:customer_mobile/app/app.dart';
 import 'package:customer_mobile/core/di/injection.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:localization/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:monitoring/tracker.dart';
+import 'package:route_navigator/go_route_navigator.dart';
 import 'package:shared_services/shared_services.dart';
 
 Future<void> startApp(
@@ -53,5 +56,18 @@ void main() {
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('navigation and SDK strings come from the shared SDK', (
+    tester,
+  ) async {
+    await startApp(tester);
+
+    final navigator = getIt<GoRouteNavigator>();
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.routerConfig, same(navigator.routerConfig));
+    expect(navigator.currentLocation, '/');
+    expect(getIt.isRegistered<Tracker>(), isTrue);
+    expect(Translate.current.close, 'إغلاق');
   });
 }

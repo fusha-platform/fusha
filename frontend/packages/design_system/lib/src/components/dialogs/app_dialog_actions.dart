@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../buttons/app_button.dart';
-import '../buttons/app_button_size.dart';
 import '../buttons/app_button_type.dart';
 
 class AppDialogActions extends StatelessWidget {
@@ -11,7 +10,7 @@ class AppDialogActions extends StatelessWidget {
     required this.onPrimaryPressed,
     this.secondaryLabel,
     this.onSecondaryPressed,
-    this.primaryButtonType = AppButtonType.primary,
+    this.primaryButtonType = .primary,
     this.isLoading = false,
   });
 
@@ -27,7 +26,7 @@ class AppDialogActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      alignment: WrapAlignment.end,
+      alignment: .end,
       spacing: 8,
       runSpacing: 8,
       children: [
@@ -35,14 +34,14 @@ class AppDialogActions extends StatelessWidget {
           AppButton(
             label: secondaryLabel!,
             onPressed: onSecondaryPressed,
-            type: AppButtonType.outlined,
-            size: AppButtonSize.medium,
+            type: .outlined,
+            size: .medium,
           ),
         AppButton(
           label: primaryLabel,
           onPressed: onPrimaryPressed,
           type: primaryButtonType,
-          size: AppButtonSize.medium,
+          size: .medium,
           isLoading: isLoading,
         ),
       ],

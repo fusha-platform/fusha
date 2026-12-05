@@ -1,4 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:local_storage/local_storage.dart';
 
 /// Small key-value store for non-sensitive user preferences (theme, locale).
 ///
@@ -8,19 +8,24 @@ abstract interface class PreferenceStore {
   Future<void> write(String key, String value);
 }
 
-/// Persists preferences on device through `shared_preferences`.
+/// Persists preferences on device through the SDK `local_storage` [Storage].
 final class SharedPreferencesStore implements PreferenceStore {
-  SharedPreferencesStore([SharedPreferencesAsync? preferences])
-    : _preferences = preferences ?? SharedPreferencesAsync();
+  SharedPreferencesStore([Storage? storage]) : _storage = storage ?? Storage();
 
-  final SharedPreferencesAsync _preferences;
-
-  @override
-  Future<String?> read(String key) => _preferences.getString(key);
+  final Storage _storage;
+  late final Future<void> _ready = _storage.init();
 
   @override
-  Future<void> write(String key, String value) =>
-      _preferences.setString(key, value);
+  Future<String?> read(String key) async {
+    await _ready;
+    return _storage.getString(key);
+  }
+
+  @override
+  Future<void> write(String key, String value) async {
+    await _ready;
+    await _storage.setString(key, value);
+  }
 }
 
 /// Process-local store for tests and previews.

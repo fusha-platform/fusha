@@ -23,17 +23,17 @@ class AppBottomSheetHeader extends StatelessWidget {
     final colors = context.appColors;
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: .start,
       children: [
         Expanded(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               Text(
                 title,
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: colors.primaryText,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: .w600,
                 ),
               ),
               if (description != null) ...[
@@ -53,10 +53,10 @@ class AppBottomSheetHeader extends StatelessWidget {
           const SizedBox(width: 12),
           Material(
             color: colors.elevatedSurface,
-            borderRadius: BorderRadius.circular(AppRadius.full),
+            borderRadius: .circular(AppRadius.full),
             child: InkWell(
               onTap: onClose ?? () => Navigator.of(context).maybePop(),
-              borderRadius: BorderRadius.circular(AppRadius.full),
+              borderRadius: .circular(AppRadius.full),
               child: const SizedBox(
                 width: 36,
                 height: 36,

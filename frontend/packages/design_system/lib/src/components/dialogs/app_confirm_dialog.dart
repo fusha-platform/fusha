@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../buttons/app_button_type.dart';
 import 'app_dialog.dart';
 import 'app_dialog_actions.dart';
 import 'app_dialog_type.dart';
@@ -12,7 +11,7 @@ class AppConfirmDialog extends StatelessWidget {
     required this.message,
     this.confirmLabel = 'Confirm',
     this.cancelLabel = 'Cancel',
-    this.type = AppDialogType.warning,
+    this.type = .warning,
     this.isDestructive = false,
   });
 
@@ -33,7 +32,7 @@ class AppConfirmDialog extends StatelessWidget {
     required String message,
     String confirmLabel = 'Confirm',
     String cancelLabel = 'Cancel',
-    AppDialogType type = AppDialogType.warning,
+    AppDialogType type = .warning,
     bool isDestructive = false,
     bool barrierDismissible = true,
   }) {
@@ -60,9 +59,7 @@ class AppConfirmDialog extends StatelessWidget {
       actions: AppDialogActions(
         primaryLabel: confirmLabel,
         secondaryLabel: cancelLabel,
-        primaryButtonType: isDestructive
-            ? AppButtonType.outlined
-            : AppButtonType.primary,
+        primaryButtonType: isDestructive ? .outlined : .primary,
         onPrimaryPressed: () => Navigator.of(context).pop(true),
         onSecondaryPressed: () => Navigator.of(context).pop(false),
       ),

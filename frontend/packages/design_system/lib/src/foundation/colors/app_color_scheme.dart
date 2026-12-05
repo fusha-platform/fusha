@@ -5,8 +5,8 @@ import 'app_colors.dart';
 abstract final class AppColorScheme {
   AppColorScheme._();
 
-  static const ColorScheme light = ColorScheme(
-    brightness: Brightness.light,
+  static const ColorScheme light = .new(
+    brightness: .light,
     primary: AppColors.navy,
     onPrimary: Colors.white,
     secondary: AppColors.teal,
@@ -17,8 +17,8 @@ abstract final class AppColorScheme {
     onSurface: AppColors.lightText,
   );
 
-  static const ColorScheme dark = ColorScheme(
-    brightness: Brightness.dark,
+  static const ColorScheme dark = .new(
+    brightness: .dark,
     primary: AppColors.teal,
     onPrimary: AppColors.darkBackground,
     secondary: AppColors.orange,

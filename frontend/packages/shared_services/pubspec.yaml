@@ -16,14 +16,20 @@ dependencies:
   app_core: any
   design_system: any
 
-  # HTTP client for the Fusha REST API
-  dio: ^5.11.1
-
-  # Preference state shared by both applications
-  flutter_bloc: ^9.1.1
-  shared_preferences: ^2.5.6
+  # Shared Flutter SDK (frontend/sdk)
+  networking:
+    path: ../../sdk/networking
+  nerd:
+    path: ../../sdk/nerd
+  local_storage:
+    path: ../../sdk/local_storage
+  localization:
+    path: ../../sdk/localization
+  monitoring:
+    path: ../../sdk/monitoring
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  shared_preferences: ^2.5.6
