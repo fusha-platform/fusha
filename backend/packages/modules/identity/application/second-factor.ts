@@ -1,6 +1,6 @@
-import type { SecondFactor } from '../../../../packages/modules/identity';
-import { ErrorCodes } from '../../../../packages/shared/src/http/error-codes';
-import { ProblemException } from '../../../../packages/shared/src/http/problem.exception';
+import type { SecondFactor } from './mfa.service';
+import { ErrorCodes } from '../../../shared/src/http/error-codes';
+import { ProblemException } from '../../../shared/src/http/problem.exception';
 
 /** Exactly one of `code` and `recoveryCode` (the contract's `oneOf`). */
 export function secondFactorOf(body: { code?: string; recoveryCode?: string }): SecondFactor {

@@ -2,8 +2,8 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { ServerModule } from '../../apps/server/src/server.module';
-import type { GoogleIdentity } from '../../packages/modules/identity';
-import { GoogleIdTokenVerifier } from '../../packages/modules/identity';
+import type { AppleIdentity, GoogleIdentity } from '../../packages/modules/identity';
+import { AppleIdTokenVerifier, GoogleIdTokenVerifier } from '../../packages/modules/identity';
 import { base32Decode, timeStep, totpCode } from '../../packages/modules/identity/domain/totp';
 import { validateEnvironment } from '../../packages/shared/src/config/environment';
 import type { EmailMessage } from '../../packages/shared/src/email/email-sender';
@@ -27,6 +27,7 @@ export interface AuthTestApp {
   dispatcher: OutboxDispatcher;
   sent: EmailMessage[];
   googleTokens: Map<string, GoogleIdentity>;
+  appleTokens: Map<string, AppleIdentity & { nonce?: string }>;
   /** Matched by link, not recency alone: one dispatch batch may send its emails in any order. */
   deliverAndTakeToken(to: string, link: 'verify-email' | 'reset-password'): Promise<string>;
   close(): Promise<void>;
@@ -35,9 +36,19 @@ export interface AuthTestApp {
 export async function createAuthTestApp(): Promise<AuthTestApp> {
   const sent: EmailMessage[] = [];
   const googleTokens = new Map<string, GoogleIdentity>();
+  const appleTokens = new Map<string, AppleIdentity & { nonce?: string }>();
   const moduleRef = await Test.createTestingModule({ imports: [ServerModule] })
     .overrideProvider(GoogleIdTokenVerifier)
     .useValue({ verify: async (token: string) => googleTokens.get(token) })
+    .overrideProvider(AppleIdTokenVerifier)
+    .useValue({
+      verify: async (token: string, nonce?: string) => {
+        const { nonce: embedded, ...identity } = appleTokens.get(token) ?? {};
+        if (!appleTokens.has(token) || (nonce !== undefined && embedded !== nonce))
+          return undefined;
+        return identity as AppleIdentity;
+      },
+    })
     .overrideProvider(EmailSender)
     .useValue({ send: async (message: EmailMessage) => void sent.push(message) })
     .compile();
@@ -54,6 +65,7 @@ export async function createAuthTestApp(): Promise<AuthTestApp> {
     dispatcher,
     sent,
     googleTokens,
+    appleTokens,
     async deliverAndTakeToken(to, link) {
       await dispatcher.dispatchBatch();
       const pattern = new RegExp(`/${link}\\?token=([A-Za-z0-9_-]+)`);

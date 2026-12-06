@@ -10,7 +10,7 @@ npm run postman:generate
 
 `npm test` fails when the committed files differ from the contract or from the routes the server implements.
 
-The Customer API has no requests yet: its authentication operations are drafts until the Customer sign-in methods (A6) are decided. When they are implemented, the refresh token travels in the request and response body on that surface, never in a cookie.
+The **Customer Authentication** folder holds the Customer API sign-up, sign-in (password, Google, Apple), MFA, refresh, sign-out, email verification, password reset and `me` requests. On that surface the refresh token travels in the request and response body, never in a cookie: the sign-in and refresh requests save `accessToken` and `refreshToken` to the environment. Set `appleIdToken` (and `googleIdToken`) to a real provider token yourself; the collection never stores one. Customer discovery requests are not in the collection yet.
 
 ## Import
 

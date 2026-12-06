@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "122665051412",
+    "project_id": "fusha-workspace",
+    "storage_bucket": "fusha-workspace.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:122665051412:android:bc0b356068cf8410ff4e01",
+        "android_client_info": {
+          "package_name": "com.fusha.customer_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-gneomkKn8TiGuZ4og4SG8YvOFDYHDg8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

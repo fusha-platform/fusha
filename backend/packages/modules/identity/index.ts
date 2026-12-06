@@ -15,9 +15,10 @@ export type {
 } from './application/mfa.service';
 export { PlatformAdministrationService } from './application/platform-administration.service';
 export type { AdminUserView, RoleRequestView } from './application/platform-administration.service';
-export { GoogleIdTokenVerifier } from './application/ports';
-export type { EmailLocale, GoogleIdentity } from './application/ports';
+export { AppleIdTokenVerifier, GoogleIdTokenVerifier } from './application/ports';
+export type { AppleIdentity, EmailLocale, GoogleIdentity } from './application/ports';
 export { IdentityErrors } from './domain/identity-rules';
 export type { AccountStatus } from './domain/identity-rules';
 export { PLATFORM_PERMISSIONS } from './domain/platform-authorization';
 export type { AssignablePlatformRole, PlatformPermission } from './domain/platform-authorization';
+export { secondFactorOf } from './application/second-factor';

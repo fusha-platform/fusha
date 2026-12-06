@@ -3,12 +3,13 @@ import { dirname, join, resolve } from 'node:path';
 import { parse } from 'yaml';
 
 /**
- * Builds the Postman collection and environment template from the Management OpenAPI contract
- * (`contracts/openapi/v1/management.yaml`). The contract stays the only API specification: the
+ * Builds the Postman collection and environment template from the OpenAPI contracts: every
+ * Management operation (`contracts/openapi/v1/management.yaml`) and the Customer authentication
+ * operations (`contracts/openapi/v1/customer.yaml`, tag `auth`). The contract stays the only API specification: the
  * collection is generated, committed for convenience, and a unit test fails when it drifts.
  *
- * Only implemented (non-draft) operations are included. The Customer auth operations are drafts
- * until A6, so the Customer surface has no requests yet.
+ * Only implemented (non-draft) operations are included. Customer discovery is public and is not
+ * part of the collection yet.
  */
 
 type Json = Record<string, unknown>;
@@ -27,6 +28,9 @@ type Operation = {
 // npm scripts and Jest both run from backend/.
 const ROOT = process.cwd();
 const CONTRACT = join(ROOT, 'contracts/openapi/v1/management.yaml');
+const CUSTOMER_CONTRACT = join(ROOT, 'contracts/openapi/v1/customer.yaml');
+
+export const CUSTOMER_FOLDER = 'Customer Authentication';
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'] as const;
 
 /** Postman folders, in display order, by contract tag. */
@@ -53,6 +57,8 @@ export const ENVIRONMENT_VARIABLES: { key: string; value: string; type: 'default
   { key: 'newPassword', value: '', type: 'secret' },
   { key: 'emailToken', value: '', type: 'secret' },
   { key: 'googleIdToken', value: '', type: 'secret' },
+  { key: 'appleIdToken', value: '', type: 'secret' },
+  { key: 'refreshToken', value: '', type: 'secret' },
   { key: 'accessToken', value: '', type: 'secret' },
   { key: 'inviteEmail', value: '', type: 'default' },
   { key: 'lookupEmail', value: '', type: 'default' },
@@ -78,6 +84,9 @@ const BODY_VARIABLES: Record<string, Record<string, string>> = {
   signUpWithPassword: { email: '{{email}}', password: '{{password}}' },
   signInWithPassword: { email: '{{email}}', password: '{{password}}' },
   signInWithGoogle: { idToken: '{{googleIdToken}}' },
+  'customer.signInWithApple': { idToken: '{{appleIdToken}}' },
+  'customer.refreshSession': { refreshToken: '{{refreshToken}}' },
+  'customer.signOut': { refreshToken: '{{refreshToken}}' },
   confirmEmailVerification: { token: '{{emailToken}}' },
   requestPasswordReset: { email: '{{email}}' },
   confirmPasswordReset: { token: '{{emailToken}}', newPassword: '{{newPassword}}' },
@@ -94,7 +103,23 @@ const BODY_VARIABLES: Record<string, Record<string, string>> = {
 const QUERY_VALUES: Record<string, string> = { email: '{{lookupEmail}}' };
 
 /** Values captured from responses into the environment, by operationId. */
+const CUSTOMER_SESSION_CAPTURE = [
+  "pm.environment.set('accessToken', json.accessToken);",
+  "pm.environment.set('refreshToken', json.refreshToken);",
+];
+
 const CAPTURES: Record<string, string[]> = {
+  'customer.signInWithPassword': CUSTOMER_SESSION_CAPTURE,
+  'customer.signInWithGoogle': CUSTOMER_SESSION_CAPTURE,
+  'customer.signInWithApple': CUSTOMER_SESSION_CAPTURE,
+  'customer.refreshSession': CUSTOMER_SESSION_CAPTURE,
+  'customer.verifyMfaChallenge': [
+    ...CUSTOMER_SESSION_CAPTURE,
+    "pm.environment.unset('challengeToken');",
+  ],
+  'customer.signInWithPassword@202': ["pm.environment.set('challengeToken', json.challengeToken);"],
+  'customer.signInWithGoogle@202': ["pm.environment.set('challengeToken', json.challengeToken);"],
+  'customer.signInWithApple@202': ["pm.environment.set('challengeToken', json.challengeToken);"],
   signInWithPassword: ["pm.environment.set('accessToken', json.accessToken);"],
   signInWithGoogle: ["pm.environment.set('accessToken', json.accessToken);"],
   refreshSession: ["pm.environment.set('accessToken', json.accessToken);"],
@@ -162,22 +187,40 @@ function resolveRefs(node: unknown, file: string): unknown {
 }
 
 interface ResolvedOperation {
+  surface: 'management' | 'customer';
   method: string;
   path: string;
   operation: Operation;
 }
 
-/** Every implemented (non-draft) operation of the Management contract, refs resolved. */
-export function managementOperations(): ResolvedOperation[] {
-  const document = resolveRefs(loadYaml(CONTRACT), CONTRACT) as {
+function implementedOperations(
+  file: string,
+  surface: ResolvedOperation['surface'],
+): ResolvedOperation[] {
+  const document = resolveRefs(loadYaml(file), file) as {
     paths: Record<string, Record<string, Operation>>;
   };
   return Object.entries(document.paths).flatMap(([path, item]) =>
     METHODS.filter((method) => item[method] && item[method]['x-status'] !== 'draft').map(
-      (method) => ({ method, path, operation: item[method]! }),
+      (method) => ({ surface, method, path, operation: item[method]! }),
     ),
   );
 }
+
+/** Every implemented (non-draft) operation of the Management contract, refs resolved. */
+export function managementOperations(): ResolvedOperation[] {
+  return implementedOperations(CONTRACT, 'management');
+}
+
+/** The implemented Customer authentication operations. Customer discovery is not in the collection. */
+export function customerOperations(): ResolvedOperation[] {
+  return implementedOperations(CUSTOMER_CONTRACT, 'customer').filter(
+    (entry) => entry.operation.tags[0] === 'auth',
+  );
+}
+
+const keyOf = (entry: ResolvedOperation, suffix = ''): string =>
+  `${entry.surface === 'customer' ? 'customer.' : ''}${entry.operation.operationId}${suffix}`;
 
 function successStatus(operation: Operation): string {
   return Object.keys(operation.responses).find((code) => code.startsWith('2')) ?? '200';
@@ -203,7 +246,8 @@ function needsCsrf(operation: Operation): boolean {
   return (operation.parameters ?? []).some((parameter) => parameter.name === 'X-CSRF-Protection');
 }
 
-function testScript(operation: Operation): string[] {
+function testScript(entry: ResolvedOperation): string[] {
+  const { operation } = entry;
   const successes = Object.keys(operation.responses).filter((code) => code.startsWith('2'));
   const lines = [
     successes.length === 1
@@ -220,14 +264,13 @@ function testScript(operation: Operation): string[] {
     const schema = jsonContent(operation.responses[status])?.schema as Json | undefined;
     if (!schema) return;
     const required = (schema.required as string[] | undefined) ?? [];
-    const captures =
-      CAPTURES[index === 0 ? operation.operationId : `${operation.operationId}@${status}`];
+    const captures = CAPTURES[index === 0 ? keyOf(entry) : keyOf(entry, `@${status}`)];
     lines.push(
       `if (pm.response.code === ${status}) {`,
       '  const json = pm.response.json();',
       `  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys(${JSON.stringify(required)}));`,
     );
-    if (required.includes('accessToken')) {
+    if (required.includes('accessToken') && entry.surface === 'management') {
       lines.push(
         "  pm.test('refresh token is never in the body (cookie only)', () => pm.expect(json).to.not.have.property('refreshToken'));",
       );
@@ -241,7 +284,8 @@ function toPostmanPath(path: string): string {
   return path.replace(/\{([^}]+)\}/g, '{{$1}}');
 }
 
-function requestItem({ method, path, operation }: ResolvedOperation): Json {
+function requestItem(entry: ResolvedOperation): Json {
+  const { method, path, operation } = entry;
   const isPublic = Array.isArray(operation.security) && operation.security.length === 0;
   const headers: Json[] = [];
   if (operation.requestBody) headers.push({ key: 'Content-Type', value: 'application/json' });
@@ -278,7 +322,10 @@ function requestItem({ method, path, operation }: ResolvedOperation): Json {
       : {
           mode: 'raw',
           raw: JSON.stringify(
-            { ...(bodyExample as Json), ...(BODY_VARIABLES[operation.operationId] ?? {}) },
+            {
+              ...(bodyExample as Json),
+              ...(BODY_VARIABLES[keyOf(entry)] ?? BODY_VARIABLES[operation.operationId] ?? {}),
+            },
             null,
             2,
           ),
@@ -338,7 +385,7 @@ function requestItem({ method, path, operation }: ResolvedOperation): Json {
     name: operation.summary,
     request,
     response: responses,
-    event: [{ listen: 'test', script: { type: 'text/javascript', exec: testScript(operation) } }],
+    event: [{ listen: 'test', script: { type: 'text/javascript', exec: testScript(entry) } }],
   };
 }
 
@@ -354,15 +401,19 @@ export function buildCollection(): Json {
       `Operations without a Postman folder: ${unfiled.map((e) => e.operation.operationId).join(', ')}`,
     );
   }
+  const customer = {
+    name: CUSTOMER_FOLDER,
+    item: customerOperations().map(requestItem),
+  };
   return {
     info: {
       name: 'Fusha API',
       description:
-        'Generated from backend/contracts/openapi/v1/management.yaml by `npm run postman:generate`. Do not edit by hand: change the contract and regenerate. See backend/postman/README.md.',
+        'Generated from backend/contracts/openapi/v1/management.yaml and customer.yaml by `npm run postman:generate`. Do not edit by hand: change the contract and regenerate. See backend/postman/README.md.',
       schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
     },
     auth: { type: 'bearer', bearer: [{ key: 'token', value: '{{accessToken}}', type: 'string' }] },
-    item: folders,
+    item: [...folders, customer],
   };
 }
 

@@ -7,8 +7,9 @@ import { IdentityDirectory } from './application/identity-directory';
 import { MfaService } from './application/mfa.service';
 import { PlatformAdministrationService } from './application/platform-administration.service';
 import { PlatformAuthorizationService } from './application/platform-authorization.service';
-import { GoogleIdTokenVerifier } from './application/ports';
+import { AppleIdTokenVerifier, GoogleIdTokenVerifier } from './application/ports';
 import { AccessTokenService } from './infrastructure/access-token.service';
+import { AppleJwksIdTokenVerifier } from './infrastructure/apple-id-token.verifier';
 import { AuthEmailHandler } from './infrastructure/auth-email.handler';
 import { GoogleJwksIdTokenVerifier } from './infrastructure/google-id-token.verifier';
 import { PasswordHasher } from './infrastructure/password-hasher';
@@ -37,6 +38,7 @@ import { RateLimiter } from '../../shared/src/security/rate-limiter';
     SecretBox,
     RateLimiter,
     { provide: GoogleIdTokenVerifier, useClass: GoogleJwksIdTokenVerifier },
+    { provide: AppleIdTokenVerifier, useClass: AppleJwksIdTokenVerifier },
     { provide: ACCESS_TOKEN_VERIFIER, useExisting: AccessTokenService },
   ],
   exports: [

@@ -22,7 +22,11 @@ import {
 } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import type { IssuedSession, MfaChallengeIssued } from '../../../../packages/modules/identity';
-import { AuthenticationService, IdentityErrors } from '../../../../packages/modules/identity';
+import {
+  AuthenticationService,
+  IdentityErrors,
+  secondFactorOf,
+} from '../../../../packages/modules/identity';
 import type { AuthenticatedPrincipal } from '../../../../packages/shared/src/auth/access-token-verifier';
 import { CurrentPrincipal } from '../../../../packages/shared/src/auth/current-principal.decorator';
 import { Public } from '../../../../packages/shared/src/auth/public.decorator';
@@ -35,7 +39,7 @@ import { PasswordResetRequest } from './dto/password-reset-request.dto';
 import { PasswordSignInRequest } from './dto/password-sign-in-request.dto';
 import { MfaChallengeVerifyRequest } from './dto/mfa-challenge-verify-request.dto';
 import { SignUpRequest } from './dto/sign-up-request.dto';
-import { secondFactorOf } from '../me/second-factor';
+
 import { CSRF_HEADER, ManagementCsrfGuard, REFRESH_COOKIE, RefreshCookie } from './refresh-cookie';
 
 const SURFACE = 'management';

@@ -39,6 +39,7 @@ enum ApiSurface {
 
 enum ExternalIdentityProvider {
   google
+  apple
 }
 
 enum EmailTokenPurpose {

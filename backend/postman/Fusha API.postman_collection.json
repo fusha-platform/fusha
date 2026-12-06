@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Fusha API",
-    "description": "Generated from backend/contracts/openapi/v1/management.yaml by `npm run postman:generate`. Do not edit by hand: change the contract and regenerate. See backend/postman/README.md.",
+    "description": "Generated from backend/contracts/openapi/v1/management.yaml and customer.yaml by `npm run postman:generate`. Do not edit by hand: change the contract and regenerate. See backend/postman/README.md.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -19311,6 +19311,1827 @@
                   "if (pm.response.code === 200) {",
                   "  const json = pm.response.json();",
                   "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"status\"]));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Customer Authentication",
+      "item": [
+        {
+          "name": "Create a Customer account with email and password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/auth/sign-up",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "auth",
+                "sign-up"
+              ]
+            },
+            "description": "`signUpWithPassword` — Public. Always answers 202, whether or not the email is already registered, so the response never\nreveals account existence. A new account gets only the implicit Customer role and an unverified email; a\nverification link is queued through the outbox and points at the Customer app (`CUSTOMER_APP_LINK_URL`).\nIf the email is already registered, the owner receives a notice email instead and nothing else changes.\nNo session is created: sign in afterwards. Email text follows `Accept-Language` (Arabic or English).\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"displayName\": \"Rania\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "202 Accepted. An email is on its way to the address.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/sign-up",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "sign-up"
+                  ]
+                }
+              },
+              "status": "202",
+              "code": 202,
+              "header": [],
+              "body": "",
+              "_postman_previewlanguage": "text"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/sign-up",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "sign-up"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 202', () => pm.response.to.have.status(202));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in with email and password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/auth/sign-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "auth",
+                "sign-in"
+              ]
+            },
+            "description": "`signInWithPassword` — Public. Creates a Customer session and returns both tokens. The password is verified before the account\nstate is checked, so `account_suspended` and `account_disabled` are returned only to callers who know the\npassword (D-A3). An account without a password (Google or Apple only) cannot sign in this way and gets\nthe same 401 `invalid_credentials` as a wrong password. Accounts with an authenticator get 202 and an MFA\nchallenge instead (ADR-0008).\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 Signed in.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/sign-in",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "sign-in"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 600,\n  \"refreshToken\": \"9fQ1x...\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/sign-in",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "sign-in"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 The credentials or the identity token could not be verified. Does not reveal whether the account exists.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/sign-in",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "sign-in"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"invalid_credentials\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The credentials are valid but the account is not Active: `account_suspended` or `account_disabled`. No session is created (D-A3).",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/sign-in",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "sign-in"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"account_suspended\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of 200, 202', () => pm.expect(pm.response.code).to.be.oneOf([200, 202]));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"accessToken\",\"tokenType\",\"expiresIn\",\"refreshToken\"]));",
+                  "  pm.environment.set('accessToken', json.accessToken);",
+                  "  pm.environment.set('refreshToken', json.refreshToken);",
+                  "}",
+                  "if (pm.response.code === 202) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"challengeToken\",\"expiresIn\"]));",
+                  "  pm.environment.set('challengeToken', json.challengeToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in with a Google ID token verified by the backend",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/auth/google",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "auth",
+                "google"
+              ]
+            },
+            "description": "`signInWithGoogle` — Public. The backend verifies the token signature, issuer, audience (the configured Google client ids) and\nexpiry; nothing the client says about identity or email is trusted.\n- A Google identity already linked to an account signs in to that account.\n- A new Google identity with a Google-verified email that matches no account creates a Customer account\n  (Customer role only, email verified).\n- A new Google identity whose email matches an existing account returns 409 `account_exists_with_different_method`.\n  Accounts are never merged automatically (D-A5).\n- An unverified email, an unusable token or a provider that is not configured returns 401 `invalid_credentials`.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"{{googleIdToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 Signed in.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/google",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "google"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 600,\n  \"refreshToken\": \"9fQ1x...\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/google",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "google"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 The credentials or the identity token could not be verified. Does not reveal whether the account exists.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/google",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "google"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"invalid_credentials\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The credentials are valid but the account is not Active: `account_suspended` or `account_disabled`. No session is created (D-A3).",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/google",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "google"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"account_suspended\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "409 An account with this email exists under another sign-in method. Sign in with its existing method; accounts are never merged automatically (D-A5).",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/google",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "google"
+                  ]
+                }
+              },
+              "status": "409",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"code\": \"account_exists_with_different_method\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of 200, 202', () => pm.expect(pm.response.code).to.be.oneOf([200, 202]));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"accessToken\",\"tokenType\",\"expiresIn\",\"refreshToken\"]));",
+                  "  pm.environment.set('accessToken', json.accessToken);",
+                  "  pm.environment.set('refreshToken', json.refreshToken);",
+                  "}",
+                  "if (pm.response.code === 202) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"challengeToken\",\"expiresIn\"]));",
+                  "  pm.environment.set('challengeToken', json.challengeToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in with an Apple identity token verified by the backend",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/auth/apple",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "auth",
+                "apple"
+              ]
+            },
+            "description": "`signInWithApple` — Public. Same rules as Google. The backend verifies the identity token against Apple's published keys:\nsignature, issuer `https://appleid.apple.com`, audience (the configured Apple client ids) and expiry. When\n`nonce` is sent, the token must carry it (raw, or as its SHA-256 hex digest). Send a nonce.\n- An Apple identity already linked to an account signs in without needing an email in the token.\n- A new Apple identity creates a Customer account only with a verified email in the token (a private\n  relay address counts). Apple sends the email on the first authorization; without one, 401 `invalid_credentials`.\n- A new Apple identity whose email matches an existing account returns 409 `account_exists_with_different_method` (D-A5).\n- `displayName` (Apple gives the name to the app, once) is used only as the display name of a new account.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"{{appleIdToken}}\",\n  \"nonce\": \"7f3c9a1e5b2d4c68\",\n  \"displayName\": \"Rania\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 Signed in.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/apple",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "apple"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 600,\n  \"refreshToken\": \"9fQ1x...\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/apple",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "apple"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 The credentials or the identity token could not be verified. Does not reveal whether the account exists.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/apple",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "apple"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"invalid_credentials\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The credentials are valid but the account is not Active: `account_suspended` or `account_disabled`. No session is created (D-A3).",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/apple",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "apple"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"account_suspended\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "409 An account with this email exists under another sign-in method. Sign in with its existing method; accounts are never merged automatically (D-A5).",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/apple",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "apple"
+                  ]
+                }
+              },
+              "status": "409",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"code\": \"account_exists_with_different_method\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of 200, 202', () => pm.expect(pm.response.code).to.be.oneOf([200, 202]));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"accessToken\",\"tokenType\",\"expiresIn\",\"refreshToken\"]));",
+                  "  pm.environment.set('accessToken', json.accessToken);",
+                  "  pm.environment.set('refreshToken', json.refreshToken);",
+                  "}",
+                  "if (pm.response.code === 202) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"challengeToken\",\"expiresIn\"]));",
+                  "  pm.environment.set('challengeToken', json.challengeToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete sign-in with a second factor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/auth/mfa/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "auth",
+                "mfa",
+                "verify"
+              ]
+            },
+            "description": "`verifyMfaChallenge` — Public. Exchanges the `challengeToken` from a 202 sign-in answer and exactly one second factor (a TOTP\n`code` or one `recoveryCode`) for a Customer session with `mfa` in its `amr`. A wrong or replayed code\nis 400 `invalid_mfa_code`; an unknown, expired, used or exhausted challenge is 401 `invalid_mfa_challenge`;\ntoo many attempts is 429 `rate_limited`.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challengeToken\": \"{{challengeToken}}\",\n  \"code\": \"{{totpCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 Signed in.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/mfa/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "mfa",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 600,\n  \"refreshToken\": \"9fQ1x...\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The code is wrong, expired, already used, or a used recovery code.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/mfa/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "mfa",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"invalid_mfa_code\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 The challenge is unknown, expired, already used or out of attempts. Sign in again.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/mfa/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "mfa",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"invalid_mfa_challenge\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The credentials are valid but the account is not Active: `account_suspended` or `account_disabled`. No session is created (D-A3).",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/mfa/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "mfa",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"account_suspended\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"accessToken\",\"tokenType\",\"expiresIn\",\"refreshToken\"]));",
+                  "  pm.environment.set('accessToken', json.accessToken);",
+                  "  pm.environment.set('refreshToken', json.refreshToken);",
+                  "  pm.environment.unset('challengeToken');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rotate the refresh token and restore the session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "`refreshSession` — Public. Session restoration: the app sends the stored refresh token and receives a new access token and a\nnew refresh token; the old refresh token stops working. A token used twice is reuse and revokes the whole\nsession. An unknown, expired, revoked or wrong-surface token is 401 `invalid_refresh_token`. A Suspended\nor Disabled account is refused (D-A3).\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 New session tokens.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/refresh",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "refresh"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 600,\n  \"refreshToken\": \"9fQ1x...\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/refresh",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "refresh"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "401 The refresh token is unknown, expired, revoked, already used (reuse revokes the session) or not a Customer token.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/refresh",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "refresh"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"invalid_refresh_token\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "403 The credentials are valid but the account is not Active: `account_suspended` or `account_disabled`. No session is created (D-A3).",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/refresh",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "refresh"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"code\": \"account_suspended\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"accessToken\",\"tokenType\",\"expiresIn\",\"refreshToken\"]));",
+                  "  pm.environment.set('accessToken', json.accessToken);",
+                  "  pm.environment.set('refreshToken', json.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoke the session of a refresh token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/auth/sign-out",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "auth",
+                "sign-out"
+              ]
+            },
+            "description": "`signOut` — Public, so a client whose access token has expired can still sign out. Idempotent: an unknown, already\nrevoked or wrong-surface token also answers 204 and changes nothing.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "204 Session revoked.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/sign-out",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "sign-out"
+                  ]
+                }
+              },
+              "status": "204",
+              "code": 204,
+              "header": [],
+              "body": "",
+              "_postman_previewlanguage": "text"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/sign-out",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "sign-out"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoke every session of the account",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/auth/sign-out-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "auth",
+                "sign-out-all"
+              ]
+            },
+            "description": "`signOutAllSessions` — Revokes every active session of the account on every surface; all refresh tokens stop working at once.\n"
+          },
+          "response": [
+            {
+              "name": "204 Every session revoked.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/sign-out-all",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "sign-out-all"
+                  ]
+                }
+              },
+              "status": "204",
+              "code": 204,
+              "header": [],
+              "body": "",
+              "_postman_previewlanguage": "text"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/sign-out-all",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "sign-out-all"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify the account email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/auth/email-verification/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "auth",
+                "email-verification",
+                "confirm"
+              ]
+            },
+            "description": "`confirmEmailVerification` — Public. Consumes the single-use token from the email link and marks the email verified.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{emailToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "204 Email verified.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/email-verification/confirm",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "email-verification",
+                    "confirm"
+                  ]
+                }
+              },
+              "status": "204",
+              "code": 204,
+              "header": [],
+              "body": "",
+              "_postman_previewlanguage": "text"
+            },
+            {
+              "name": "400 The token is unknown, expired or already used.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/email-verification/confirm",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "email-verification",
+                    "confirm"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"invalid_email_token\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send a new verification email",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/auth/email-verification/resend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "auth",
+                "email-verification",
+                "resend"
+              ]
+            },
+            "description": "`resendEmailVerification` — Needs a Customer session. Earlier unused tokens stop working. Answers 202 even when the email is already verified.\n"
+          },
+          "response": [
+            {
+              "name": "202 Accepted.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/email-verification/resend",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "email-verification",
+                    "resend"
+                  ]
+                }
+              },
+              "status": "202",
+              "code": 202,
+              "header": [],
+              "body": "",
+              "_postman_previewlanguage": "text"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/email-verification/resend",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "email-verification",
+                    "resend"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 202', () => pm.response.to.have.status(202));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Email a password-reset link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/auth/password-reset/request",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "auth",
+                "password-reset",
+                "request"
+              ]
+            },
+            "description": "`requestPasswordReset` — Public. Always answers 202, so the response never reveals whether the account exists. Only accounts that\nhave a password receive a link; Google and Apple accounts receive nothing.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "202 Accepted.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/password-reset/request",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "password-reset",
+                    "request"
+                  ]
+                }
+              },
+              "status": "202",
+              "code": 202,
+              "header": [],
+              "body": "",
+              "_postman_previewlanguage": "text"
+            },
+            {
+              "name": "400 The request is malformed, fails validation, or contains unknown fields.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/password-reset/request",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "password-reset",
+                    "request"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"validation_failed\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"code\": \"isEmail\"\n    }\n  ]\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 202', () => pm.response.to.have.status(202));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set a new password with a reset token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/auth/password-reset/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "auth",
+                "password-reset",
+                "confirm"
+              ]
+            },
+            "description": "`confirmPasswordReset` — Public. Consumes the single-use token, stores the new password and revokes every session of the account (D-A2).\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{emailToken}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "204 Password changed.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/password-reset/confirm",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "password-reset",
+                    "confirm"
+                  ]
+                }
+              },
+              "status": "204",
+              "code": 204,
+              "header": [],
+              "body": "",
+              "_postman_previewlanguage": "text"
+            },
+            {
+              "name": "400 The token is unknown, expired or already used.",
+              "originalRequest": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/auth/password-reset/confirm",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "auth",
+                    "password-reset",
+                    "confirm"
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"code\": \"invalid_email_token\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "The authenticated customer's profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customer/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customer",
+                "me"
+              ]
+            },
+            "description": "`getCurrentUser` — Identity and account status, re-read on every call. Platform roles, memberships and permissions are never included."
+          },
+          "response": [
+            {
+              "name": "200 Current customer.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "me"
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "header": [],
+              "body": "",
+              "_postman_previewlanguage": "text"
+            },
+            {
+              "name": "401 Missing, invalid or expired credentials.",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/customer/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "customer",
+                    "me"
+                  ]
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"code\": \"unauthenticated\",\n  \"requestId\": \"0f8fad5b-d9cb-469f-a165-70867728950e\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code >= 400) {",
+                  "  pm.test('errors are Problem Details with a code', () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json()).to.have.property('code');",
+                  "  });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.test('body has the contract fields', () => pm.expect(json).to.include.keys([\"id\",\"email\",\"emailVerified\",\"accountStatus\"]));",
                   "}"
                 ]
               }

@@ -2,13 +2,12 @@ import { Body, Controller, Get, Header, HttpCode, HttpStatus, Post, Res } from '
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { MfaStatusView, TotpEnrollmentView } from '../../../../packages/modules/identity';
-import { MfaService } from '../../../../packages/modules/identity';
+import { MfaService, secondFactorOf } from '../../../../packages/modules/identity';
 import type { AuthenticatedPrincipal } from '../../../../packages/shared/src/auth/access-token-verifier';
 import { CurrentPrincipal } from '../../../../packages/shared/src/auth/current-principal.decorator';
 import { RefreshCookie } from '../auth/refresh-cookie';
 import { SecondFactorRequest } from './dto/second-factor-request.dto';
 import { TotpCodeRequest } from './dto/totp-code-request.dto';
-import { secondFactorOf } from './second-factor';
 
 /**
  * The signed-in account's own multi-factor authentication (ADR-0008; contract:

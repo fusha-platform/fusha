@@ -156,7 +156,7 @@ components:
           description: Access-token lifetime in seconds.
     CustomerAuthSession:
       type: object
-      description: Customer API session tokens (R-05). The refresh token travels in the body only; no cookie is ever set. DRAFT until A6.
+      description: Customer API session tokens (R-05). The refresh token travels in the body only; no cookie is ever set.
       additionalProperties: false
       required: [accessToken, tokenType, expiresIn, refreshToken]
       properties:
@@ -178,6 +178,8 @@ components:
       properties:
         refreshToken:
           type: string
+          minLength: 1
+          maxLength: 256
           writeOnly: true
     CurrentUser:
       type: object

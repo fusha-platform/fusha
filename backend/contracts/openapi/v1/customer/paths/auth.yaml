@@ -1,18 +1,54 @@
-# Customer API authentication path items: DRAFT. Not implemented.
-# Blocked by A6 (Customer Mobile sign-in methods, docs/phase-0/16-open-decisions-register.md).
-# Already decided and binding when these are frozen (register §6):
-# - R-05: the refresh token travels in the request/response body only. The Customer API never sets
-#   or reads cookies.
-# - D-A3: Suspended and Disabled accounts cannot sign in or refresh.
-# - D-A4: access tokens use the `customer` audience; refresh idle 30 days, absolute 90 days.
-# - D-A5: no automatic merge of Google identities.
-# Sign-up, email verification and password reset for Customer Mobile follow A6.
+# Customer API authentication. FROZEN (2026-12-06). Sign-in methods: email and password, Google, Apple
+# (the A6 decision, taken by the product owner's request for this slice).
+#
+# Owning module: identity (backend/packages/modules/identity). Presentation: apps/customer_api.
+# Transport (R-05): the access token and the rotating refresh token travel in bodies. The Customer API
+# never sets or reads cookies and has no CSRF header. Access tokens carry `aud` = `customer` and no
+# roles or permissions (D-A4); a Management token is rejected here and the reverse.
+# Refresh idle 30 days, absolute 90 days. Reuse of a rotated refresh token revokes the session (ADR-0004).
+# Suspended and Disabled accounts cannot sign in or refresh (D-A3). Accounts are never merged
+# automatically by email address (D-A5). A new Google or Apple account holds the Customer role only.
+# Discovery operations (activities, categories, stories, banners) stay public: guests need no token.
+signUp:
+  post:
+    tags: [auth]
+    operationId: signUpWithPassword
+    summary: Create a Customer account with email and password
+    description: |
+      Public. Always answers 202, whether or not the email is already registered, so the response never
+      reveals account existence. A new account gets only the implicit Customer role and an unverified email; a
+      verification link is queued through the outbox and points at the Customer app (`CUSTOMER_APP_LINK_URL`).
+      If the email is already registered, the owner receives a notice email instead and nothing else changes.
+      No session is created: sign in afterwards. Email text follows `Accept-Language` (Arabic or English).
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/SignUpRequest'
+          example:
+            email: rania@example.com
+            password: correct horse battery staple
+            displayName: Rania
+    responses:
+      '202':
+        description: Accepted. An email is on its way to the address.
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
 signIn:
   post:
     tags: [auth]
     operationId: signInWithPassword
-    summary: Sign in with email and password (draft)
-    x-status: draft
+    summary: Sign in with email and password
+    description: |
+      Public. Creates a Customer session and returns both tokens. The password is verified before the account
+      state is checked, so `account_suspended` and `account_disabled` are returned only to callers who know the
+      password (D-A3). An account without a password (Google or Apple only) cannot sign in this way and gets
+      the same 401 `invalid_credentials` as a wrong password. Accounts with an authenticator get 202 and an MFA
+      challenge instead (ADR-0008).
     security: []
     requestBody:
       required: true
@@ -20,28 +56,51 @@ signIn:
         application/json:
           schema:
             $ref: '../../shared/components.yaml#/components/schemas/PasswordSignInRequest'
+          example:
+            email: rania@example.com
+            password: correct horse battery staple
     responses:
-      '500':
-        $ref: '../../shared/components.yaml#/components/responses/InternalError'
       '200':
         description: Signed in.
         content:
           application/json:
             schema:
               $ref: '../../shared/components.yaml#/components/schemas/CustomerAuthSession'
+            example:
+              accessToken: eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...
+              tokenType: Bearer
+              expiresIn: 600
+              refreshToken: 9fQ1x...
+      '202':
+        description: |
+          The account has an authenticator: the first factor is accepted and a second factor is required
+          (ADR-0008). No session yet. Call `verifyMfaChallenge`.
+        content:
+          application/json:
+            schema:
+              $ref: '../../customer.yaml#/components/schemas/CustomerMfaChallenge'
       '400':
         $ref: '../../shared/components.yaml#/components/responses/BadRequest'
       '401':
-        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
-      '429':
-        $ref: '../../shared/components.yaml#/components/responses/RateLimited'
+        $ref: '../../customer.yaml#/components/responses/InvalidCredentials'
+      '403':
+        $ref: '../../customer.yaml#/components/responses/AccountStateForbidden'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
 signInWithGoogle:
   post:
     tags: [auth]
     operationId: signInWithGoogle
-    summary: Sign in with a Google ID token verified by the backend (draft)
-    description: Accounts are never merged automatically by email address. When the email matches an existing account, 409 `account_exists_with_different_method` is returned (D-A5).
-    x-status: draft
+    summary: Sign in with a Google ID token verified by the backend
+    description: |
+      Public. The backend verifies the token signature, issuer, audience (the configured Google client ids) and
+      expiry; nothing the client says about identity or email is trusted.
+      - A Google identity already linked to an account signs in to that account.
+      - A new Google identity with a Google-verified email that matches no account creates a Customer account
+        (Customer role only, email verified).
+      - A new Google identity whose email matches an existing account returns 409 `account_exists_with_different_method`.
+        Accounts are never merged automatically (D-A5).
+      - An unverified email, an unusable token or a provider that is not configured returns 401 `invalid_credentials`.
     security: []
     requestBody:
       required: true
@@ -49,30 +108,145 @@ signInWithGoogle:
         application/json:
           schema:
             $ref: '../../shared/components.yaml#/components/schemas/GoogleSignInRequest'
+          example:
+            idToken: eyJhbGciOiJSUzI1NiIsImtpZCI6Ij...
     responses:
-      '500':
-        $ref: '../../shared/components.yaml#/components/responses/InternalError'
       '200':
         description: Signed in.
         content:
           application/json:
             schema:
               $ref: '../../shared/components.yaml#/components/schemas/CustomerAuthSession'
+            example:
+              accessToken: eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...
+              tokenType: Bearer
+              expiresIn: 600
+              refreshToken: 9fQ1x...
+      '202':
+        description: |
+          The account has an authenticator: the first factor is accepted and a second factor is required
+          (ADR-0008). No session yet. Call `verifyMfaChallenge`.
+        content:
+          application/json:
+            schema:
+              $ref: '../../customer.yaml#/components/schemas/CustomerMfaChallenge'
       '400':
         $ref: '../../shared/components.yaml#/components/responses/BadRequest'
       '401':
-        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+        $ref: '../../customer.yaml#/components/responses/InvalidCredentials'
+      '403':
+        $ref: '../../customer.yaml#/components/responses/AccountStateForbidden'
+      '409':
+        $ref: '../../customer.yaml#/components/responses/AccountExists'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+signInWithApple:
+  post:
+    tags: [auth]
+    operationId: signInWithApple
+    summary: Sign in with an Apple identity token verified by the backend
+    description: |
+      Public. Same rules as Google. The backend verifies the identity token against Apple's published keys:
+      signature, issuer `https://appleid.apple.com`, audience (the configured Apple client ids) and expiry. When
+      `nonce` is sent, the token must carry it (raw, or as its SHA-256 hex digest). Send a nonce.
+      - An Apple identity already linked to an account signs in without needing an email in the token.
+      - A new Apple identity creates a Customer account only with a verified email in the token (a private
+        relay address counts). Apple sends the email on the first authorization; without one, 401 `invalid_credentials`.
+      - A new Apple identity whose email matches an existing account returns 409 `account_exists_with_different_method` (D-A5).
+      - `displayName` (Apple gives the name to the app, once) is used only as the display name of a new account.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../customer.yaml#/components/schemas/AppleSignInRequest'
+          example:
+            idToken: eyJraWQiOiJXNldjT0tCIiwiYWxnIjoiUlMyNTYifQ...
+            nonce: 7f3c9a1e5b2d4c68
+            displayName: Rania
+    responses:
+      '200':
+        description: Signed in.
+        content:
+          application/json:
+            schema:
+              $ref: '../../shared/components.yaml#/components/schemas/CustomerAuthSession'
+            example:
+              accessToken: eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...
+              tokenType: Bearer
+              expiresIn: 600
+              refreshToken: 9fQ1x...
+      '202':
+        description: |
+          The account has an authenticator: the first factor is accepted and a second factor is required
+          (ADR-0008). No session yet. Call `verifyMfaChallenge`.
+        content:
+          application/json:
+            schema:
+              $ref: '../../customer.yaml#/components/schemas/CustomerMfaChallenge'
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '401':
+        $ref: '../../customer.yaml#/components/responses/InvalidCredentials'
+      '403':
+        $ref: '../../customer.yaml#/components/responses/AccountStateForbidden'
+      '409':
+        $ref: '../../customer.yaml#/components/responses/AccountExists'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+verifyMfaChallenge:
+  post:
+    tags: [auth]
+    operationId: verifyMfaChallenge
+    summary: Complete sign-in with a second factor
+    description: |
+      Public. Exchanges the `challengeToken` from a 202 sign-in answer and exactly one second factor (a TOTP
+      `code` or one `recoveryCode`) for a Customer session with `mfa` in its `amr`. A wrong or replayed code
+      is 400 `invalid_mfa_code`; an unknown, expired, used or exhausted challenge is 401 `invalid_mfa_challenge`;
+      too many attempts is 429 `rate_limited`.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../customer.yaml#/components/schemas/CustomerMfaVerifyRequest'
+          example:
+            challengeToken: 3q2-7wE...
+            code: '123456'
+    responses:
+      '200':
+        description: Signed in.
+        content:
+          application/json:
+            schema:
+              $ref: '../../shared/components.yaml#/components/schemas/CustomerAuthSession'
+            example:
+              accessToken: eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...
+              tokenType: Bearer
+              expiresIn: 600
+              refreshToken: 9fQ1x...
+      '400':
+        $ref: '../../customer.yaml#/components/responses/InvalidMfaCode'
+      '401':
+        $ref: '../../customer.yaml#/components/responses/InvalidMfaChallenge'
+      '403':
+        $ref: '../../customer.yaml#/components/responses/AccountStateForbidden'
       '429':
         $ref: '../../shared/components.yaml#/components/responses/RateLimited'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
 refresh:
   post:
     tags: [auth]
     operationId: refreshSession
-    summary: Rotate the refresh token and issue a new access token (draft)
+    summary: Rotate the refresh token and restore the session
     description: |
-      Refresh tokens rotate on every use. Reuse of a rotated token revokes the session (ADR-0004).
-      The refresh token is sent in the body only (R-05).
-    x-status: draft
+      Public. Session restoration: the app sends the stored refresh token and receives a new access token and a
+      new refresh token; the old refresh token stops working. A token used twice is reuse and revokes the whole
+      session. An unknown, expired, revoked or wrong-surface token is 401 `invalid_refresh_token`. A Suspended
+      or Disabled account is refused (D-A3).
     security: []
     requestBody:
       required: true
@@ -80,47 +254,165 @@ refresh:
         application/json:
           schema:
             $ref: '../../shared/components.yaml#/components/schemas/CustomerRefreshRequest'
+          example:
+            refreshToken: 9fQ1x...
     responses:
-      '500':
-        $ref: '../../shared/components.yaml#/components/responses/InternalError'
       '200':
         description: New session tokens.
         content:
           application/json:
             schema:
               $ref: '../../shared/components.yaml#/components/schemas/CustomerAuthSession'
+            example:
+              accessToken: eyJhbGciOiJFZERTQSIsImtpZCI6ImZ1c2hhLTEifQ...
+              tokenType: Bearer
+              expiresIn: 600
+              refreshToken: 9fQ1x...
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
       '401':
-        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+        $ref: '../../customer.yaml#/components/responses/InvalidRefreshToken'
+      '403':
+        $ref: '../../customer.yaml#/components/responses/AccountStateForbidden'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
 signOut:
   post:
     tags: [auth]
     operationId: signOut
-    summary: Revoke the current session (draft)
-    x-status: draft
+    summary: Revoke the session of a refresh token
+    description: |
+      Public, so a client whose access token has expired can still sign out. Idempotent: an unknown, already
+      revoked or wrong-surface token also answers 204 and changes nothing.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/CustomerRefreshRequest'
+          example:
+            refreshToken: 9fQ1x...
     responses:
-      '500':
-        $ref: '../../shared/components.yaml#/components/responses/InternalError'
       '204':
         description: Session revoked.
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+signOutAll:
+  post:
+    tags: [auth]
+    operationId: signOutAllSessions
+    summary: Revoke every session of the account
+    description: |
+      Revokes every active session of the account on every surface; all refresh tokens stop working at once.
+    responses:
+      '204':
+        description: Every session revoked.
       '401':
         $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+confirmEmailVerification:
+  post:
+    tags: [auth]
+    operationId: confirmEmailVerification
+    summary: Verify the account email
+    description: |
+      Public. Consumes the single-use token from the email link and marks the email verified.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/EmailTokenRequest'
+          example:
+            token: 3q2-7wE...
+    responses:
+      '204':
+        description: Email verified.
+      '400':
+        $ref: '../../customer.yaml#/components/responses/InvalidEmailToken'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+resendEmailVerification:
+  post:
+    tags: [auth]
+    operationId: resendEmailVerification
+    summary: Send a new verification email
+    description: |
+      Needs a Customer session. Earlier unused tokens stop working. Answers 202 even when the email is already verified.
+    responses:
+      '202':
+        description: Accepted.
+      '401':
+        $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+requestPasswordReset:
+  post:
+    tags: [auth]
+    operationId: requestPasswordReset
+    summary: Email a password-reset link
+    description: |
+      Public. Always answers 202, so the response never reveals whether the account exists. Only accounts that
+      have a password receive a link; Google and Apple accounts receive nothing.
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/PasswordResetRequest'
+          example:
+            email: rania@example.com
+    responses:
+      '202':
+        description: Accepted.
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+confirmPasswordReset:
+  post:
+    tags: [auth]
+    operationId: confirmPasswordReset
+    summary: Set a new password with a reset token
+    description: |
+      Public. Consumes the single-use token, stores the new password and revokes every session of the account (D-A2).
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../../shared/components.yaml#/components/schemas/PasswordResetConfirmRequest'
+          example:
+            token: 3q2-7wE...
+            newPassword: correct horse battery staple
+    responses:
+      '204':
+        description: Password changed.
+      '400':
+        $ref: '../../customer.yaml#/components/responses/InvalidEmailToken'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
 me:
   get:
     tags: [auth]
     operationId: getCurrentUser
-    summary: The authenticated user's identity and account status (draft)
-    description: Returns identity only. Roles, memberships and permissions are not included until the AUTH decisions are resolved.
-    x-status: draft
+    summary: The authenticated customer's profile
+    description: Identity and account status, re-read on every call. Platform roles, memberships and permissions are never included.
     responses:
-      '500':
-        $ref: '../../shared/components.yaml#/components/responses/InternalError'
       '200':
-        description: Current user.
+        description: Current customer.
         content:
           application/json:
             schema:
-              $ref: '../../shared/components.yaml#/components/schemas/CurrentUser'
+              $ref: '../../customer.yaml#/components/schemas/CustomerProfile'
       '401':
         $ref: '../../shared/components.yaml#/components/responses/Unauthenticated'
-      '403':
-        $ref: '../../shared/components.yaml#/components/responses/Forbidden'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'

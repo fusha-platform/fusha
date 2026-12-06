@@ -104,6 +104,15 @@ export class Environment {
   @IsString()
   GOOGLE_CLIENT_IDS!: string;
 
+  /** Comma-separated Apple client ids (iOS bundle id, web Services id) accepted as the `aud` of Apple identity tokens. Empty disables Sign in with Apple. */
+  @IsString()
+  APPLE_CLIENT_IDS!: string;
+
+  /** Base of the links in Customer authentication emails: a universal link or app link that opens Customer Mobile. */
+  @IsString()
+  @Matches(/^https?:\/\/[^\s]+$/)
+  CUSTOMER_APP_LINK_URL!: string;
+
   // Email delivery through the outbox (D-A7). Mailpit locally; the production provider is any SMTP relay.
   @IsString()
   @Matches(/^smtps?:\/\//)
@@ -152,6 +161,8 @@ const DEFAULTS: Record<string, string> = {
   MANAGEMENT_COOKIE_SECURE: 'true',
   MANAGEMENT_WEB_URL: 'http://localhost:8080',
   GOOGLE_CLIENT_IDS: '',
+  APPLE_CLIENT_IDS: '',
+  CUSTOMER_APP_LINK_URL: 'http://localhost:8081',
   SMTP_URL: 'smtp://localhost:1025',
   EMAIL_FROM: 'Fusha <no-reply@fusha.local>',
   OUTBOX_DISPATCHER_ENABLED: 'true',

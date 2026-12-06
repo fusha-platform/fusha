@@ -82,7 +82,7 @@ describe('API contract conformance', () => {
           buildOpenApiDocument(app, surface) as unknown as Document,
           true,
         );
-        // The Management contract has no drafts left; the Customer auth operations stay draft until A6.
+        // Neither contract has drafts left; this guards any future proposal.
         const drafts = [...all.keys()].filter((key) => !frozen.has(key));
         for (const draft of drafts) {
           expect(implemented.has(draft)).toBe(false);

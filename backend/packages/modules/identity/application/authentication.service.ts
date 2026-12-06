@@ -16,10 +16,10 @@ import {
 } from '../domain/identity-rules';
 import { AccessTokenService } from '../infrastructure/access-token.service';
 import { PasswordHasher } from '../infrastructure/password-hasher';
-import type { EmailLocale } from './ports';
+import type { AppleIdentity, EmailLocale, EmailSurface, GoogleIdentity } from './ports';
 import type { MfaChallengeIssued, SecondFactor } from './mfa.service';
 import { MfaService } from './mfa.service';
-import { GoogleIdTokenVerifier, IdentityEmailEvents } from './ports';
+import { AppleIdTokenVerifier, GoogleIdTokenVerifier, IdentityEmailEvents } from './ports';
 
 /** Tokens of a new or refreshed session. The surface decides how the refresh token travels (R-05). */
 export interface IssuedSession {
@@ -59,6 +59,7 @@ export class AuthenticationService {
     private readonly passwords: PasswordHasher,
     private readonly accessTokens: AccessTokenService,
     private readonly google: GoogleIdTokenVerifier,
+    private readonly apple: AppleIdTokenVerifier,
     private readonly mfa: MfaService,
   ) {}
 
@@ -68,7 +69,9 @@ export class AuthenticationService {
     password: string;
     displayName?: string;
     locale: EmailLocale;
+    emailSurface?: EmailSurface;
   }): Promise<void> {
+    const emailSurface = input.emailSurface ?? 'management';
     const email = normalizeEmail(input.email);
     const passwordHash = await this.passwords.hash(input.password);
     try {
@@ -77,7 +80,11 @@ export class AuthenticationService {
         if (existing) {
           await this.outbox.enqueue(tx, {
             type: IdentityEmailEvents.signUpExistingAccount,
-            payload: { to: email, locale: input.locale },
+            payload: {
+              to: email,
+              locale: input.locale,
+              ...(emailSurface === 'customer' ? { surface: emailSurface } : {}),
+            },
           });
           return;
         }
@@ -89,7 +96,7 @@ export class AuthenticationService {
           },
           select: { id: true },
         });
-        await this.issueEmailToken(tx, user.id, email, 'verify_email', input.locale);
+        await this.issueEmailToken(tx, user.id, email, 'verify_email', input.locale, emailSurface);
       });
     } catch (error) {
       // A concurrent sign-up with the same email won the race; the answer stays the same.
@@ -127,7 +134,23 @@ export class AuthenticationService {
   ): Promise<IssuedSession | MfaChallengeIssued> {
     const identity = await this.google.verify(idToken);
     if (!identity) throw IdentityErrors.invalidCredentials();
-    const user = await this.findOrCreateGoogleUser(identity);
+    const user = await this.findOrCreateFederatedUser('google', identity);
+    const stateError = accountStateError(user.accountStatus);
+    if (stateError) throw stateError;
+    return this.completeFirstFactor(user, surface, ['fed']);
+  }
+
+  /**
+   * Same rules as Google. `displayName` comes from the client (Apple sends the name only to the app,
+   * once) and is used only as the display name of a newly created account; it never identifies anyone.
+   */
+  public async signInWithApple(
+    input: { idToken: string; nonce?: string; displayName?: string },
+    surface: SurfaceAudience,
+  ): Promise<IssuedSession | MfaChallengeIssued> {
+    const identity = await this.apple.verify(input.idToken, input.nonce);
+    if (!identity) throw IdentityErrors.invalidCredentials();
+    const user = await this.findOrCreateFederatedUser('apple', identity, input.displayName);
     const stateError = accountStateError(user.accountStatus);
     if (stateError) throw stateError;
     return this.completeFirstFactor(user, surface, ['fed']);
@@ -273,26 +296,34 @@ export class AuthenticationService {
     });
   }
 
-  public async resendEmailVerification(userId: string, locale: EmailLocale): Promise<void> {
+  public async resendEmailVerification(
+    userId: string,
+    locale: EmailLocale,
+    emailSurface: EmailSurface = 'management',
+  ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({
         where: { id: userId },
         select: { email: true, emailVerifiedAt: true },
       });
       if (!user || user.emailVerifiedAt) return;
-      await this.issueEmailToken(tx, userId, user.email, 'verify_email', locale);
+      await this.issueEmailToken(tx, userId, user.email, 'verify_email', locale, emailSurface);
     });
   }
 
   /** Never reveals whether the account exists (D-A2). Only accounts with a password get a link. */
-  public async requestPasswordReset(email: string, locale: EmailLocale): Promise<void> {
+  public async requestPasswordReset(
+    email: string,
+    locale: EmailLocale,
+    emailSurface: EmailSurface = 'management',
+  ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({
         where: { email: normalizeEmail(email) },
         select: { id: true, email: true, passwordCredential: { select: { userId: true } } },
       });
       if (!user?.passwordCredential) return;
-      await this.issueEmailToken(tx, user.id, user.email, 'reset_password', locale);
+      await this.issueEmailToken(tx, user.id, user.email, 'reset_password', locale, emailSurface);
     });
   }
 
@@ -332,17 +363,25 @@ export class AuthenticationService {
     };
   }
 
-  private async findOrCreateGoogleUser(
-    identity: { subject: string; email: string; emailVerified: boolean },
+  /**
+   * A linked (provider, subject) signs in to its account, whatever email the provider reports now.
+   * Otherwise an account is created only for an email the provider verified, and never when that
+   * email already belongs to an account: identities are not merged automatically (D-A5). A new
+   * account holds no platform role and no membership.
+   */
+  private async findOrCreateFederatedUser(
+    provider: 'google' | 'apple',
+    identity: GoogleIdentity | AppleIdentity,
+    displayName?: string,
     retried = false,
   ): Promise<SessionUser> {
     const linked = await this.prisma.externalIdentity.findUnique({
-      where: { provider_subject: { provider: 'google', subject: identity.subject } },
+      where: { provider_subject: { provider, subject: identity.subject } },
       select: { user: { select: { id: true, accountStatus: true, authzVersion: true } } },
     });
     if (linked) return linked.user;
-    // Creating an account needs an email Google has verified; otherwise anyone could claim an address.
-    if (!identity.emailVerified) throw IdentityErrors.invalidCredentials();
+    // Creating an account needs an email the provider has verified; otherwise anyone could claim an address.
+    if (!identity.email || !identity.emailVerified) throw IdentityErrors.invalidCredentials();
     const email = normalizeEmail(identity.email);
     const sameEmail = await this.prisma.user.findUnique({ where: { email }, select: { id: true } });
     if (sameEmail) throw IdentityErrors.accountExistsWithDifferentMethod();
@@ -350,17 +389,16 @@ export class AuthenticationService {
       return await this.prisma.user.create({
         data: {
           email,
+          displayName,
           emailVerifiedAt: new Date(),
-          externalIdentities: {
-            create: { provider: 'google', subject: identity.subject, email },
-          },
+          externalIdentities: { create: { provider, subject: identity.subject, email } },
         },
         select: { id: true, accountStatus: true, authzVersion: true },
       });
     } catch (error) {
       // A concurrent first sign-in created the account or identity; resolve it once more.
       if (!isUniqueViolation(error) || retried) throw error;
-      return this.findOrCreateGoogleUser(identity, true);
+      return this.findOrCreateFederatedUser(provider, identity, displayName, true);
     }
   }
 
@@ -436,6 +474,7 @@ export class AuthenticationService {
     email: string,
     purpose: 'verify_email' | 'reset_password',
     locale: EmailLocale,
+    emailSurface: EmailSurface,
   ): Promise<void> {
     const now = new Date();
     const ttl =
@@ -460,7 +499,12 @@ export class AuthenticationService {
         purpose === 'verify_email'
           ? IdentityEmailEvents.verifyEmail
           : IdentityEmailEvents.resetPassword,
-      payload: { to: email, locale, token },
+      payload: {
+        to: email,
+        locale,
+        token,
+        ...(emailSurface === 'customer' ? { surface: emailSurface } : {}),
+      },
     });
   }
 

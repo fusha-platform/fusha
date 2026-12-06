@@ -5,7 +5,7 @@ import type { Environment } from '../../../shared/src/config/environment';
 import { EmailSender } from '../../../shared/src/email/email-sender';
 import type { OutboxEventEnvelope } from '../../../shared/src/outbox/outbox.dispatcher';
 import { OutboxDispatcher } from '../../../shared/src/outbox/outbox.dispatcher';
-import type { EmailLocale } from '../application/ports';
+import type { EmailLocale, EmailSurface } from '../application/ports';
 import { IdentityEmailEvents } from '../application/ports';
 
 type Template = (link: string) => { subject: string; text: string };
@@ -53,14 +53,19 @@ const PATHS: Record<string, string> = {
 /** Builds and sends authentication emails from outbox events. The token is scrubbed after delivery. */
 @Injectable()
 export class AuthEmailHandler implements OnModuleInit {
-  private readonly webUrl: string;
+  private readonly links: Record<EmailSurface, string>;
 
   public constructor(
     config: ConfigService<Environment, true>,
     private readonly dispatcher: OutboxDispatcher,
     private readonly email: EmailSender,
   ) {
-    this.webUrl = config.get('MANAGEMENT_WEB_URL', { infer: true }).replace(/\/+$/, '');
+    const base = (name: 'MANAGEMENT_WEB_URL' | 'CUSTOMER_APP_LINK_URL'): string =>
+      config.get(name, { infer: true }).replace(/\/+$/, '');
+    this.links = {
+      management: base('MANAGEMENT_WEB_URL'),
+      customer: base('CUSTOMER_APP_LINK_URL'),
+    };
   }
 
   public onModuleInit(): void {
@@ -76,20 +81,22 @@ export class AuthEmailHandler implements OnModuleInit {
     type: string,
     locale: EmailLocale,
     token?: string,
+    surface: EmailSurface = 'management',
   ): { subject: string; text: string } {
     const template = TEMPLATES[type]?.[locale];
     if (!template) throw new Error(`no email template for ${type}`);
     const query = token ? `?token=${encodeURIComponent(token)}` : '';
-    return template(`${this.webUrl}${PATHS[type]}${query}`);
+    return template(`${this.links[surface]}${PATHS[type]}${query}`);
   }
 
   private async send(event: OutboxEventEnvelope): Promise<void> {
-    const { to, locale, token } = event.payload;
+    const { to, locale, token, surface } = event.payload;
     if (typeof to !== 'string') throw new Error('payload without recipient');
     const message = this.render(
       event.type,
       locale === 'ar' ? 'ar' : 'en',
       typeof token === 'string' ? token : undefined,
+      surface === 'customer' ? 'customer' : 'management',
     );
     await this.email.send({ to, messageId: event.id, ...message });
   }

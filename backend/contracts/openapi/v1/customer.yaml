@@ -16,7 +16,6 @@ info:
     - `X-Request-Id` is echoed on every response. `Accept-Language` selects localized content once localized endpoints exist.
     - Every non-public operation requires a Bearer access token. The server is authoritative for authorization (ADR-0004).
 
-    Status markers: operations marked `x-status: draft` are proposals and must not be implemented until frozen.
     List operations use cursor pagination (`limit`, `cursor`, `nextCursor`).
   license:
     name: UNLICENSED
@@ -30,7 +29,7 @@ tags:
   - name: health
     description: Operational probes of the backend process (not versioned).
   - name: auth
-    description: Backend-managed authentication. DRAFT until the Customer sign-in methods are decided (A6).
+    description: Backend-managed Customer authentication (email and password, Google, Apple). Tokens travel in bodies; no cookies.
   - name: discovery
     description: Read-only browsing of the catalog. Categories and Published activities.
 paths:
@@ -50,14 +49,30 @@ paths:
     $ref: './shared/paths/health.yaml#/liveness'
   /health/ready:
     $ref: './shared/paths/health.yaml#/readiness'
+  /api/v1/customer/auth/sign-up:
+    $ref: './customer/paths/auth.yaml#/signUp'
   /api/v1/customer/auth/sign-in:
     $ref: './customer/paths/auth.yaml#/signIn'
   /api/v1/customer/auth/google:
     $ref: './customer/paths/auth.yaml#/signInWithGoogle'
+  /api/v1/customer/auth/apple:
+    $ref: './customer/paths/auth.yaml#/signInWithApple'
+  /api/v1/customer/auth/mfa/verify:
+    $ref: './customer/paths/auth.yaml#/verifyMfaChallenge'
   /api/v1/customer/auth/refresh:
     $ref: './customer/paths/auth.yaml#/refresh'
   /api/v1/customer/auth/sign-out:
     $ref: './customer/paths/auth.yaml#/signOut'
+  /api/v1/customer/auth/sign-out-all:
+    $ref: './customer/paths/auth.yaml#/signOutAll'
+  /api/v1/customer/auth/email-verification/confirm:
+    $ref: './customer/paths/auth.yaml#/confirmEmailVerification'
+  /api/v1/customer/auth/email-verification/resend:
+    $ref: './customer/paths/auth.yaml#/resendEmailVerification'
+  /api/v1/customer/auth/password-reset/request:
+    $ref: './customer/paths/auth.yaml#/requestPasswordReset'
+  /api/v1/customer/auth/password-reset/confirm:
+    $ref: './customer/paths/auth.yaml#/confirmPasswordReset'
   /api/v1/customer/me:
     $ref: './customer/paths/auth.yaml#/me'
 components:
@@ -186,6 +201,153 @@ components:
           description: The whole gallery in display order. Present on the detail only, never on the list.
           items: { $ref: '#/components/schemas/CustomerMedia' }
         publishedAt: { type: string, format: date-time }
+    AppleSignInRequest:
+      type: object
+      additionalProperties: false
+      required: [idToken]
+      properties:
+        idToken:
+          type: string
+          minLength: 1
+          maxLength: 8192
+          writeOnly: true
+          description: Apple identity token. The backend verifies its signature, issuer, audience and expiry.
+        nonce:
+          type: string
+          minLength: 8
+          maxLength: 256
+          writeOnly: true
+          description: The raw nonce given to Apple (or its SHA-256 hex digest was). When sent, the token must carry it. Recommended.
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Name from Apple's first authorization. Used only for a newly created account.
+    CustomerMfaChallenge:
+      type: object
+      description: The first factor was accepted; a second factor is required (ADR-0008). No session yet.
+      additionalProperties: false
+      required: [challengeToken, expiresIn]
+      properties:
+        challengeToken:
+          type: string
+          description: Opaque, single-use. Send it to `verifyMfaChallenge` within `expiresIn` seconds.
+        expiresIn:
+          type: integer
+    CustomerMfaVerifyRequest:
+      type: object
+      additionalProperties: false
+      required: [challengeToken]
+      oneOf:
+        - required: [code]
+        - required: [recoveryCode]
+      properties:
+        challengeToken: { type: string, minLength: 1, maxLength: 256, writeOnly: true }
+        code: { type: string, pattern: '^\d{6}$', writeOnly: true, description: Current TOTP code. }
+        recoveryCode:
+          {
+            type: string,
+            minLength: 10,
+            maxLength: 32,
+            writeOnly: true,
+            description: One unused recovery code.,
+          }
+    CustomerProfile:
+      type: object
+      description: Identity and account status only. Never roles, memberships or permissions.
+      additionalProperties: false
+      required: [id, email, emailVerified, accountStatus]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        emailVerified: { type: boolean }
+        displayName: { type: string }
+        accountStatus: { type: string, enum: [Active, Suspended, Disabled] }
+  responses:
+    InvalidCredentials:
+      description: The credentials or the identity token could not be verified. Does not reveal whether the account exists.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Unauthorized
+            status: 401
+            code: invalid_credentials
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    InvalidRefreshToken:
+      description: The refresh token is unknown, expired, revoked, already used (reuse revokes the session) or not a Customer token.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Unauthorized
+            status: 401
+            code: invalid_refresh_token
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    InvalidEmailToken:
+      description: The token is unknown, expired or already used.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Bad Request
+            status: 400
+            code: invalid_email_token
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    InvalidMfaCode:
+      description: The code is wrong, expired, already used, or a used recovery code.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Bad Request
+            status: 400
+            code: invalid_mfa_code
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    InvalidMfaChallenge:
+      description: The challenge is unknown, expired, already used or out of attempts. Sign in again.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Unauthorized
+            status: 401
+            code: invalid_mfa_challenge
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    AccountStateForbidden:
+      description: 'The credentials are valid but the account is not Active: `account_suspended` or `account_disabled`. No session is created (D-A3).'
+      content:
+        application/problem+json:
+          schema:
+            $ref: './shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Forbidden
+            status: 403
+            code: account_suspended
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    AccountExists:
+      description: An account with this email exists under another sign-in method. Sign in with its existing method; accounts are never merged automatically (D-A5).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Conflict
+            status: 409
+            code: account_exists_with_different_method
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
   securitySchemes:
     bearerAuth:
       $ref: './shared/components.yaml#/components/securitySchemes/bearerAuth'
