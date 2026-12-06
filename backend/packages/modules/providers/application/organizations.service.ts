@@ -237,6 +237,15 @@ export class OrganizationsService {
     return toPage(rows, query, toBranchView);
   }
 
+  /** Whether the branch is an Active branch of the organization. Used by modules that attach a branch to their records. */
+  public async hasActiveBranch(organizationId: string, branchId: string): Promise<boolean> {
+    const branch = await this.prisma.branch.findFirst({
+      where: { id: branchId, organizationId, status: 'Active' },
+      select: { id: true },
+    });
+    return branch !== null;
+  }
+
   public async createBranch(
     actorId: string,
     access: OrganizationAccess,

@@ -120,6 +120,13 @@ describe('PlatformAuthorizationService', () => {
     ).rejects.toMatchObject({ code: 'email_not_verified' });
   });
 
+  it('gives promotions.manage to Admin and Super Admin only, and no Admin-only extra to system permissions', () => {
+    expect(hasPlatformPermission([], 'promotions.manage')).toBe(false);
+    expect(hasPlatformPermission(['Admin'], 'promotions.manage')).toBe(true);
+    expect(hasPlatformPermission(['SuperAdmin'], 'promotions.manage')).toBe(true);
+    expect(hasPlatformPermission(['Admin'], 'platform_roles.decide')).toBe(false);
+  });
+
   it('reserves the MFA reset for Super Admins', () => {
     expect(hasPlatformPermission(['Admin'], 'accounts.reset_mfa')).toBe(false);
     expect(hasPlatformPermission(['SuperAdmin'], 'accounts.reset_mfa')).toBe(true);

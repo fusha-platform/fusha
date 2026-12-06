@@ -370,6 +370,8 @@ model Organization {
   branches    Branch[]
   application ProviderApplication?
   activities  Activity[]
+  mediaAssets MediaAsset[]
+  stories     Story[]
 
   @@map("organizations")
 }
@@ -411,7 +413,8 @@ model Branch {
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  activityVersions ActivityVersion[]
 
   @@index([organizationId, createdAt])
   @@map("branches")
@@ -461,27 +464,38 @@ model ProviderApplicationReview {
 
 // ---------------------------------------------------------------------------------------------
 // catalog (Phase 3): provider-owned activities, their version history and localized content.
-// Publication, moderation and categories are not modelled yet.
+// Platform moderation, pricing, images and event dates are not modelled yet.
 
-/// Only drafts exist until the publication and moderation statuses are approved.
+/// Publication lifecycle (provider-only gate; no platform review yet). Transitions live in
+/// catalog/domain/activity-rules.ts.
 enum ActivityStatus {
   Draft
+  Submitted
+  Published
+  Unpublished
 }
 
 /// A provider-owned activity. Its content lives in versions; this row holds identity and state.
 model Activity {
-  id             String         @id @default(uuid()) @db.Uuid
-  organizationId String         @map("organization_id") @db.Uuid
-  status         ActivityStatus @default(Draft)
+  id                 String         @id @default(uuid()) @db.Uuid
+  organizationId     String         @map("organization_id") @db.Uuid
+  status             ActivityStatus @default(Draft)
   /// Number of the newest version. Versions are numbered 1, 2, ... per activity.
-  currentVersion Int            @map("current_version")
-  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  currentVersion     Int            @map("current_version")
+  /// The version customers see: pinned when the activity is published, so later edits stay private.
+  publishedVersionId String?        @unique @map("published_version_id") @db.Uuid
+  publishedAt        DateTime?      @map("published_at") @db.Timestamptz(3)
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  versions     ActivityVersion[]
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  versions         ActivityVersion[] @relation("ActivityVersions")
+  stories          Story[]
+  banners          Banner[]
+  publishedVersion ActivityVersion?  @relation("PublishedVersion", fields: [publishedVersionId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, createdAt])
+  @@index([status, publishedAt, id])
   @@map("activities")
 }
 
@@ -493,11 +507,16 @@ model ActivityVersion {
   activityId    String   @map("activity_id") @db.Uuid
   versionNumber Int      @map("version_number")
   createdById   String   @map("created_by_id") @db.Uuid
+  /// Where the activity takes place (Business organizations only).
+  branchId      String?  @map("branch_id") @db.Uuid
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  activity      Activity                  @relation(fields: [activityId], references: [id], onDelete: Restrict)
+  activity      Activity                  @relation("ActivityVersions", fields: [activityId], references: [id], onDelete: Restrict)
+  publishedFor  Activity?                 @relation("PublishedVersion")
+  branch        Branch?                   @relation(fields: [branchId], references: [id], onDelete: Restrict)
   localizations ActivityLocalization[]
   categories    ActivityVersionCategory[]
+  media         ActivityVersionMedia[]
 
   @@unique([activityId, versionNumber])
   @@map("activity_versions")
@@ -521,6 +540,8 @@ model ActivityCategory {
 
   assignments  ActivityVersionCategory[]
   translations ActivityCategoryTranslation[]
+  stories      Story[]
+  banners      Banner[]
 
   @@map("activity_categories")
 }
@@ -568,6 +589,8 @@ model CatalogLocale {
 
   localizations        ActivityLocalization[]
   categoryTranslations ActivityCategoryTranslation[]
+  storyLocalizations   StoryLocalization[]
+  bannerLocalizations  BannerLocalization[]
 
   @@map("catalog_locales")
 }
@@ -585,6 +608,162 @@ model ActivityLocalization {
 
   @@id([versionId, locale])
   @@map("activity_localizations")
+}
+
+// ---------------------------------------------------------------------------------------------
+// catalog media, stories and home banners (Phase 3). No storage integration is approved yet:
+// assets hold an opaque `storageKey` (an S3-compatible object key) and display metadata only.
+
+enum MediaType {
+  Image
+  Video
+}
+
+/// Write-once reference to a stored image or video: the migration rejects UPDATE and DELETE, so a
+/// published version never changes what it shows. `organizationId` is null for platform assets.
+/// Keys of an organization's assets start with `organizations/{organizationId}/`.
+model MediaAsset {
+  id               String    @id @default(uuid()) @db.Uuid
+  organizationId   String?   @map("organization_id") @db.Uuid
+  type             MediaType
+  storageKey       String    @unique @map("storage_key")
+  mimeType         String    @map("mime_type")
+  byteSize         Int?      @map("byte_size")
+  width            Int?
+  height           Int?
+  /// Playback length of a video.
+  durationMs       Int?      @map("duration_ms")
+  /// Still image shown before a video plays (same prefix rule as `storageKey`).
+  posterStorageKey String?   @map("poster_storage_key")
+  createdById      String    @map("created_by_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization?          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  galleries    ActivityVersionMedia[]
+  storyItems   StoryItem[]
+  banners      Banner[]
+
+  @@index([organizationId, createdAt])
+  @@map("media_assets")
+}
+
+/// The gallery of one version: ordered by `position` (0, 1, ...), at most one cover (partial unique
+/// index in the migration) and the cover is an Image (checked by the service). Append-only, like
+/// the versions.
+model ActivityVersionMedia {
+  versionId    String  @map("version_id") @db.Uuid
+  mediaAssetId String  @map("media_asset_id") @db.Uuid
+  position     Int
+  isCover      Boolean @default(false) @map("is_cover")
+
+  version    ActivityVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  mediaAsset MediaAsset      @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  @@id([versionId, mediaAssetId])
+  @@unique([versionId, position])
+  @@map("activity_version_media")
+}
+
+enum PublicationStatus {
+  Draft
+  Published
+  Unpublished
+}
+
+/// A story: ordered items shown together. It targets exactly one activity or one category
+/// (CHECK in the migration). `organizationId` is set for stories of a provider's own activity and
+/// null for platform promotions. Customers see it only while Published, inside its window, with at
+/// least one visible item, and with a visible target.
+model Story {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String?           @map("organization_id") @db.Uuid
+  activityId     String?           @map("activity_id") @db.Uuid
+  categoryId     String?           @map("category_id") @db.Uuid
+  status         PublicationStatus @default(Draft)
+  sortOrder      Int               @default(0) @map("sort_order")
+  startsAt       DateTime?         @map("starts_at") @db.Timestamptz(3)
+  endsAt         DateTime?         @map("ends_at") @db.Timestamptz(3)
+  createdById    String            @map("created_by_id") @db.Uuid
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization  Organization?       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  activity      Activity?           @relation(fields: [activityId], references: [id], onDelete: Restrict)
+  category      ActivityCategory?   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  localizations StoryLocalization[]
+  items         StoryItem[]
+
+  @@index([organizationId, createdAt])
+  @@index([status, sortOrder, id])
+  @@map("stories")
+}
+
+model StoryLocalization {
+  storyId String @map("story_id") @db.Uuid
+  locale  String
+  title   String
+
+  story         Story         @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  catalogLocale CatalogLocale @relation(fields: [locale], references: [code], onDelete: Restrict)
+
+  @@id([storyId, locale])
+  @@map("story_localizations")
+}
+
+/// One image or video of a story. `durationMs` is how long the item is shown. Items have their own
+/// publication status and visibility window.
+model StoryItem {
+  id           String            @id @default(uuid()) @db.Uuid
+  storyId      String            @map("story_id") @db.Uuid
+  position     Int
+  mediaAssetId String            @map("media_asset_id") @db.Uuid
+  durationMs   Int               @map("duration_ms")
+  status       PublicationStatus @default(Draft)
+  startsAt     DateTime?         @map("starts_at") @db.Timestamptz(3)
+  endsAt       DateTime?         @map("ends_at") @db.Timestamptz(3)
+
+  story      Story      @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  mediaAsset MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  @@unique([storyId, position])
+  @@map("story_items")
+}
+
+/// A promotional home banner with image or video media. It targets exactly one activity or one
+/// category (CHECK in the migration). Platform-managed; no authoring permission exists yet.
+model Banner {
+  id           String            @id @default(uuid()) @db.Uuid
+  mediaAssetId String            @map("media_asset_id") @db.Uuid
+  activityId   String?           @map("activity_id") @db.Uuid
+  categoryId   String?           @map("category_id") @db.Uuid
+  status       PublicationStatus @default(Draft)
+  sortOrder    Int               @default(0) @map("sort_order")
+  startsAt     DateTime?         @map("starts_at") @db.Timestamptz(3)
+  endsAt       DateTime?         @map("ends_at") @db.Timestamptz(3)
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  mediaAsset    MediaAsset           @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+  activity      Activity?            @relation(fields: [activityId], references: [id], onDelete: Restrict)
+  category      ActivityCategory?    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  localizations BannerLocalization[]
+
+  @@index([status, sortOrder, id])
+  @@map("banners")
+}
+
+model BannerLocalization {
+  bannerId String  @map("banner_id") @db.Uuid
+  locale   String
+  title    String?
+  subtitle String?
+  ctaLabel String? @map("cta_label")
+
+  banner        Banner        @relation(fields: [bannerId], references: [id], onDelete: Cascade)
+  catalogLocale CatalogLocale @relation(fields: [locale], references: [code], onDelete: Restrict)
+
+  @@id([bannerId, locale])
+  @@map("banner_localizations")
 }
 
 // ---------------------------------------------------------------------------------------------

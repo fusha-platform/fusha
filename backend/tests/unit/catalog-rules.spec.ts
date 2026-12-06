@@ -8,7 +8,9 @@ import {
   localizedName,
   missingLocales,
   removeCategory,
+  resolveLocalization,
   setPrimaryCategory,
+  transition,
   withLocalization,
 } from '../../packages/modules/catalog/domain/activity-rules';
 import { parseAcceptLanguage } from '../../packages/shared/src/http/accept-language';
@@ -233,5 +235,33 @@ describe('Accept-Language', () => {
     ]);
     expect(parseAcceptLanguage(undefined)).toEqual([]);
     expect(parseAcceptLanguage('')).toEqual([]);
+  });
+});
+
+describe('publication lifecycle', () => {
+  it('allows only the defined transitions', () => {
+    expect(transition('Draft', 'submit')).toBe('Submitted');
+    expect(transition('Submitted', 'publish')).toBe('Published');
+    expect(transition('Unpublished', 'publish')).toBe('Published');
+    expect(transition('Published', 'unpublish')).toBe('Unpublished');
+    const invalid = expect.objectContaining({ code: 'invalid_state_transition' });
+    expect(() => transition('Draft', 'publish')).toThrow(invalid);
+    expect(() => transition('Published', 'publish')).toThrow(invalid);
+    expect(() => transition('Submitted', 'submit')).toThrow(invalid);
+    expect(() => transition('Draft', 'unpublish')).toThrow(invalid);
+    expect(() => transition('Unpublished', 'submit')).toThrow(invalid);
+  });
+
+  it('resolves localized content by preference, then en, then nothing (never another dialect)', () => {
+    const all = [{ locale: 'en' }, { locale: 'ar-PS' }, { locale: 'ar-JO' }];
+    expect(resolveLocalization(all, ['AR-ps'])?.locale).toBe('ar-PS');
+    expect(resolveLocalization(all, ['fr'])?.locale).toBe('en');
+    expect(
+      resolveLocalization([{ locale: 'ar-PS' }, { locale: 'ar-JO' }], ['ar-SA']),
+    ).toBeUndefined();
+    expect(resolveLocalization([{ locale: 'en' }, { locale: 'ar-PS' }], ['ar-SA'])?.locale).toBe(
+      'en',
+    );
+    expect(resolveLocalization([], ['en'])).toBeUndefined();
   });
 });

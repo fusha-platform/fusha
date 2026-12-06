@@ -119,3 +119,24 @@ codes:
   category_disabled:
     status: 409
     description: The activity category is disabled and cannot be newly assigned.
+  activity_not_ready:
+    status: 409
+    description: The activity does not meet every publication requirement (see the publication readiness operation).
+  unknown_branch:
+    status: 400
+    description: The branch does not exist, is not active, or belongs to another organization.
+  invalid_media:
+    status: 400
+    description: The media asset or gallery is invalid. A storage key must sit under the organization's own prefix, the MIME type must match the media type, images need width and height, videos need a duration, and a gallery cover must be an image.
+  unknown_media:
+    status: 400
+    description: A referenced media asset does not exist or belongs to another organization.
+  media_already_registered:
+    status: 409
+    description: A media asset with this storage key is already registered.
+  story_not_ready:
+    status: 409
+    description: The story has no item with Published status, so it cannot be published.
+  invalid_schedule:
+    status: 400
+    description: A visibility window ends before it starts.

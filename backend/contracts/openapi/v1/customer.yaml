@@ -17,7 +17,7 @@ info:
     - Every non-public operation requires a Bearer access token. The server is authoritative for authorization (ADR-0004).
 
     Status markers: operations marked `x-status: draft` are proposals and must not be implemented until frozen.
-    Pagination conventions are not decided yet (API-08); no list operation exists.
+    List operations use cursor pagination (`limit`, `cursor`, `nextCursor`).
   license:
     name: UNLICENSED
     identifier: UNLICENSED
@@ -32,8 +32,18 @@ tags:
   - name: auth
     description: Backend-managed authentication. DRAFT until the Customer sign-in methods are decided (A6).
   - name: discovery
-    description: Read-only browsing of the catalog. Categories only until publication is approved.
+    description: Read-only browsing of the catalog. Categories and Published activities.
 paths:
+  /api/v1/customer/activities:
+    $ref: './customer/paths/discovery.yaml#/listActivities'
+  /api/v1/customer/activities/{activityId}:
+    $ref: './customer/paths/discovery.yaml#/getActivity'
+  /api/v1/customer/stories:
+    $ref: './customer/paths/home-feed.yaml#/listStories'
+  /api/v1/customer/stories/{storyId}:
+    $ref: './customer/paths/home-feed.yaml#/getStory'
+  /api/v1/customer/banners:
+    $ref: './customer/paths/home-feed.yaml#/listBanners'
   /api/v1/customer/activity-categories:
     $ref: './customer/paths/discovery.yaml#/listActivityCategories'
   /health/live:
@@ -51,6 +61,131 @@ paths:
   /api/v1/customer/me:
     $ref: './customer/paths/auth.yaml#/me'
 components:
+  schemas:
+    CustomerCategory:
+      type: object
+      required: [id, code, name]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string, description: 'Name in the resolved locale, else the code.' }
+    CustomerMedia:
+      type: object
+      description: |
+        An image or video to display. `storageKey` is an opaque S3-compatible object key: no storage
+        integration is approved yet, so no URL is provided and clients cannot render it until one is.
+      required: [id, type, storageKey, mimeType]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [Image, Video] }
+        storageKey: { type: string }
+        mimeType: { type: string, example: image/jpeg }
+        byteSize: { type: integer }
+        width: { type: integer }
+        height: { type: integer }
+        durationMs: { type: integer, description: Playback length of a video. }
+        posterStorageKey: { type: string, description: Still image shown before a video plays. }
+    PromotionTarget:
+      type: object
+      required: [type, id]
+      properties:
+        type: { type: string, enum: [Activity, Category] }
+        id: { type: string, format: uuid, description: The activity or category id. }
+        code:
+          {
+            type: string,
+            description: 'The category code, usable as the activities `category` filter.',
+          }
+    CustomerStory:
+      type: object
+      description: A story with the items visible now, in display order.
+      required: [id, target, items]
+      properties:
+        id: { type: string, format: uuid }
+        title:
+          {
+            type: string,
+            description: 'First `Accept-Language` locale with a title, else `en`. Absent when neither has one; a dialect is never substituted.',
+          }
+        locale: { type: string, description: The locale of `title`. }
+        target: { $ref: '#/components/schemas/PromotionTarget' }
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [id, position, durationMs, media]
+            properties:
+              id: { type: string, format: uuid }
+              position:
+                {
+                  type: integer,
+                  minimum: 0,
+                  description: Stored position; gaps appear when an item is not visible.,
+                }
+              durationMs: { type: integer, minimum: 1, description: How long to show the item. }
+              media: { $ref: '#/components/schemas/CustomerMedia' }
+        previousStoryId:
+          {
+            type: string,
+            format: uuid,
+            description: The visible story before this one. Detail only; absent at the start.,
+          }
+        nextStoryId:
+          {
+            type: string,
+            format: uuid,
+            description: The visible story after this one. Detail only; absent at the end.,
+          }
+    CustomerBanner:
+      type: object
+      required: [id, media, target]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        subtitle: { type: string }
+        ctaLabel: { type: string }
+        locale:
+          { type: string, description: The locale of the texts. Absent when no text resolved. }
+        media: { $ref: '#/components/schemas/CustomerMedia' }
+        target: { $ref: '#/components/schemas/PromotionTarget' }
+    CustomerActivity:
+      type: object
+      required: [id, title, locale, secondaryCategories, provider, publishedAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: string }
+        locale: { type: string, description: The locale of title and description. }
+        primaryCategory: { $ref: '#/components/schemas/CustomerCategory' }
+        secondaryCategories:
+          type: array
+          items: { $ref: '#/components/schemas/CustomerCategory' }
+        location:
+          type: object
+          description: The branch where the activity takes place. Absent when none is set.
+          required: [name, country, city]
+          properties:
+            name: { type: string }
+            country: { type: string }
+            city: { type: string }
+            area: { type: string }
+            addressLine: { type: string }
+            latitude: { type: number }
+            longitude: { type: number }
+        provider:
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+        cover:
+          $ref: '#/components/schemas/CustomerMedia'
+        media:
+          type: array
+          description: The whole gallery in display order. Present on the detail only, never on the list.
+          items: { $ref: '#/components/schemas/CustomerMedia' }
+        publishedAt: { type: string, format: date-time }
   securitySchemes:
     bearerAuth:
       $ref: './shared/components.yaml#/components/securitySchemes/bearerAuth'

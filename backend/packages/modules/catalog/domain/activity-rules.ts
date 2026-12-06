@@ -1,7 +1,36 @@
 import { ApplicationError } from '../../../shared/src/kernel/application-error';
 
-/** Only drafts exist until the publication and moderation statuses are approved. */
-export type ActivityStatus = 'Draft';
+export type ActivityStatus = 'Draft' | 'Submitted' | 'Published' | 'Unpublished';
+export type ActivityAction = 'submit' | 'publish' | 'unpublish';
+
+const NEXT_STATUS: Record<ActivityAction, Partial<Record<ActivityStatus, ActivityStatus>>> = {
+  submit: { Draft: 'Submitted' },
+  publish: { Submitted: 'Published', Unpublished: 'Published' },
+  unpublish: { Published: 'Unpublished' },
+};
+
+/** The status after `action`, or `invalid_state_transition` when `from` does not allow it. */
+export function transition(from: ActivityStatus, action: ActivityAction): ActivityStatus {
+  const next = NEXT_STATUS[action][from];
+  if (!next) throw CatalogErrors.invalidTransition();
+  return next;
+}
+
+/**
+ * The content a customer sees: the first of the caller's preferred locales (case-insensitive)
+ * that has content, then `en`, then nothing: never another locale, so a dialect is never
+ * substituted for another.
+ */
+export function resolveLocalization<T extends { locale: string }>(
+  localizations: readonly T[],
+  preferredLocales: readonly string[],
+): T | undefined {
+  for (const tag of [...preferredLocales, CATEGORY_NAME_FALLBACK_LOCALE]) {
+    const hit = localizations.find((entry) => entry.locale.toLowerCase() === tag.toLowerCase());
+    if (hit) return hit;
+  }
+  return undefined;
+}
 
 /** The provider-authored content of one locale. */
 export interface LocalizedContent {
@@ -136,6 +165,62 @@ export function evaluateReadiness(
 }
 
 export const CatalogErrors = {
+  invalidTransition: (): ApplicationError =>
+    new ApplicationError({
+      code: 'invalid_state_transition',
+      category: 'business',
+      message: 'The activity status does not allow this action.',
+    }),
+  notReady: (): ApplicationError =>
+    new ApplicationError({
+      code: 'activity_not_ready',
+      category: 'business',
+      message: 'The activity does not meet every publication requirement.',
+    }),
+  published: (): ApplicationError =>
+    new ApplicationError({
+      code: 'invalid_state_transition',
+      category: 'business',
+      message: 'A published activity cannot be edited. Unpublish it first.',
+    }),
+  unknownBranch: (): ApplicationError =>
+    new ApplicationError({
+      code: 'unknown_branch',
+      category: 'request',
+      message: 'The branch does not exist, is not active, or belongs to another organization.',
+    }),
+  invalidMedia: (message: string): ApplicationError =>
+    new ApplicationError({ code: 'invalid_media', category: 'request', message }),
+  unknownMedia: (): ApplicationError =>
+    new ApplicationError({
+      code: 'unknown_media',
+      category: 'request',
+      message: 'A media asset does not exist or belongs to another organization.',
+    }),
+  mediaAlreadyRegistered: (): ApplicationError =>
+    new ApplicationError({
+      code: 'media_already_registered',
+      category: 'business',
+      message: 'A media asset with this storage key is already registered.',
+    }),
+  storyNotReady: (): ApplicationError =>
+    new ApplicationError({
+      code: 'story_not_ready',
+      category: 'business',
+      message: 'The story needs at least one item with Published status.',
+    }),
+  invalidTarget: (): ApplicationError =>
+    new ApplicationError({
+      code: 'validation_failed',
+      category: 'request',
+      message: 'Give exactly one of activityId and categoryId.',
+    }),
+  invalidSchedule: (): ApplicationError =>
+    new ApplicationError({
+      code: 'invalid_schedule',
+      category: 'request',
+      message: 'A visibility window must end after it starts.',
+    }),
   notFound: (): ApplicationError =>
     new ApplicationError({
       code: 'not_found',

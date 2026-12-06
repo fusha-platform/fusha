@@ -1,0 +1,154 @@
+# Customer home feed (read-only, public): Stories and promotional Banners. Ordered by editorial `sortOrder`
+# then `id` (not newest first), `{ items, nextCursor }`, opaque cursor, `limit` at most 100. Media is returned as
+# opaque storage references: no storage integration is approved yet, so clients cannot render it until one is.
+listStories:
+  get:
+    tags: [discovery]
+    operationId: listCustomerStories
+    summary: Visible stories with their items
+    description: |
+      Public, no Bearer token. A story is returned only while it is Published, now is inside its window, its
+      target (a visible activity or an Active category) is reachable, and it has at least one item that is
+      Published and inside its own window; only those items are returned, in order. Stories follow each other in
+      the order of this list: use `nextCursor` to continue.
+    security: []
+    parameters:
+      - name: Accept-Language
+        in: header
+        required: false
+        schema: { type: string, maxLength: 200, example: ar-PS }
+      - name: limit
+        in: query
+        required: false
+        schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      - name: cursor
+        in: query
+        required: false
+        schema: { type: string, maxLength: 200 }
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items, nextCursor]
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '../../customer.yaml#/components/schemas/CustomerStory' }
+                nextCursor: { type: [string, 'null'] }
+            example:
+              items:
+                - id: 1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e
+                  title: Sunrise hike
+                  locale: en
+                  target: { type: Activity, id: 6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b }
+                  items:
+                    - id: 2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f
+                      position: 0
+                      durationMs: 5000
+                      media:
+                        {
+                          id: 8a7b6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c5d,
+                          type: Image,
+                          storageKey: organizations/3f1c2b7e-8d4a-4c1e-9b2f-6a7d8e9f0a1b/story-1.jpg,
+                          mimeType: image/jpeg,
+                          width: 1080,
+                          height: 1920,
+                        }
+              nextCursor: null
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+
+getStory:
+  get:
+    tags: [discovery]
+    operationId: getCustomerStory
+    summary: One visible story with its neighbours
+    description: |
+      Public, no Bearer token. 404 for anything not visible in the list. `previousStoryId` and `nextStoryId` name the
+      neighbouring visible stories, for navigating between stories.
+    security: []
+    parameters:
+      - name: Accept-Language
+        in: header
+        required: false
+        schema: { type: string, maxLength: 200, example: ar-PS }
+      - name: storyId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema: { $ref: '../../customer.yaml#/components/schemas/CustomerStory' }
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '404':
+        $ref: '../../shared/components.yaml#/components/responses/NotFound'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+
+listBanners:
+  get:
+    tags: [discovery]
+    operationId: listCustomerBanners
+    summary: Active home banners
+    description: |
+      Public, no Bearer token. A banner is returned only while it is Published, now is inside its window, and its
+      target (a visible activity or an Active category) is reachable. Texts follow `Accept-Language`, else `en`; they
+      are absent when neither has content, and a dialect is never substituted.
+    security: []
+    parameters:
+      - name: Accept-Language
+        in: header
+        required: false
+        schema: { type: string, maxLength: 200, example: ar-PS }
+      - name: limit
+        in: query
+        required: false
+        schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      - name: cursor
+        in: query
+        required: false
+        schema: { type: string, maxLength: 200 }
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items, nextCursor]
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '../../customer.yaml#/components/schemas/CustomerBanner' }
+                nextCursor: { type: [string, 'null'] }
+            example:
+              items:
+                - id: 3d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f6a
+                  title: Weekend experiences
+                  ctaLabel: Explore
+                  locale: en
+                  media:
+                    {
+                      id: 9b8c7d6e-5f4a-4b3c-8d2e-1f0a9b8c7d6e,
+                      type: Image,
+                      storageKey: platform/banners/weekend.jpg,
+                      mimeType: image/jpeg,
+                      width: 1600,
+                      height: 600,
+                    }
+                  target:
+                    { type: Category, id: 4a5b6c7d-8e9f-4a0b-9c1d-2e3f4a5b6c7d, code: experiences }
+              nextCursor: null
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'

@@ -3,8 +3,10 @@ import { CatalogModule } from '../../../../packages/modules/catalog';
 import { ProvidersModule } from '../../../../packages/modules/providers';
 import { ActivitiesController } from './activities.controller';
 import { ActivityCategoriesController } from './activity-categories.controller';
+import { MediaController } from './media.controller';
 import { OrganizationPermissionGuard } from './organization-permission.guard';
 import { OrganizationsController } from './organizations.controller';
+import { StoriesController } from './stories.controller';
 
 /**
  * Provider Dashboard routes of the Management API, under
@@ -16,7 +18,13 @@ import { OrganizationsController } from './organizations.controller';
  */
 @Module({
   imports: [ProvidersModule, CatalogModule],
-  controllers: [OrganizationsController, ActivitiesController, ActivityCategoriesController],
+  controllers: [
+    OrganizationsController,
+    ActivitiesController,
+    ActivityCategoriesController,
+    MediaController,
+    StoriesController,
+  ],
   providers: [OrganizationPermissionGuard],
 })
 export class ProviderApiModule {}

@@ -1,0 +1,193 @@
+# Management API, stories of an organization's activities (Phase 3). Owning module: catalog. Stories are edited in place;
+# customers see one only while it is Published, inside its window, with a visible item and a visible activity.
+stories:
+  get:
+    tags:
+      - stories
+    operationId: listStories
+    summary: Stories of the organization
+    description: Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.read` (Owner and Staff). Without a membership the answer is 404; a member without the permission gets 403. Read-only; available while the organization is suspended. Newest first, cursor paginated.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../identity-providers.yaml#/components/parameters/Limit
+      - $ref: ../identity-providers.yaml#/components/parameters/Cursor
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/StoryPage
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  post:
+    tags:
+      - stories
+    operationId: createStory
+    summary: Create a draft story for an activity
+    description: Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.manage` (Owner only). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission, or any member while the organization is suspended, gets 403. The activity must belong to this organization (404 otherwise). Creates the story in `Draft`. Not idempotent. Audited (`story.created`).
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/CreateStoryRequest
+    responses:
+      '201':
+        description: Created.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Story
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Story
+      '400':
+        $ref: ../catalog.yaml#/components/responses/MediaBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+story:
+  get:
+    tags:
+      - stories
+    operationId: getStory
+    summary: A story with its items
+    description: Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.read` (Owner and Staff). Without a membership the answer is 404; a member without the permission gets 403. Read-only; available while the organization is suspended. The story must belong to this organization (404 otherwise).
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/StoryId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Story
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Story
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  put:
+    tags:
+      - stories
+    operationId: updateStory
+    summary: Replace a story and its items
+    description: Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.manage` (Owner only). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission, or any member while the organization is suspended, gets 403. Replaces localizations and items in one transaction (the same call repeated gives the same story); an omitted `sortOrder` keeps the current value. Allowed in any status. Audited (`story.updated`).
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/StoryId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/StoryContentInput
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Story
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Story
+      '400':
+        $ref: ../catalog.yaml#/components/responses/MediaBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+storyPublish:
+  post:
+    tags:
+      - stories
+    operationId: publishStory
+    summary: Show the story to customers
+    description: Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.manage` (Owner only). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission, or any member while the organization is suspended, gets 403. Draft or Unpublished to Published. Needs at least one item with Published status (409 `story_not_ready`). Audited (`story.published`). Any other status is 409 `invalid_state_transition`.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/StoryId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Story
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Story
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/StoryConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+storyUnpublish:
+  post:
+    tags:
+      - stories
+    operationId: unpublishStory
+    summary: Withdraw the story from customers
+    description: Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.manage` (Owner only). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission, or any member while the organization is suspended, gets 403. Published to Unpublished. Audited (`story.unpublished`). Any other status is 409 `invalid_state_transition`.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/StoryId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Story
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Story
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/StoryConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError

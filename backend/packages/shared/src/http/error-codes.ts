@@ -40,6 +40,13 @@ export const ErrorCodes = {
   duplicateCategory: 'duplicate_category',
   unknownCategory: 'unknown_category',
   categoryDisabled: 'category_disabled',
+  activityNotReady: 'activity_not_ready',
+  unknownBranch: 'unknown_branch',
+  invalidMedia: 'invalid_media',
+  unknownMedia: 'unknown_media',
+  mediaAlreadyRegistered: 'media_already_registered',
+  storyNotReady: 'story_not_ready',
+  invalidSchedule: 'invalid_schedule',
 } as const;
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];

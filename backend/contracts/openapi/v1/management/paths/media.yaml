@@ -1,0 +1,65 @@
+# Management API, media references of an organization (Phase 3). Owning module: catalog.
+media:
+  get:
+    tags:
+      - media
+    operationId: listMedia
+    summary: Media assets of the organization
+    description: Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.read` (Owner and Staff). Without a membership the answer is 404; a member without the permission gets 403. Read-only; available while the organization is suspended. Newest first, cursor paginated.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../identity-providers.yaml#/components/parameters/Limit
+      - $ref: ../identity-providers.yaml#/components/parameters/Cursor
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/MediaAssetPage
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  post:
+    tags:
+      - media
+    operationId: registerMedia
+    summary: Register a stored image or video
+    description: Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.manage` (Owner only). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission, or any member while the organization is suspended, gets 403. Records where an object lives and what it is; nothing is uploaded or fetched, and the object is not checked to exist (no storage integration is approved). The storage key must sit under `organizations/{organizationId}/` (400 `invalid_media`). Assets are write-once. Not idempotent, a key can be registered once (409 `media_already_registered`). Audited (`media.registered`).
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/MediaAssetInput
+    responses:
+      '201':
+        description: Created.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/MediaAsset
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/MediaAsset
+      '400':
+        $ref: ../catalog.yaml#/components/responses/MediaBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/MediaConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError

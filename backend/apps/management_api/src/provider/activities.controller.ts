@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
@@ -23,7 +25,9 @@ import { CurrentPrincipal } from '../../../../packages/shared/src/auth/current-p
 import { AcceptedLanguages } from '../../../../packages/shared/src/http/accept-language';
 import type { Page } from '../../../../packages/shared/src/http/pagination';
 import { PageQuery } from '../../../../packages/shared/src/http/pagination';
+import { ActivityMediaInput } from './dto/activity-media-input.dto';
 import { ActivityDraftInput } from './dto/activity-draft-input.dto';
+import { ActivityLocationInput } from './dto/activity-location-input.dto';
 import { LocalizedContentInput } from './dto/localized-content-input.dto';
 import { PrimaryCategoryInput } from './dto/primary-category-input.dto';
 import {
@@ -185,6 +189,77 @@ export class ActivitiesController {
       { kind: 'removeSecondary', categoryId },
       languages,
     );
+  }
+
+  @Put(':activityId/location')
+  @RequireOrganizationPermission('activities.manage')
+  @ApiOperation({ operationId: 'setActivityLocation', summary: 'Set or clear the branch' })
+  public setLocation(
+    @CurrentPrincipal() principal: AuthenticatedPrincipal,
+    @CurrentOrganization() access: OrganizationAccess,
+    @Param('activityId', ParseUUIDPipe) activityId: string,
+    @Body() body: ActivityLocationInput,
+    @AcceptedLanguages() languages: string[],
+  ): Promise<ActivityView> {
+    return this.activities.setLocation(
+      principal.userId,
+      access,
+      activityId,
+      body.branchId,
+      languages,
+    );
+  }
+
+  @Put(':activityId/media')
+  @RequireOrganizationPermission('activities.manage')
+  @ApiOperation({ operationId: 'setActivityMedia', summary: 'Replace the media gallery' })
+  public setMedia(
+    @CurrentPrincipal() principal: AuthenticatedPrincipal,
+    @CurrentOrganization() access: OrganizationAccess,
+    @Param('activityId', ParseUUIDPipe) activityId: string,
+    @Body() body: ActivityMediaInput,
+    @AcceptedLanguages() languages: string[],
+  ): Promise<ActivityView> {
+    return this.activities.setMedia(principal.userId, access, activityId, body.items, languages);
+  }
+
+  @Post(':activityId/submit')
+  @HttpCode(HttpStatus.OK)
+  @RequireOrganizationPermission('activities.manage')
+  @ApiOperation({ operationId: 'submitActivity', summary: 'Submit a draft for publication' })
+  public submit(
+    @CurrentPrincipal() principal: AuthenticatedPrincipal,
+    @CurrentOrganization() access: OrganizationAccess,
+    @Param('activityId', ParseUUIDPipe) activityId: string,
+    @AcceptedLanguages() languages: string[],
+  ): Promise<ActivityView> {
+    return this.activities.submit(principal.userId, access, activityId, languages);
+  }
+
+  @Post(':activityId/publish')
+  @HttpCode(HttpStatus.OK)
+  @RequireOrganizationPermission('activities.manage')
+  @ApiOperation({ operationId: 'publishActivity', summary: 'Publish to customers' })
+  public publish(
+    @CurrentPrincipal() principal: AuthenticatedPrincipal,
+    @CurrentOrganization() access: OrganizationAccess,
+    @Param('activityId', ParseUUIDPipe) activityId: string,
+    @AcceptedLanguages() languages: string[],
+  ): Promise<ActivityView> {
+    return this.activities.publish(principal.userId, access, activityId, languages);
+  }
+
+  @Post(':activityId/unpublish')
+  @HttpCode(HttpStatus.OK)
+  @RequireOrganizationPermission('activities.manage')
+  @ApiOperation({ operationId: 'unpublishActivity', summary: 'Withdraw from customers' })
+  public unpublish(
+    @CurrentPrincipal() principal: AuthenticatedPrincipal,
+    @CurrentOrganization() access: OrganizationAccess,
+    @Param('activityId', ParseUUIDPipe) activityId: string,
+    @AcceptedLanguages() languages: string[],
+  ): Promise<ActivityView> {
+    return this.activities.unpublish(principal.userId, access, activityId, languages);
   }
 
   @Get(':activityId/publication-readiness')

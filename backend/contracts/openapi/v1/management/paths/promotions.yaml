@@ -1,0 +1,444 @@
+# Management API, platform promotional content (Platform Admin Dashboard). Owning module: catalog. Permission: `promotions.manage`.
+# Platform banners, platform-wide stories and platform-owned media. Provider activity stories stay under /providers/{organizationId}/stories.
+platformMedia:
+  get:
+    tags:
+      - platform-promotions
+    operationId: listPlatformMedia
+    summary: Platform media assets
+    description: "Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Platform-owned assets only (never an organization's). Newest first, cursor paginated."
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/Limit
+      - $ref: ../identity-providers.yaml#/components/parameters/Cursor
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/MediaAssetPage
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  post:
+    tags:
+      - platform-promotions
+    operationId: registerPlatformMedia
+    summary: Register platform media
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Records where a platform object lives; nothing is uploaded or fetched. The storage key must sit under `platform/` (400 `invalid_media`). Assets are write-once and have no organization. Not idempotent, a key can be registered once (409 `media_already_registered`). Audited (`media.registered`).'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/MediaAssetInput
+    responses:
+      '201':
+        description: Created.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/MediaAsset
+      '400':
+        $ref: ../catalog.yaml#/components/responses/MediaBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '409':
+        $ref: ../catalog.yaml#/components/responses/MediaConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+platformBanners:
+  get:
+    tags:
+      - platform-promotions
+    operationId: listPlatformBanners
+    summary: Platform banners
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Every banner in any status, newest first, cursor paginated.'
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/Limit
+      - $ref: ../identity-providers.yaml#/components/parameters/Cursor
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/BannerPage
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  post:
+    tags:
+      - platform-promotions
+    operationId: createPlatformBanner
+    summary: Create a draft banner
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Creates the banner in `Draft`. Not idempotent. Audited (`banner.created`).'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/BannerInput
+    responses:
+      '201':
+        description: Created.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Banner
+      '400':
+        $ref: ../catalog.yaml#/components/responses/MediaBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+platformBannersOrder:
+  put:
+    tags:
+      - platform-promotions
+    operationId: reorderPlatformBanners
+    summary: Set the order of banners
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Gives the listed banners `sortOrder` 0, 1, 2 and so on in one transaction (the same call repeated gives the same order). Banners not listed keep their `sortOrder`. Audited (`banner.reordered`, one record per banner).'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/ReorderRequest
+    responses:
+      '204':
+        description: Success.
+      '400':
+        $ref: ../catalog.yaml#/components/responses/MediaBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+platformBanner:
+  get:
+    tags:
+      - platform-promotions
+    operationId: getPlatformBanner
+    summary: A banner
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. 404 for an unknown id.'
+    parameters:
+      - $ref: ../catalog.yaml#/components/parameters/BannerId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Banner
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  put:
+    tags:
+      - platform-promotions
+    operationId: updatePlatformBanner
+    summary: Replace a banner
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Replaces the whole content in one transaction; an omitted `sortOrder` keeps the current value. Allowed in any status. Audited (`banner.updated`).'
+    parameters:
+      - $ref: ../catalog.yaml#/components/parameters/BannerId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/BannerInput
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Banner
+      '400':
+        $ref: ../catalog.yaml#/components/responses/MediaBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+platformBannerPublish:
+  post:
+    tags:
+      - platform-promotions
+    operationId: publishPlatformBanner
+    summary: Show the banner to customers
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Draft or Unpublished to Published (409 `invalid_state_transition` otherwise). Customers see it only inside its window and while its target is visible. Audited (`banner.published`).'
+    parameters:
+      - $ref: ../catalog.yaml#/components/parameters/BannerId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Banner
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/BannerConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+platformBannerUnpublish:
+  post:
+    tags:
+      - platform-promotions
+    operationId: unpublishPlatformBanner
+    summary: Withdraw the banner from customers
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Published to Unpublished (409 `invalid_state_transition` otherwise). Audited (`banner.unpublished`).'
+    parameters:
+      - $ref: ../catalog.yaml#/components/parameters/BannerId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Banner
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/BannerConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+platformStories:
+  get:
+    tags:
+      - platform-promotions
+    operationId: listPlatformStories
+    summary: Platform stories
+    description: "Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Platform stories only (never an organization's), in any status, newest first, cursor paginated."
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/Limit
+      - $ref: ../identity-providers.yaml#/components/parameters/Cursor
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/StoryPage
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  post:
+    tags:
+      - platform-promotions
+    operationId: createPlatformStory
+    summary: Create a draft platform story
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Creates the story in `Draft`, with no organization. Targets a category (a platform story has no organization, so it cannot target an activity). Items must use platform media (400 `unknown_media`). Not idempotent. Audited (`story.created`).'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/PlatformStoryRequest
+    responses:
+      '201':
+        description: Created.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Story
+      '400':
+        $ref: ../catalog.yaml#/components/responses/MediaBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+platformStoriesOrder:
+  put:
+    tags:
+      - platform-promotions
+    operationId: reorderPlatformStories
+    summary: Set the order of platform stories
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Gives the listed platform stories `sortOrder` 0, 1, 2 and so on in one transaction. An organization story id gives 404. Audited (`story.reordered`, one record per story).'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/ReorderRequest
+    responses:
+      '204':
+        description: Success.
+      '400':
+        $ref: ../catalog.yaml#/components/responses/MediaBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+platformStory:
+  get:
+    tags:
+      - platform-promotions
+    operationId: getPlatformStory
+    summary: A platform story with its items
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. An organization story gives 404.'
+    parameters:
+      - $ref: ../catalog.yaml#/components/parameters/StoryId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Story
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+  put:
+    tags:
+      - platform-promotions
+    operationId: updatePlatformStory
+    summary: Replace a platform story
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Replaces localizations, items and window in one transaction, and `sortOrder` when given (omitted keeps the current value); the target stays. Allowed in any status; a Published story must keep a Published item. Audited (`story.updated`).'
+    parameters:
+      - $ref: ../catalog.yaml#/components/parameters/StoryId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/StoryContentInput
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Story
+      '400':
+        $ref: ../catalog.yaml#/components/responses/MediaBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/StoryConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+platformStoryPublish:
+  post:
+    tags:
+      - platform-promotions
+    operationId: publishPlatformStory
+    summary: Show the story to customers
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Needs a Published item (409 `story_not_ready`). Customers see it only inside its window with a visible item and a visible target. Audited (`story.published`).'
+    parameters:
+      - $ref: ../catalog.yaml#/components/parameters/StoryId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Story
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/StoryConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+platformStoryUnpublish:
+  post:
+    tags:
+      - platform-promotions
+    operationId: unpublishPlatformStory
+    summary: Withdraw the story from customers
+    description: 'Bearer-authenticated. Needs the platform permission `promotions.manage` (Admin and Super Admin; roles re-read from the database on every call), a verified email, and a session that completed MFA (ADR-0008). It grants nothing inside any organization. Published to Unpublished (409 `invalid_state_transition` otherwise). Audited (`story.unpublished`).'
+    parameters:
+      - $ref: ../catalog.yaml#/components/parameters/StoryId
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Story
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/PlatformForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/StoryConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError

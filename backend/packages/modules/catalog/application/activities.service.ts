@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '../../audit';
 import type { OrganizationAccess } from '../../providers';
-import type { Prisma } from '../../../shared/src/generated/prisma/client';
+import { OrganizationsService } from '../../providers';
+import type { MediaAsset, Prisma } from '../../../shared/src/generated/prisma/client';
 import type { Page, PageQuery } from '../../../shared/src/http/pagination';
 import { DEFAULT_PAGE_SIZE, pageArgs, toPage } from '../../../shared/src/http/pagination';
+import type { ActivityMediaView } from './media-views';
+import { toMediaAssetView } from './media-views';
 import { PrismaService } from '../../../shared/src/persistence/prisma.service';
 import type {
+  ActivityAction,
   ActivityStatus,
   CategoryAssignment,
   CategoryRole,
@@ -13,6 +17,8 @@ import type {
   Localization,
   LocalizedContent,
 } from '../domain/activity-rules';
+import type { GalleryRequest } from '../domain/media-rules';
+import { buildGallery } from '../domain/media-rules';
 import {
   addSecondaryCategory,
   CatalogErrors,
@@ -20,6 +26,7 @@ import {
   localizedName,
   removeCategory,
   setPrimaryCategory,
+  transition,
   withLocalization,
 } from '../domain/activity-rules';
 
@@ -46,6 +53,9 @@ export interface ActivityView {
   localizations: ActivityLocalizationView[];
   primaryCategory?: ActivityCategoryView;
   secondaryCategories: ActivityCategoryView[];
+  media: ActivityMediaView[];
+  branchId?: string;
+  publishedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -57,6 +67,8 @@ export interface ActivityVersionView {
   localizations: ActivityLocalizationView[];
   primaryCategory?: ActivityCategoryView;
   secondaryCategories: ActivityCategoryView[];
+  media: ActivityMediaView[];
+  branchId?: string;
   createdById: string;
   createdAt: Date;
 }
@@ -77,6 +89,12 @@ export type CategoryChange =
   | { kind: 'addSecondary'; categoryId: string }
   | { kind: 'removeSecondary'; categoryId: string };
 
+const ACTION_AUDIT: Record<ActivityAction, string> = {
+  submit: 'activity.submitted',
+  publish: 'activity.published',
+  unpublish: 'activity.unpublished',
+};
+
 type CategoryRow = {
   id: string;
   code: string;
@@ -84,7 +102,9 @@ type CategoryRow = {
   translations: { locale: string; name: string }[];
 };
 type ContentRow = {
+  branchId: string | null;
   localizations: Localization[];
+  media: { isCover: boolean; mediaAsset: MediaAsset }[];
   categories: { role: CategoryRole; category: CategoryRow }[];
 };
 type VersionRow = ContentRow & {
@@ -97,8 +117,10 @@ type VersionRow = ContentRow & {
 
 /** What every version holds: content per locale and its categories. */
 interface Snapshot {
+  branchId: string | null;
   localizations: Localization[];
   categories: CategoryAssignment[];
+  media: { mediaAssetId: string; isCover: boolean }[];
 }
 
 const CATEGORY = {
@@ -111,6 +133,7 @@ const CATEGORY = {
 const CONTENT = {
   localizations: true,
   categories: { include: { category: { select: CATEGORY } } },
+  media: { orderBy: { position: 'asc' }, include: { mediaAsset: true } },
 } as const;
 
 /** The newest version with all of its content, loaded with every activity. */
@@ -131,6 +154,7 @@ export class ActivitiesService {
   public constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly organizations: OrganizationsService,
   ) {}
 
   public async list(
@@ -326,28 +350,183 @@ export class ActivitiesService {
     access: OrganizationAccess,
     activityId: string,
   ): Promise<PublicationReadinessView> {
-    const [activity, required] = await Promise.all([
-      this.find(access, activityId),
-      this.prisma.catalogLocale.findMany({
-        where: { requiredForPublication: true },
-        select: { code: true },
-      }),
-    ]);
+    const activity = await this.find(access, activityId);
+    const readiness = await this.readinessOf(this.prisma, activity.versions[0]!);
+    return { activityId, versionNumber: activity.currentVersion, ...readiness };
+  }
+
+  /** Draft to Submitted. Needs a ready newest version. */
+  public submit(
+    actorId: string,
+    access: OrganizationAccess,
+    activityId: string,
+    languages: readonly string[],
+  ): Promise<ActivityView> {
+    return this.changeStatus(actorId, access, activityId, 'submit', languages);
+  }
+
+  /**
+   * Submitted or Unpublished to Published. Needs a ready newest version, which is pinned as the
+   * one customers see until the activity is unpublished and published again.
+   */
+  public publish(
+    actorId: string,
+    access: OrganizationAccess,
+    activityId: string,
+    languages: readonly string[],
+  ): Promise<ActivityView> {
+    return this.changeStatus(actorId, access, activityId, 'publish', languages);
+  }
+
+  public unpublish(
+    actorId: string,
+    access: OrganizationAccess,
+    activityId: string,
+    languages: readonly string[],
+  ): Promise<ActivityView> {
+    return this.changeStatus(actorId, access, activityId, 'unpublish', languages);
+  }
+
+  /**
+   * Sets or clears (null) the branch where the activity takes place, in a new version. The branch
+   * must be an Active branch of the same organization.
+   */
+  public async setLocation(
+    actorId: string,
+    access: OrganizationAccess,
+    activityId: string,
+    branchId: string | null,
+    languages: readonly string[],
+  ): Promise<ActivityView> {
+    if (
+      branchId !== null &&
+      !(await this.organizations.hasActiveBranch(access.organizationId, branchId))
+    ) {
+      throw CatalogErrors.unknownBranch();
+    }
+    return this.appendVersion(
+      actorId,
+      access,
+      activityId,
+      languages,
+      async (current) => (current.branchId === branchId ? null : { ...current, branchId }),
+      { branchId },
+    );
+  }
+
+  /**
+   * Replaces the gallery in a new version: `items` in display order, at most one cover and it is an
+   * image. Every asset must belong to the organization. Repeating the current gallery adds no version.
+   */
+  public async setMedia(
+    actorId: string,
+    access: OrganizationAccess,
+    activityId: string,
+    items: readonly GalleryRequest[],
+    languages: readonly string[],
+  ): Promise<ActivityView> {
+    return this.appendVersion(
+      actorId,
+      access,
+      activityId,
+      languages,
+      async (current, tx) => {
+        const assets = await tx.mediaAsset.findMany({
+          where: {
+            id: { in: items.map((item) => item.mediaId) },
+            organizationId: access.organizationId,
+          },
+          select: { id: true, type: true },
+        });
+        const media = buildGallery(items, new Map(assets.map((asset) => [asset.id, asset.type])));
+        const same =
+          media.length === current.media.length &&
+          media.every(
+            (entry, index) =>
+              entry.mediaAssetId === current.media[index]!.mediaAssetId &&
+              entry.isCover === current.media[index]!.isCover,
+          );
+        return same ? null : { ...current, media };
+      },
+      { mediaCount: items.length },
+    );
+  }
+
+  /**
+   * Locks the activity row, applies the transition and, for publication, pins the newest version.
+   * Readiness is judged inside the lock, so it cannot change between the check and the write.
+   */
+  private async changeStatus(
+    actorId: string,
+    access: OrganizationAccess,
+    activityId: string,
+    action: ActivityAction,
+    languages: readonly string[],
+  ): Promise<ActivityView> {
+    return this.prisma.$transaction(async (tx) => {
+      await this.lock(tx, access, activityId);
+      const current = await tx.activity.findUniqueOrThrow({
+        where: { id: activityId },
+        include: LATEST,
+      });
+      const status = transition(current.status, action);
+      const latest = current.versions[0]!;
+      if (action !== 'unpublish' && !(await this.readinessOf(tx, latest)).ready) {
+        throw CatalogErrors.notReady();
+      }
+      const activity = await tx.activity.update({
+        where: { id: activityId },
+        data:
+          action === 'publish'
+            ? { status, publishedVersionId: latest.id, publishedAt: new Date() }
+            : { status },
+        include: LATEST,
+      });
+      await this.audit.record(tx, {
+        actor: { type: 'user', userId: actorId },
+        action: ACTION_AUDIT[action],
+        targetType: 'activity',
+        targetId: activityId,
+        previousState: { status: current.status },
+        newState: { status, versionNumber: current.currentVersion },
+        metadata: { organizationId: access.organizationId },
+      });
+      return toActivityView(activity, languages);
+    });
+  }
+
+  private async readinessOf(
+    db: Prisma.TransactionClient,
+    latest: ContentRow,
+  ): Promise<Omit<PublicationReadinessView, 'activityId' | 'versionNumber'>> {
+    const required = await db.catalogLocale.findMany({
+      where: { requiredForPublication: true },
+      select: { code: true },
+    });
     const requiredLocales = required.map((entry) => entry.code).sort();
-    const latest = activity.versions[0]!;
     const result = evaluateReadiness(
       requiredLocales,
       latest.localizations,
       latest.categories.map((entry) => ({ role: entry.role, status: entry.category.status })),
     );
     return {
-      activityId,
-      versionNumber: activity.currentVersion,
       ready: result.ready,
       requiredLocales,
       missingLocales: result.missingLocales,
       hasValidPrimaryCategory: result.hasValidPrimaryCategory,
     };
+  }
+
+  private async lock(
+    tx: Prisma.TransactionClient,
+    access: OrganizationAccess,
+    activityId: string,
+  ): Promise<void> {
+    const locked = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM activities
+      WHERE id = ${activityId}::uuid AND organization_id = ${access.organizationId}::uuid
+      FOR UPDATE`;
+    if (locked.length === 0) throw CatalogErrors.notFound();
   }
 
   /**
@@ -364,22 +543,24 @@ export class ActivitiesService {
     metadata: Prisma.InputJsonObject,
   ): Promise<ActivityView> {
     return this.prisma.$transaction(async (tx) => {
-      const locked = await tx.$queryRaw<{ id: string }[]>`
-        SELECT id FROM activities
-        WHERE id = ${activityId}::uuid AND organization_id = ${access.organizationId}::uuid
-        FOR UPDATE`;
-      if (locked.length === 0) throw CatalogErrors.notFound();
+      await this.lock(tx, access, activityId);
       const current = await tx.activity.findUniqueOrThrow({
         where: { id: activityId },
         include: LATEST,
       });
+      if (current.status === 'Published') throw CatalogErrors.published();
       const latest = current.versions[0]!;
       const next = await change(
         {
+          branchId: latest.branchId,
           localizations: latest.localizations,
           categories: latest.categories.map((entry) => ({
             categoryId: entry.categoryId,
             role: entry.role,
+          })),
+          media: latest.media.map((entry) => ({
+            mediaAssetId: entry.mediaAssetId,
+            isCover: entry.isCover,
           })),
         },
         tx,
@@ -388,13 +569,17 @@ export class ActivitiesService {
 
       const activity = await tx.activity.update({
         where: { id: activityId },
-        data: { currentVersion: { increment: 1 } },
+        data: {
+          currentVersion: { increment: 1 },
+          ...(current.status === 'Submitted' ? { status: 'Draft' as const } : {}),
+        },
       });
       const version = await tx.activityVersion.create({
         data: {
           activityId,
           versionNumber: activity.currentVersion,
           createdById: actorId,
+          branchId: next.branchId,
           localizations: {
             create: next.localizations.map(({ locale, title, description }) => ({
               locale,
@@ -404,6 +589,13 @@ export class ActivitiesService {
           },
           categories: {
             create: next.categories.map(({ categoryId, role }) => ({ categoryId, role })),
+          },
+          media: {
+            create: next.media.map(({ mediaAssetId, isCover }, position) => ({
+              mediaAssetId,
+              isCover,
+              position,
+            })),
           },
         },
         include: CONTENT,
@@ -488,12 +680,18 @@ function toContentView(
   localizations: ActivityLocalizationView[];
   primaryCategory?: ActivityCategoryView;
   secondaryCategories: ActivityCategoryView[];
+  media: ActivityMediaView[];
 } {
   const primary = row.categories.find((entry) => entry.role === 'Primary');
   return {
     localizations: [...row.localizations]
       .sort((a, b) => (a.locale < b.locale ? -1 : 1))
       .map(toLocalizationView),
+    media: row.media.map((entry) => ({
+      isCover: entry.isCover,
+      asset: toMediaAssetView(entry.mediaAsset),
+    })),
+    ...(row.branchId === null ? {} : { branchId: row.branchId }),
     ...(primary ? { primaryCategory: toCategoryView(primary.category, languages) } : {}),
     secondaryCategories: row.categories
       .filter((entry) => entry.role === 'Secondary')
@@ -508,6 +706,7 @@ function toActivityView(
     organizationId: string;
     status: ActivityStatus;
     currentVersion: number;
+    publishedAt: Date | null;
     createdAt: Date;
     updatedAt: Date;
     versions: ContentRow[];
@@ -520,6 +719,7 @@ function toActivityView(
     status: row.status,
     versionNumber: row.currentVersion,
     ...toContentView(row.versions[0]!, languages),
+    ...(row.publishedAt === null ? {} : { publishedAt: row.publishedAt }),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };

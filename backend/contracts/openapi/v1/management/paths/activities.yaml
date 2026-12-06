@@ -1,7 +1,8 @@
 # Management API, Catalog (Phase 3): provider-owned activity drafts, their localized content,
 # categories and version history. Owning module: catalog; organization-scoped authorization from providers; audit
 # records from audit. Every operation is Bearer-authenticated for the `management` audience. Lists
-# are cursor paginated. No publication, moderation or category operation exists yet.
+# are cursor paginated. Publication has no platform review step yet: `activities.manage` (Owner only) covers
+# submit, publish and unpublish.
 activities:
   get:
     tags:
@@ -444,5 +445,189 @@ activityVersions:
         $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
       '404':
         $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+
+activitySubmit:
+  post:
+    tags:
+      - activities
+    operationId: submitActivity
+    summary: Submit a draft for publication
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.manage` (Owner only); without a membership the answer is 404. Draft to Submitted. The newest version must meet every publication requirement (409 `activity_not_ready`); any other status answers 409 `invalid_state_transition`. Audited.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/ActivityId
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Activity
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Activity
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/StatusConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+activityPublish:
+  post:
+    tags:
+      - activities
+    operationId: publishActivity
+    summary: Publish to customers
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.manage` (Owner only); without a membership the answer is 404. Submitted or Unpublished to Published, while the organization is not suspended. Re-checks readiness (409 `activity_not_ready`) and pins the newest version as the one customers see. Audited.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/ActivityId
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Activity
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Activity
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/StatusConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+activityUnpublish:
+  post:
+    tags:
+      - activities
+    operationId: unpublishActivity
+    summary: Withdraw from customers
+    description:
+      Bearer-authenticated. Needs the caller's own Active membership in the organization and the
+      permission `activities.manage` (Owner only); without a membership the answer is 404. Published to Unpublished. The activity disappears from customer discovery at once. Audited.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/ActivityId
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Activity
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Activity
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/StatusConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+activityLocation:
+  put:
+    tags:
+      - activities
+    operationId: setActivityLocation
+    summary: Set or clear the branch where the activity takes place
+    description:
+      Bearer-authenticated, permission `activities.manage` (Owner only). Stores a new version. The branch must be
+      an Active branch of this organization (400 `unknown_branch`), so only Business organizations can set one.
+      A Published activity cannot be edited (409 `invalid_state_transition`).
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/ActivityId
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/ActivityLocationInput
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Activity
+      '400':
+        $ref: ../../shared/components.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/StatusConflict
+      '500':
+        $ref: ../../shared/components.yaml#/components/responses/InternalError
+activityMedia:
+  put:
+    tags:
+      - activities
+    operationId: setActivityMedia
+    summary: Replace the media gallery
+    description: Bearer-authenticated. Needs the caller's own Active membership in the organization and the permission `activities.manage` (Owner only). Without a membership the answer is 404, so other organizations stay invisible; a member without the permission, or any member while the organization is suspended, gets 403. Stores a new version whose gallery is `items` in display order; the content, categories and location are kept. Every asset must belong to this organization (400 `unknown_media`), appear once, at most one is the cover and it must be an image (400 `invalid_media`). Repeating the current gallery adds no version. A Published activity cannot be edited (409 `invalid_state_transition`). Customers see the gallery only through the published version.
+    parameters:
+      - $ref: ../identity-providers.yaml#/components/parameters/OrganizationId
+      - $ref: ../catalog.yaml#/components/parameters/ActivityId
+      - $ref: ../catalog.yaml#/components/parameters/AcceptLanguage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../catalog.yaml#/components/schemas/ActivityMediaInput
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              $ref: ../catalog.yaml#/components/schemas/Activity
+            examples:
+              success:
+                $ref: ../catalog.yaml#/components/examples/Activity
+      '400':
+        $ref: ../catalog.yaml#/components/responses/MediaBadRequest
+      '401':
+        $ref: ../../shared/components.yaml#/components/responses/Unauthenticated
+      '403':
+        $ref: ../identity-providers.yaml#/components/responses/OrganizationForbidden
+      '404':
+        $ref: ../../shared/components.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../catalog.yaml#/components/responses/StatusConflict
       '500':
         $ref: ../../shared/components.yaml#/components/responses/InternalError

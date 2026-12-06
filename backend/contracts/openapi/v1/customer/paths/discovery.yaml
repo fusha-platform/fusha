@@ -1,5 +1,5 @@
-# Customer discovery (read-only). Only categories exist: experiences need a publication status that
-# is not approved yet, so no experience, featured or curated-section operation is defined.
+# Customer discovery (read-only, public). Categories and Published activities. Pricing, images and event
+# dates are not modelled yet; featured and curated sections are not defined.
 listActivityCategories:
   get:
     tags: [discovery]
@@ -43,5 +43,97 @@ listActivityCategories:
                 - { id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d, code: events, name: فعاليات }
       '400':
         $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+
+listActivities:
+  get:
+    tags: [discovery]
+    operationId: listCustomerActivities
+    summary: Published activities
+    description: |
+      Public, no Bearer token. Only activities that are Published, of an Approved organization, and only the
+      version pinned at publication; drafts and later edits are never visible. Newest published first by default.
+      Title and description are in the first `Accept-Language` locale with content, else `en`; `locale` says which. A locale is never
+      substituted by another dialect. Cursor paginated: pass `nextCursor` back with the same filters.
+    security: []
+    parameters:
+      - name: Accept-Language
+        in: header
+        required: false
+        schema: { type: string, maxLength: 200, example: ar-PS }
+      - name: limit
+        in: query
+        required: false
+        schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      - name: cursor
+        in: query
+        required: false
+        schema: { type: string, maxLength: 200 }
+      - name: category
+        in: query
+        required: false
+        description: Category `code`, matched as Primary or Secondary Category.
+        schema: { type: string, minLength: 1, maxLength: 64, example: events }
+      - name: city
+        in: query
+        required: false
+        description: City of the activity's branch, case-insensitive exact match.
+        schema: { type: string, minLength: 1, maxLength: 100 }
+      - name: q
+        in: query
+        required: false
+        description: Text contained in the title in any locale, case-insensitive.
+        schema: { type: string, minLength: 1, maxLength: 100 }
+      - name: sort
+        in: query
+        required: false
+        schema: { type: string, enum: [newest, oldest], default: newest }
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items, nextCursor]
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '../../customer.yaml#/components/schemas/CustomerActivity' }
+                nextCursor: { type: [string, 'null'] }
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '500':
+        $ref: '../../shared/components.yaml#/components/responses/InternalError'
+
+getActivity:
+  get:
+    tags: [discovery]
+    operationId: getCustomerActivity
+    summary: One published activity
+    description: |
+      Public, no Bearer token. 404 for anything not visible in the list, so drafts, unpublished activities and
+      unknown ids look the same.
+    security: []
+    parameters:
+      - name: activityId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: Accept-Language
+        in: header
+        required: false
+        schema: { type: string, maxLength: 200, example: ar-PS }
+    responses:
+      '200':
+        description: Success.
+        content:
+          application/json:
+            schema: { $ref: '../../customer.yaml#/components/schemas/CustomerActivity' }
+      '400':
+        $ref: '../../shared/components.yaml#/components/responses/BadRequest'
+      '404':
+        $ref: '../../shared/components.yaml#/components/responses/NotFound'
       '500':
         $ref: '../../shared/components.yaml#/components/responses/InternalError'

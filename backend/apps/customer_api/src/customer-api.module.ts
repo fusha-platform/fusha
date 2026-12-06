@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { CatalogModule } from '../../../packages/modules/catalog';
+import { ActivitiesController } from './activities.controller';
 import { ActivityCategoriesController } from './activity-categories.controller';
+import { HomeFeedController } from './home-feed.controller';
 
 /**
  * Customer API surface: the routes Customer Mobile calls, under `/api/v1/customer`
@@ -13,6 +15,6 @@ import { ActivityCategoriesController } from './activity-categories.controller';
  */
 @Module({
   imports: [CatalogModule],
-  controllers: [ActivityCategoriesController],
+  controllers: [ActivityCategoriesController, ActivitiesController, HomeFeedController],
 })
 export class CustomerApiModule {}

@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
+import { CatalogModule } from '../../../../packages/modules/catalog';
 import { IdentityModule } from '../../../../packages/modules/identity';
 import { ProvidersModule } from '../../../../packages/modules/providers';
 import { AccountsController } from './accounts.controller';
 import { PlatformPermissionGuard } from './platform-permission.guard';
 import { PlatformRolesController } from './platform-roles.controller';
+import { PromotionsController } from './promotions.controller';
 import { ProviderReviewController } from './provider-review.controller';
 
 /**
@@ -13,8 +15,13 @@ import { ProviderReviewController } from './provider-review.controller';
  * request, under the identity safeguards of ADR-0003. Never imports the Provider Dashboard routes.
  */
 @Module({
-  imports: [IdentityModule, ProvidersModule],
-  controllers: [ProviderReviewController, AccountsController, PlatformRolesController],
+  imports: [CatalogModule, IdentityModule, ProvidersModule],
+  controllers: [
+    ProviderReviewController,
+    AccountsController,
+    PlatformRolesController,
+    PromotionsController,
+  ],
   providers: [PlatformPermissionGuard],
 })
 export class PlatformAdminApiModule {}

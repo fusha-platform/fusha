@@ -13,6 +13,7 @@ export const PLATFORM_PERMISSIONS = {
   'provider_applications.review': ['Admin', 'SuperAdmin'],
   'accounts.read': ['Admin', 'SuperAdmin'],
   'accounts.manage_status': ['Admin', 'SuperAdmin'],
+  'promotions.manage': ['Admin', 'SuperAdmin'],
   'platform_roles.request': ['SuperAdmin'],
   'platform_roles.decide': ['SuperAdmin'],
   'accounts.reset_mfa': ['SuperAdmin'],

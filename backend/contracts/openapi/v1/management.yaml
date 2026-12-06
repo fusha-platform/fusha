@@ -48,6 +48,12 @@ tags:
     description: Organization members, invitations and their lifecycle. FROZEN (Phase 2).
   - name: platform-administration
     description: Platform Admin Dashboard, provider review, account state and platform roles. FROZEN (Phase 2).
+  - name: platform-promotions
+    description: Platform Admin Dashboard, platform banners, platform-wide stories and platform media (Phase 3).
+  - name: media
+    description: Provider Dashboard, registered references to stored images and videos. No storage integration yet (Phase 3).
+  - name: stories
+    description: Provider Dashboard, stories of the organization's activities (Phase 3).
   - name: activities
     description: Provider Dashboard, activity drafts, their localized content, categories and version history. Organization-scoped authorization (Phase 3).
 paths:
@@ -165,6 +171,48 @@ paths:
     $ref: './management/paths/activities.yaml#/activitySecondaryCategory'
   /api/v1/management/providers/{organizationId}/activity-categories:
     $ref: './management/paths/activities.yaml#/activityCategoryCatalog'
+  /api/v1/management/providers/{organizationId}/activities/{activityId}/submit:
+    $ref: './management/paths/activities.yaml#/activitySubmit'
+  /api/v1/management/providers/{organizationId}/activities/{activityId}/publish:
+    $ref: './management/paths/activities.yaml#/activityPublish'
+  /api/v1/management/providers/{organizationId}/activities/{activityId}/unpublish:
+    $ref: './management/paths/activities.yaml#/activityUnpublish'
+  /api/v1/management/providers/{organizationId}/activities/{activityId}/location:
+    $ref: './management/paths/activities.yaml#/activityLocation'
+  /api/v1/management/providers/{organizationId}/activities/{activityId}/media:
+    $ref: './management/paths/activities.yaml#/activityMedia'
+  /api/v1/management/providers/{organizationId}/media:
+    $ref: './management/paths/media.yaml#/media'
+  /api/v1/management/admin/media:
+    $ref: './management/paths/promotions.yaml#/platformMedia'
+  /api/v1/management/admin/banners:
+    $ref: './management/paths/promotions.yaml#/platformBanners'
+  /api/v1/management/admin/banners/order:
+    $ref: './management/paths/promotions.yaml#/platformBannersOrder'
+  /api/v1/management/admin/banners/{bannerId}:
+    $ref: './management/paths/promotions.yaml#/platformBanner'
+  /api/v1/management/admin/banners/{bannerId}/publish:
+    $ref: './management/paths/promotions.yaml#/platformBannerPublish'
+  /api/v1/management/admin/banners/{bannerId}/unpublish:
+    $ref: './management/paths/promotions.yaml#/platformBannerUnpublish'
+  /api/v1/management/admin/stories:
+    $ref: './management/paths/promotions.yaml#/platformStories'
+  /api/v1/management/admin/stories/order:
+    $ref: './management/paths/promotions.yaml#/platformStoriesOrder'
+  /api/v1/management/admin/stories/{storyId}:
+    $ref: './management/paths/promotions.yaml#/platformStory'
+  /api/v1/management/admin/stories/{storyId}/publish:
+    $ref: './management/paths/promotions.yaml#/platformStoryPublish'
+  /api/v1/management/admin/stories/{storyId}/unpublish:
+    $ref: './management/paths/promotions.yaml#/platformStoryUnpublish'
+  /api/v1/management/providers/{organizationId}/stories:
+    $ref: './management/paths/stories.yaml#/stories'
+  /api/v1/management/providers/{organizationId}/stories/{storyId}:
+    $ref: './management/paths/stories.yaml#/story'
+  /api/v1/management/providers/{organizationId}/stories/{storyId}/publish:
+    $ref: './management/paths/stories.yaml#/storyPublish'
+  /api/v1/management/providers/{organizationId}/stories/{storyId}/unpublish:
+    $ref: './management/paths/stories.yaml#/storyUnpublish'
   /api/v1/management/providers/{organizationId}/activities/{activityId}/versions:
     $ref: './management/paths/activities.yaml#/activityVersions'
 components:

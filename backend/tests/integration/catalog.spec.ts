@@ -102,6 +102,7 @@ describe('Catalog: localized, categorized activity drafts and versions (integrat
       versionNumber: 1,
       localizations: INITIAL.map((l) => content(l)),
       secondaryCategories: [],
+      media: [],
       createdAt: expect.any(String),
       updatedAt: expect.any(String),
     });

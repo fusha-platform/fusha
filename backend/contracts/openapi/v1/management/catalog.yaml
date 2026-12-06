@@ -1,6 +1,12 @@
 # Management-only components for the Catalog (Phase 3): provider-owned activity drafts, their
-# localized content, categories and append-only version history. Owning module: `catalog`.
-# Publication and moderation are not part of these slices.
+# localized content, categories, media gallery and append-only version history. Owning module: `catalog`.
+#
+# Media: no storage integration is approved. A MediaAsset is a write-once reference (`storageKey`, an
+# S3-compatible object key under `organizations/{organizationId}/`) plus display metadata. Nothing is
+# uploaded or fetched, and no URL is derived; clients cannot render media until a storage and CDN
+# decision lands (a `url` field is then an additive change).
+# Publication lifecycle: Draft, Submitted, Published, Unpublished. There is no platform review step yet;
+# the Owner submits and publishes. Pricing, images and event dates are not modelled yet.
 #
 # Categories: platform-managed entities with a stable `code` (today `events`, `experiences`,
 # `family`, `restaurants`, `sports`, `workshops`, `venues`) and display names stored per locale.
@@ -25,6 +31,18 @@ components:
       required: true
       description: A locale of the catalog locale registry, matched exactly (`ar-PS`, not `ar-ps`).
       schema: { type: string, maxLength: 35, example: ar-PS }
+    BannerId:
+      name: bannerId
+      in: path
+      required: true
+      description: A platform banner.
+      schema: { type: string, format: uuid }
+    StoryId:
+      name: storyId
+      in: path
+      required: true
+      description: Story of the organization in the path. A story of another organization is not found.
+      schema: { type: string, format: uuid }
     CategoryId:
       name: categoryId
       in: path
@@ -43,10 +61,11 @@ components:
   schemas:
     ActivityStatus:
       type: string
-      enum: [Draft]
+      enum: [Draft, Submitted, Published, Unpublished]
       description: |
-        Extensible. Only `Draft` exists today; publication and moderation statuses are added with
-        their approval. Clients must tolerate values they do not know.
+        Extensible. Transitions: submit Draft to Submitted; publish Submitted or Unpublished to
+        Published; unpublish Published to Unpublished. Editing a Submitted activity returns it to
+        Draft; a Published activity cannot be edited. Clients must tolerate values they do not know.
     LocaleCode:
       type: string
       maxLength: 35
@@ -103,6 +122,7 @@ components:
           versionNumber,
           localizations,
           secondaryCategories,
+          media,
           createdAt,
           updatedAt,
         ]
@@ -120,6 +140,18 @@ components:
           type: array
           description: Ordered by code. Never contains the Primary Category.
           items: { $ref: '#/components/schemas/ActivityCategory' }
+        media:
+          type: array
+          description: The gallery of the newest version, in display order. Empty when none is set.
+          items: { $ref: '#/components/schemas/ActivityMediaItem' }
+        branchId:
+          type: string
+          format: uuid
+          description: Branch where the activity takes place. Absent when none is set.
+        publishedAt:
+          type: string
+          format: date-time
+          description: When the activity was last published. Absent until then.
         createdAt: { type: string, format: date-time }
         updatedAt:
           { type: string, format: date-time, description: When the newest version was stored. }
@@ -135,7 +167,16 @@ components:
         One stored state of the content in every locale it had then, and of its categories. Never
         changed or removed once stored. Category `status` is the category's current status.
       required:
-        [id, activityId, versionNumber, localizations, secondaryCategories, createdById, createdAt]
+        [
+          id,
+          activityId,
+          versionNumber,
+          localizations,
+          secondaryCategories,
+          media,
+          createdById,
+          createdAt,
+        ]
       properties:
         id: { type: string, format: uuid }
         activityId: { type: string, format: uuid }
@@ -149,6 +190,10 @@ components:
           type: array
           description: Ordered by code. Never contains the Primary Category.
           items: { $ref: '#/components/schemas/ActivityCategory' }
+        media:
+          type: array
+          items: { $ref: '#/components/schemas/ActivityMediaItem' }
+        branchId: { type: string, format: uuid }
         createdById:
           { type: string, format: uuid, description: The member who stored this version. }
         createdAt: { type: string, format: date-time }
@@ -215,6 +260,285 @@ components:
           type: array
           description: Every Active category, ordered by code. A short platform list, not paginated.
           items: { $ref: '#/components/schemas/ActivityCategory' }
+    MediaType:
+      type: string
+      enum: [Image, Video]
+    MediaAsset:
+      type: object
+      description: A write-once reference to a stored image or video.
+      required: [id, type, storageKey, mimeType, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        type: { $ref: '#/components/schemas/MediaType' }
+        storageKey: { type: string, maxLength: 512 }
+        mimeType: { type: string, example: image/jpeg }
+        byteSize: { type: integer, minimum: 1 }
+        width: { type: integer, minimum: 1 }
+        height: { type: integer, minimum: 1 }
+        durationMs: { type: integer, minimum: 1, description: Playback length of a video. }
+        posterStorageKey: { type: string, description: Still image shown before a video plays. }
+        createdAt: { type: string, format: date-time }
+    MediaAssetPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/MediaAsset' } }
+        nextCursor: { type: [string, 'null'] }
+    MediaAssetInput:
+      type: object
+      additionalProperties: false
+      required: [type, storageKey, mimeType]
+      description: |
+        Technical limits, not product rules: key at most 512 characters. The key must start with
+        `organizations/{organizationId}/` (platform assets: `platform/`), contain no empty, `.` or `..` segment, no backslash and no
+        control character. The MIME type matches the type (`image/*` or `video/*`). An image needs
+        `width` and `height`, a video needs `durationMs`; only a video has a poster, under the same prefix.
+      properties:
+        type: { $ref: '#/components/schemas/MediaType' }
+        storageKey: { type: string, maxLength: 512 }
+        mimeType: { type: string, maxLength: 127 }
+        byteSize: { type: integer, minimum: 1, maximum: 2000000000 }
+        width: { type: integer, minimum: 1, maximum: 100000 }
+        height: { type: integer, minimum: 1, maximum: 100000 }
+        durationMs: { type: integer, minimum: 1, maximum: 86400000 }
+        posterStorageKey: { type: string, maxLength: 512 }
+    ActivityMediaItem:
+      type: object
+      required: [isCover, asset]
+      properties:
+        isCover: { type: boolean }
+        asset: { $ref: '#/components/schemas/MediaAsset' }
+    ActivityMediaItemInput:
+      type: object
+      additionalProperties: false
+      required: [mediaId]
+      properties:
+        mediaId: { type: string, format: uuid, description: An asset of this organization. }
+        isCover:
+          {
+            type: boolean,
+            default: false,
+            description: 'At most one item, and it must be an image.',
+          }
+    ActivityMediaInput:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 20
+          description: The whole gallery in display order (a technical limit of 20). An empty array clears it.
+          items: { $ref: '#/components/schemas/ActivityMediaItemInput' }
+    PublicationStatus:
+      type: string
+      enum: [Draft, Published, Unpublished]
+    StoryLocalization:
+      type: object
+      required: [locale, title]
+      properties:
+        locale: { type: string, example: ar-PS }
+        title: { type: string }
+    StoryItem:
+      type: object
+      required: [id, position, status, durationMs, media]
+      properties:
+        id: { type: string, format: uuid }
+        position: { type: integer, minimum: 0 }
+        status: { $ref: '#/components/schemas/PublicationStatus' }
+        durationMs: { type: integer, minimum: 1 }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        media: { $ref: '#/components/schemas/MediaAsset' }
+    Story:
+      type: object
+      description: |
+        A story with its items in display order. An organization story has `organizationId` and
+        `activityId`; a platform story has no `organizationId` and targets one `categoryId`.
+      required: [id, status, sortOrder, localizations, items, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        activityId: { type: string, format: uuid }
+        categoryId: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/PublicationStatus' }
+        sortOrder:
+          { type: integer, description: 'Lower first among all stories, ties broken by id.' }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        localizations:
+          type: array
+          items: { $ref: '#/components/schemas/StoryLocalization' }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/StoryItem' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    StoryPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Story' } }
+        nextCursor: { type: [string, 'null'] }
+    StoryItemInput:
+      type: object
+      additionalProperties: false
+      required: [mediaId, durationMs, status]
+      properties:
+        mediaId: { type: string, format: uuid, description: An asset of this organization. }
+        durationMs:
+          { type: integer, minimum: 1, maximum: 600000, description: How long the item is shown. }
+        status: { type: string, enum: [Draft, Published] }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time, description: Must be after `startsAt`. }
+    StoryContentInput:
+      type: object
+      additionalProperties: false
+      required: [localizations, items]
+      description: |
+        The full content of a story: an update replaces localizations and items. Items are shown in
+        array order (1 to 30, a technical limit). Locales come from the catalog locale registry
+        (400 `unsupported_locale`); media must belong to the organization (400 `unknown_media`).
+      properties:
+        localizations:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            additionalProperties: false
+            required: [locale, title]
+            properties:
+              locale: { type: string, maxLength: 35, example: ar-PS }
+              title: { type: string, minLength: 1, maxLength: 120 }
+        sortOrder:
+          {
+            type: integer,
+            minimum: -1000000,
+            maximum: 1000000,
+            description: 'Lower first; ties are broken by id. Omitted: 0 on create, unchanged on replace.',
+          }
+        startsAt: { type: string, format: date-time }
+        endsAt:
+          {
+            type: string,
+            format: date-time,
+            description: Must be after `startsAt` (400 `invalid_schedule`).,
+          }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items: { $ref: '#/components/schemas/StoryItemInput' }
+    CreateStoryRequest:
+      allOf:
+        - $ref: '#/components/schemas/StoryContentInput'
+        - type: object
+          required: [activityId]
+          properties:
+            activityId:
+              { type: string, format: uuid, description: An activity of this organization. }
+    PlatformStoryRequest:
+      allOf:
+        - $ref: '#/components/schemas/StoryContentInput'
+        - type: object
+          required: [categoryId]
+          properties:
+            categoryId:
+              { type: string, format: uuid, description: Any category (400 `unknown_category`). }
+    BannerLocalization:
+      type: object
+      required: [locale]
+      properties:
+        locale: { type: string, example: ar-PS }
+        title: { type: string }
+        subtitle: { type: string }
+        ctaLabel: { type: string }
+    Banner:
+      type: object
+      description: A platform home banner. Targets one `activityId` or one `categoryId`.
+      required: [id, status, sortOrder, localizations, media, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/PublicationStatus' }
+        activityId: { type: string, format: uuid }
+        categoryId: { type: string, format: uuid }
+        sortOrder:
+          { type: integer, description: 'Lower first among all banners, ties broken by id.' }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        localizations:
+          type: array
+          items: { $ref: '#/components/schemas/BannerLocalization' }
+        media: { $ref: '#/components/schemas/MediaAsset' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    BannerPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Banner' } }
+        nextCursor: { type: [string, 'null'] }
+    BannerInput:
+      type: object
+      additionalProperties: false
+      required: [mediaId, localizations]
+      description: |
+        The full content of a banner: an update replaces everything. Exactly one of `activityId` and
+        `categoryId` (400 `validation_failed` otherwise). `mediaId` must be a platform asset (400
+        `unknown_media`). Locales come from the catalog locale registry (400 `unsupported_locale`).
+      properties:
+        mediaId: { type: string, format: uuid, description: A platform media asset. }
+        activityId: { type: string, format: uuid, description: Any activity (404 if unknown). }
+        categoryId:
+          { type: string, format: uuid, description: Any category (400 `unknown_category`). }
+        localizations:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            additionalProperties: false
+            required: [locale]
+            properties:
+              locale: { type: string, maxLength: 35, example: ar-PS }
+              title: { type: string, minLength: 1, maxLength: 120 }
+              subtitle: { type: string, minLength: 1, maxLength: 240 }
+              ctaLabel: { type: string, minLength: 1, maxLength: 40 }
+        sortOrder:
+          {
+            type: integer,
+            minimum: -1000000,
+            maximum: 1000000,
+            description: 'Lower first; ties are broken by id. Omitted: 0 on create, unchanged on replace.',
+          }
+        startsAt: { type: string, format: date-time }
+        endsAt:
+          {
+            type: string,
+            format: date-time,
+            description: Must be after `startsAt` (400 `invalid_schedule`).,
+          }
+    ReorderRequest:
+      type: object
+      additionalProperties: false
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          minItems: 1
+          maxItems: 200
+          uniqueItems: true
+          description: Ids in the new display order; they receive `sortOrder` 0, 1, 2 and so on. An unknown id gives 404 and nothing changes.
+          items: { type: string, format: uuid }
+    ActivityLocationInput:
+      type: object
+      additionalProperties: false
+      required: [branchId]
+      properties:
+        branchId:
+          type: [string, 'null']
+          format: uuid
+          description: An Active branch of the same organization, or null to clear the location.
     PrimaryCategoryInput:
       type: object
       additionalProperties: false
@@ -223,6 +547,30 @@ components:
         categoryId: { type: string, format: uuid }
 
   responses:
+    StatusConflict:
+      description: |
+        The status does not allow the action, or the activity is Published and cannot be edited
+        (`invalid_state_transition`), or it does not meet every publication requirement
+        (`activity_not_ready`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../shared/components.yaml#/components/schemas/ProblemDetails'
+          examples:
+            invalidTransition:
+              value:
+                type: about:blank
+                title: Conflict
+                status: 409
+                code: invalid_state_transition
+                requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+            notReady:
+              value:
+                type: about:blank
+                title: Conflict
+                status: 409
+                code: activity_not_ready
+                requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
     CategoryBadRequest:
       description: |
         The request fails validation (`validation_failed`, `unknown_field`), or names a category
@@ -272,6 +620,79 @@ components:
                 status: 409
                 code: duplicate_category
                 requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    MediaBadRequest:
+      description: |
+        The request fails validation (`validation_failed`, `unknown_field`), the asset or gallery is
+        invalid (`invalid_media`), a referenced asset is not one of the organization (`unknown_media`),
+        a locale is not in the registry (`unsupported_locale`), or a window ends before it starts
+        (`invalid_schedule`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../shared/components.yaml#/components/schemas/ProblemDetails'
+          examples:
+            invalidMedia:
+              value:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                code: invalid_media
+                requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+            unknownMedia:
+              value:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                code: unknown_media
+                requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    MediaConflict:
+      description: A media asset with this storage key is already registered (`media_already_registered`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Conflict
+            status: 409
+            code: media_already_registered
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    BannerConflict:
+      description: The status does not allow the action (`invalid_state_transition`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../shared/components.yaml#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Conflict
+            status: 409
+            code: invalid_state_transition
+            requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+    StoryConflict:
+      description: |
+        The status does not allow the action (`invalid_state_transition`), or the story has no item with
+        Published status (`story_not_ready`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../shared/components.yaml#/components/schemas/ProblemDetails'
+          examples:
+            notReady:
+              value:
+                type: about:blank
+                title: Conflict
+                status: 409
+                code: story_not_ready
+                requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+            transition:
+              value:
+                type: about:blank
+                title: Conflict
+                status: 409
+                code: invalid_state_transition
+                requestId: 0f8fad5b-d9cb-469f-a165-70867728950e
+
     LocaleBadRequest:
       description: |
         The request fails validation (`validation_failed`, `unknown_field`), or names a locale that
@@ -300,6 +721,41 @@ components:
                     code: isLength
 
   examples:
+    MediaAsset:
+      value:
+        id: 8a7b6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c5d
+        organizationId: 3f1c2b7e-8d4a-4c1e-9b2f-6a7d8e9f0a1b
+        type: Image
+        storageKey: organizations/3f1c2b7e-8d4a-4c1e-9b2f-6a7d8e9f0a1b/activities/wadi-qelt/cover.jpg
+        mimeType: image/jpeg
+        byteSize: 482113
+        width: 1600
+        height: 900
+        createdAt: '2026-12-06T09:00:00.000Z'
+    Story:
+      value:
+        id: 1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e
+        organizationId: 3f1c2b7e-8d4a-4c1e-9b2f-6a7d8e9f0a1b
+        activityId: 6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b
+        status: Draft
+        sortOrder: 0
+        localizations:
+          - { locale: en, title: Sunrise hike }
+        items:
+          - id: 2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f
+            position: 0
+            status: Published
+            durationMs: 5000
+            media:
+              id: 8a7b6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c5d
+              type: Image
+              storageKey: organizations/3f1c2b7e-8d4a-4c1e-9b2f-6a7d8e9f0a1b/activities/wadi-qelt/cover.jpg
+              mimeType: image/jpeg
+              width: 1600
+              height: 900
+              createdAt: '2026-12-06T09:00:00.000Z'
+        createdAt: '2026-12-06T09:10:00.000Z'
+        updatedAt: '2026-12-06T09:10:00.000Z'
     Activity:
       value:
         id: 6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b
@@ -320,6 +776,7 @@ components:
             nameLocale: ar-PS,
             status: Active,
           }
+        media: []
         secondaryCategories:
           - {
               id: 5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e,
@@ -351,6 +808,7 @@ components:
                 status: Active,
               }
             secondaryCategories: []
+            media: []
             createdAt: '2026-12-01T09:00:00.000Z'
             updatedAt: '2026-12-01T09:45:00.000Z'
         nextCursor: null
@@ -367,6 +825,7 @@ components:
                 title: Sunrise hike in Wadi Qelt
                 description: A guided morning walk from Jericho to St. George's Monastery.
             secondaryCategories: []
+            media: []
             createdById: 7c9e6679-7425-40de-944b-e07fc1f90ae7
             createdAt: '2026-12-01T09:30:00.000Z'
           - id: 0b1c2d3e-4f5a-4b6c-9d7e-8f9a0b1c2d3e
@@ -377,6 +836,7 @@ components:
                 title: Sunrise hike in Wadi Qelt
                 description: A guided morning walk from Jericho to St. George's Monastery.
             secondaryCategories: []
+            media: []
             createdById: 7c9e6679-7425-40de-944b-e07fc1f90ae7
             createdAt: '2026-12-01T09:00:00.000Z'
         nextCursor: null

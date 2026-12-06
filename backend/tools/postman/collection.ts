@@ -37,6 +37,9 @@ export const FOLDERS: Record<string, string> = {
   organizations: 'Organizations',
   memberships: 'Memberships',
   activities: 'Activities',
+  media: 'Media',
+  stories: 'Stories',
+  'platform-promotions': 'Platform Promotions',
   'provider-applications': 'Provider Applications',
   health: 'Health',
 };
@@ -60,6 +63,8 @@ export const ENVIRONMENT_VARIABLES: { key: string; value: string; type: 'default
   { key: 'membershipId', value: '', type: 'default' },
   { key: 'branchId', value: '', type: 'default' },
   { key: 'activityId', value: '', type: 'default' },
+  { key: 'storyId', value: '', type: 'default' },
+  { key: 'bannerId', value: '', type: 'default' },
   { key: 'locale', value: 'ar-PS', type: 'default' },
   { key: 'categoryId', value: '', type: 'default' },
   { key: 'requestId', value: '', type: 'default' },
@@ -113,6 +118,9 @@ const CAPTURES: Record<string, string[]> = {
   inviteMember: ["pm.environment.set('membershipId', json.id);"],
   createBranch: ["pm.environment.set('branchId', json.id);"],
   createActivity: ["pm.environment.set('activityId', json.id);"],
+  createStory: ["pm.environment.set('storyId', json.id);"],
+  createPlatformStory: ["pm.environment.set('storyId', json.id);"],
+  createPlatformBanner: ["pm.environment.set('bannerId', json.id);"],
   listActivityCategories: [
     "if (json.items.length) pm.environment.set('categoryId', json.items[0].id);",
   ],
