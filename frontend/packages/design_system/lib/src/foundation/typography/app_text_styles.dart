@@ -24,6 +24,7 @@ abstract final class AppTextStyles {
       List<FontFeature>? features,
     }) => TextStyle(
       fontFamily: fontFamily,
+      package: 'design_system',
       fontSize: size,
       fontWeight: weight,
       height: height,

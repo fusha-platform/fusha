@@ -14,5 +14,26 @@
   "homeErrorTitle": "Could not load experiences",
   "homeErrorBody": "Check your connection and try again.",
   "homeRetry": "Try again",
-  "homeRefreshFailed": "Could not refresh. Showing what was loaded earlier."
+  "homeRefreshFailed": "Could not refresh. Showing what was loaded earlier.",
+  "splashTagline": "Room for what you love",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingStart": "Get started",
+  "onboardingPageLabel": "Page {current} of {total}",
+  "onboardingDiscoverTitle": "Discover what's near you",
+  "onboardingDiscoverBody": "Browse activities, places and experiences hosted by people near you.",
+  "onboardingBookTitle": "Book with confidence",
+  "onboardingBookBody": "See real availability and reserve your spot in a few taps.",
+  "onboardingShareTitle": "Share the moment",
+  "onboardingShareBody": "Go together, meet new people and keep the memories alive.",
+  "@onboardingPageLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -189,6 +189,106 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Room for what you love`
+  String get splashTagline {
+    return Intl.message(
+      'Room for what you love',
+      name: 'splashTagline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Skip`
+  String get onboardingSkip {
+    return Intl.message('Skip', name: 'onboardingSkip', desc: '', args: []);
+  }
+
+  /// `Next`
+  String get onboardingNext {
+    return Intl.message('Next', name: 'onboardingNext', desc: '', args: []);
+  }
+
+  /// `Get started`
+  String get onboardingStart {
+    return Intl.message(
+      'Get started',
+      name: 'onboardingStart',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Page {current} of {total}`
+  String onboardingPageLabel(int current, int total) {
+    return Intl.message(
+      'Page $current of $total',
+      name: 'onboardingPageLabel',
+      desc: '',
+      args: [current, total],
+    );
+  }
+
+  /// `Discover what's near you`
+  String get onboardingDiscoverTitle {
+    return Intl.message(
+      'Discover what\'s near you',
+      name: 'onboardingDiscoverTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Browse activities, places and experiences hosted by people near you.`
+  String get onboardingDiscoverBody {
+    return Intl.message(
+      'Browse activities, places and experiences hosted by people near you.',
+      name: 'onboardingDiscoverBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Book with confidence`
+  String get onboardingBookTitle {
+    return Intl.message(
+      'Book with confidence',
+      name: 'onboardingBookTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `See real availability and reserve your spot in a few taps.`
+  String get onboardingBookBody {
+    return Intl.message(
+      'See real availability and reserve your spot in a few taps.',
+      name: 'onboardingBookBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Share the moment`
+  String get onboardingShareTitle {
+    return Intl.message(
+      'Share the moment',
+      name: 'onboardingShareTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Go together, meet new people and keep the memories alive.`
+  String get onboardingShareBody {
+    return Intl.message(
+      'Go together, meet new people and keep the memories alive.',
+      name: 'onboardingShareBody',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

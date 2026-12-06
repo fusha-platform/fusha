@@ -14,5 +14,26 @@
   "homeErrorTitle": "تعذر تحميل التجارب",
   "homeErrorBody": "تحقق من الاتصال وحاول مرة أخرى.",
   "homeRetry": "حاول مرة أخرى",
-  "homeRefreshFailed": "تعذّر التحديث. نعرض ما تم تحميله سابقًا."
+  "homeRefreshFailed": "تعذّر التحديث. نعرض ما تم تحميله سابقًا.",
+  "splashTagline": "مساحة لكل اللي بتحبّه",
+  "onboardingSkip": "تخطّي",
+  "onboardingNext": "التالي",
+  "onboardingStart": "يلّا نبدأ",
+  "onboardingPageLabel": "الصفحة {current} من {total}",
+  "onboardingDiscoverTitle": "اكتشف اللي حواليك",
+  "onboardingDiscoverBody": "تصفّح أنشطة وأماكن وتجارب من ناس قريبين منك.",
+  "onboardingBookTitle": "احجز وإنت مطمّن",
+  "onboardingBookBody": "شوف المتاح فعلاً واحجز مكانك بكم ضغطة.",
+  "onboardingShareTitle": "شارك اللحظة",
+  "onboardingShareBody": "روح مع أصحابك، وتعرّف على ناس جداد، واحفظ ذكرياتك.",
+  "@onboardingPageLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

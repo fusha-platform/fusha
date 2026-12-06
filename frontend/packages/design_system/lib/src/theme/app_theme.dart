@@ -46,18 +46,23 @@ abstract final class AppTheme {
     required Locale locale,
     required AppColorsExtension colorsExtension,
   }) {
+    final textTheme = AppTypography.build(locale);
+    final label = textTheme.labelLarge!;
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: backgroundColor,
-      textTheme: AppTypography.build(locale),
+      textTheme: textTheme,
       extensions: [colorsExtension],
       pageTransitionsTheme: AppComponentThemes.pageTransitions,
-      filledButtonTheme: AppComponentThemes.filledButton(),
-      elevatedButtonTheme: AppComponentThemes.elevatedButton(),
-      outlinedButtonTheme: AppComponentThemes.outlinedButton(colorScheme),
-      textButtonTheme: AppComponentThemes.textButton(),
+      filledButtonTheme: AppComponentThemes.filledButton(label),
+      elevatedButtonTheme: AppComponentThemes.elevatedButton(label),
+      outlinedButtonTheme: AppComponentThemes.outlinedButton(
+        colorScheme,
+        label,
+      ),
+      textButtonTheme: AppComponentThemes.textButton(label),
       inputDecorationTheme: AppComponentThemes.inputDecoration(
         colorScheme,
         colorsExtension,

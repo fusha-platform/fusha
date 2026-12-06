@@ -19,6 +19,8 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'ar_PS';
 
+  static String m0(current, total) => "الصفحة ${current} من ${total}";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "appTitle": MessageLookupByLibrary.simpleMessage("فسحة"),
@@ -54,5 +56,28 @@ class MessageLookup extends MessageLookupByLibrary {
       "ابحث عن تجربة أو مكان",
     ),
     "homeWelcome": MessageLookupByLibrary.simpleMessage("اكتشف تجارب جديدة"),
+    "onboardingBookBody": MessageLookupByLibrary.simpleMessage(
+      "شوف المتاح فعلاً واحجز مكانك بكم ضغطة.",
+    ),
+    "onboardingBookTitle": MessageLookupByLibrary.simpleMessage(
+      "احجز وإنت مطمّن",
+    ),
+    "onboardingDiscoverBody": MessageLookupByLibrary.simpleMessage(
+      "تصفّح أنشطة وأماكن وتجارب من ناس قريبين منك.",
+    ),
+    "onboardingDiscoverTitle": MessageLookupByLibrary.simpleMessage(
+      "اكتشف اللي حواليك",
+    ),
+    "onboardingNext": MessageLookupByLibrary.simpleMessage("التالي"),
+    "onboardingPageLabel": m0,
+    "onboardingShareBody": MessageLookupByLibrary.simpleMessage(
+      "روح مع أصحابك، وتعرّف على ناس جداد، واحفظ ذكرياتك.",
+    ),
+    "onboardingShareTitle": MessageLookupByLibrary.simpleMessage("شارك اللحظة"),
+    "onboardingSkip": MessageLookupByLibrary.simpleMessage("تخطّي"),
+    "onboardingStart": MessageLookupByLibrary.simpleMessage("يلّا نبدأ"),
+    "splashTagline": MessageLookupByLibrary.simpleMessage(
+      "مساحة لكل اللي بتحبّه",
+    ),
   };
 }

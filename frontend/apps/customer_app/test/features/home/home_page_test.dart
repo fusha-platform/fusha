@@ -64,11 +64,11 @@ Future<void> _loadFonts() async {
     await loader.load();
   }
 
-  await load('IBMPlexSansArabic', [
+  await load('packages/design_system/IBMPlexSansArabic', [
     for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold'])
       'assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-$w.ttf',
   ]);
-  await load('Inter', [
+  await load('packages/design_system/Inter', [
     for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold'])
       'assets/fonts/inter/Inter_18pt-$w.ttf',
   ]);

@@ -45,7 +45,9 @@ class HomeHeader extends StatelessWidget {
                             ),
                           ),
                         ),
-                        _LocationPill(label: l10n.homeLocation),
+                        Flexible(
+                          child: _LocationPill(label: l10n.homeLocation),
+                        ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xl),
@@ -108,11 +110,15 @@ class _LocationPill extends StatelessWidget {
           children: [
             Icon(Icons.location_on_outlined, size: 18, color: onPrimary),
             const SizedBox(width: AppSpacing.xxs),
-            Text(
-              label,
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(color: onPrimary),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: .ellipsis,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(color: onPrimary),
+              ),
             ),
           ],
         ),

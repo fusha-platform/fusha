@@ -6,6 +6,8 @@ import 'package:shared_services/shared_services.dart';
 
 import '../../features/home/data/api_home_feed_repository.dart';
 import '../../features/home/domain/home_feed.dart';
+import '../../features/onboarding/data/preference_onboarding_repository.dart';
+import '../../features/onboarding/domain/onboarding_repository.dart';
 import '../../generated/l10n.dart';
 import '../routing/app_router.dart';
 
@@ -53,6 +55,11 @@ void configureDependencies({PreferenceStore? preferenceStore}) {
         store: getIt<PreferenceStore>(),
       ),
       dispose: (cubit) => cubit.close(),
+    );
+  }
+  if (!getIt.isRegistered<OnboardingRepository>()) {
+    getIt.registerLazySingleton<OnboardingRepository>(
+      () => PreferenceOnboardingRepository(getIt<PreferenceStore>()),
     );
   }
   if (!getIt.isRegistered<ApiConfig>()) {

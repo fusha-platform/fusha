@@ -19,6 +19,8 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'en';
 
+  static String m0(current, total) => "Page ${current} of ${total}";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "appTitle": MessageLookupByLibrary.simpleMessage("Fusha"),
@@ -57,6 +59,31 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "homeWelcome": MessageLookupByLibrary.simpleMessage(
       "Discover new experiences",
+    ),
+    "onboardingBookBody": MessageLookupByLibrary.simpleMessage(
+      "See real availability and reserve your spot in a few taps.",
+    ),
+    "onboardingBookTitle": MessageLookupByLibrary.simpleMessage(
+      "Book with confidence",
+    ),
+    "onboardingDiscoverBody": MessageLookupByLibrary.simpleMessage(
+      "Browse activities, places and experiences hosted by people near you.",
+    ),
+    "onboardingDiscoverTitle": MessageLookupByLibrary.simpleMessage(
+      "Discover what\'s near you",
+    ),
+    "onboardingNext": MessageLookupByLibrary.simpleMessage("Next"),
+    "onboardingPageLabel": m0,
+    "onboardingShareBody": MessageLookupByLibrary.simpleMessage(
+      "Go together, meet new people and keep the memories alive.",
+    ),
+    "onboardingShareTitle": MessageLookupByLibrary.simpleMessage(
+      "Share the moment",
+    ),
+    "onboardingSkip": MessageLookupByLibrary.simpleMessage("Skip"),
+    "onboardingStart": MessageLookupByLibrary.simpleMessage("Get started"),
+    "splashTagline": MessageLookupByLibrary.simpleMessage(
+      "Room for what you love",
     ),
   };
 }

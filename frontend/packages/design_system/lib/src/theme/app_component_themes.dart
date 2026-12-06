@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../foundation/radius/app_radius.dart';
 import '../foundation/spacing/app_spacing.dart';
-import '../foundation/typography/app_font_weights.dart';
 import 'extensions/app_colors_extension.dart';
 
 abstract final class AppComponentThemes {
@@ -11,52 +10,51 @@ abstract final class AppComponentThemes {
   static const _buttonShape = WidgetStatePropertyAll<OutlinedBorder>(
     RoundedRectangleBorder(borderRadius: .all(.circular(AppRadius.md))),
   );
-  static const _buttonText = WidgetStatePropertyAll<TextStyle>(
-    TextStyle(fontWeight: AppFontWeights.semiBold),
-  );
-
-  static FilledButtonThemeData filledButton() => const FilledButtonThemeData(
-    style: ButtonStyle(
-      elevation: WidgetStatePropertyAll(0),
-      minimumSize: WidgetStatePropertyAll(Size(0, 48)),
-      shape: _buttonShape,
-      textStyle: _buttonText,
-    ),
-  );
-
-  static ElevatedButtonThemeData elevatedButton() =>
-      const ElevatedButtonThemeData(
+  static FilledButtonThemeData filledButton(TextStyle label) =>
+      FilledButtonThemeData(
         style: ButtonStyle(
           elevation: WidgetStatePropertyAll(0),
           minimumSize: WidgetStatePropertyAll(Size(0, 48)),
           shape: _buttonShape,
-          textStyle: _buttonText,
+          textStyle: WidgetStatePropertyAll(label),
         ),
       );
 
-  static OutlinedButtonThemeData outlinedButton(ColorScheme scheme) =>
-      OutlinedButtonThemeData(
+  static ElevatedButtonThemeData elevatedButton(TextStyle label) =>
+      ElevatedButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+          elevation: WidgetStatePropertyAll(0),
+          minimumSize: WidgetStatePropertyAll(Size(0, 48)),
           shape: _buttonShape,
-          textStyle: _buttonText,
-          side: WidgetStateProperty.resolveWith(
-            (states) => BorderSide(
-              color: states.contains(WidgetState.disabled)
-                  ? scheme.outlineVariant
-                  : scheme.outline,
-            ),
-          ),
+          textStyle: WidgetStatePropertyAll(label),
         ),
       );
 
-  static TextButtonThemeData textButton() => const TextButtonThemeData(
+  static OutlinedButtonThemeData outlinedButton(
+    ColorScheme scheme,
+    TextStyle label,
+  ) => OutlinedButtonThemeData(
+    style: ButtonStyle(
+      minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+      shape: _buttonShape,
+      textStyle: WidgetStatePropertyAll(label),
+      side: WidgetStateProperty.resolveWith(
+        (states) => BorderSide(
+          color: states.contains(WidgetState.disabled)
+              ? scheme.outlineVariant
+              : scheme.outline,
+        ),
+      ),
+    ),
+  );
+
+  static TextButtonThemeData textButton(TextStyle label) => TextButtonThemeData(
     style: ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(0, 44)),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(borderRadius: .all(.circular(AppRadius.sm))),
       ),
-      textStyle: _buttonText,
+      textStyle: WidgetStatePropertyAll(label),
     ),
   );
 

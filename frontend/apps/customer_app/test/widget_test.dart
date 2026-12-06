@@ -1,6 +1,7 @@
 import 'package:customer_mobile/app/app.dart';
 import 'package:customer_mobile/core/di/injection.dart';
 import 'package:customer_mobile/features/home/domain/home_feed.dart';
+import 'package:customer_mobile/features/onboarding/data/preference_onboarding_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localization/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,8 +16,13 @@ class _EmptyFeed implements HomeFeedRepository {
 
 Future<void> startApp(
   WidgetTester tester, {
-  Map<String, String> preferences = const {},
+  Map<String, String> preferences = const {
+    PreferenceOnboardingRepository.storageKey: 'true',
+  },
 }) async {
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   getIt.registerSingleton<HomeFeedRepository>(_EmptyFeed());
   configureDependencies(preferenceStore: InMemoryPreferenceStore(preferences));
   await restorePreferences();
@@ -50,7 +56,10 @@ void main() {
   appTest('restores a saved English locale in LTR', (tester) async {
     await startApp(
       tester,
-      preferences: {LocalePreferenceCubit.storageKey: 'en'},
+      preferences: {
+        PreferenceOnboardingRepository.storageKey: 'true',
+        LocalePreferenceCubit.storageKey: 'en',
+      },
     );
 
     expect(find.text('Discover new experiences'), findsOneWidget);
@@ -63,7 +72,10 @@ void main() {
   appTest('applies a saved dark theme preference', (tester) async {
     await startApp(
       tester,
-      preferences: {ThemePreferenceCubit.storageKey: 'dark'},
+      preferences: {
+        PreferenceOnboardingRepository.storageKey: 'true',
+        ThemePreferenceCubit.storageKey: 'dark',
+      },
     );
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
@@ -81,5 +93,49 @@ void main() {
     expect(navigator.currentLocation, '/');
     expect(getIt.isRegistered<Tracker>(), isTrue);
     expect(Translate.current.close, 'إغلاق');
+  });
+
+  appTest('first launch shows onboarding in RTL, skip lands on home', (
+    tester,
+  ) async {
+    await startApp(tester, preferences: const {});
+
+    expect(getIt<GoRouteNavigator>().currentLocation, '/onboarding');
+    expect(find.text('اكتشف اللي حواليك'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.text('اكتشف اللي حواليك'))),
+      TextDirection.rtl,
+    );
+
+    await tester.tap(find.text('تخطّي'));
+    await tester.pumpAndSettle();
+
+    expect(getIt<GoRouteNavigator>().currentLocation, '/');
+    expect(
+      await getIt<PreferenceStore>().read(
+        PreferenceOnboardingRepository.storageKey,
+      ),
+      'true',
+    );
+  });
+
+  appTest('onboarding next walks every scene and Get started completes', (
+    tester,
+  ) async {
+    await startApp(
+      tester,
+      preferences: {LocalePreferenceCubit.storageKey: 'en'},
+    );
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Book with confidence'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Skip'), findsNothing);
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    expect(getIt<GoRouteNavigator>().currentLocation, '/');
   });
 }
